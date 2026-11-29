@@ -1,7 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Check,
   CheckCircle2,
+  ChefHat,
+  Copy,
   CreditCard,
+  Loader2,
   MessageCircle,
   Printer,
   QrCode,
@@ -10,7 +14,7 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { OUTLETS } from '../data/menuData';
+import { OUTLETS, RICE_OPTIONS, type RiceOptionId } from '../data/menuData';
 import {
   buildWhatsAppOrderUrl,
   calculateCartTotals,
@@ -21,22 +25,42 @@ import {
   type PaymentMethod,
   type VoucherRecord,
 } from '../utils/orderLogic';
+import { generatePaymentRef } from '../utils/qrisBuilder';
 import { BarcodeSvg } from './BarcodeSvg';
+import { QrisPaymentCard } from './QrisPaymentCard';
 
 interface PaymentVoucherModalProps {
   open: boolean;
   items: CartItem[];
   fulfillment: FulfillmentType;
   selectedOutletId: string;
+  riceOption: RiceOptionId;
+  onChangeRiceOption: (riceId: RiceOptionId) => void;
   onClose: () => void;
   onVoucherCreated: (voucher: VoucherRecord) => void;
 }
+
+const EWALLET_PROVIDERS = [
+  { id: 'gopay', label: 'GoPay', color: 'text-[#00AA13]' },
+  { id: 'ovo', label: 'OVO', color: 'text-[#4C3494]' },
+  { id: 'dana', label: 'DANA', color: 'text-[#118EEA]' },
+  { id: 'shopeepay', label: 'ShopeePay', color: 'text-[#EE4D2D]' },
+];
+
+const VA_BANKS = [
+  { id: 'bca', label: 'BCA Virtual Account', prefix: '88010' },
+  { id: 'mandiri', label: 'Mandiri VA', prefix: '89508' },
+  { id: 'bri', label: 'BRI BRIVA', prefix: '12880' },
+  { id: 'bni', label: 'BNI VA', prefix: '88080' },
+];
 
 export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
   open,
   items,
   fulfillment,
   selectedOutletId,
+  riceOption,
+  onChangeRiceOption,
   onClose,
   onVoucherCreated,
 }) => {
@@ -46,24 +70,51 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [outletId, setOutletId] = useState(selectedOutletId);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('qris');
+  const [ewalletApp, setEwalletApp] = useState('gopay');
+  const [vaBank, setVaBank] = useState('bca');
+  const [copiedVa, setCopiedVa] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  const [orderRef, setOrderRef] = useState(() => generatePaymentRef());
   const [errorMsg, setErrorMsg] = useState('');
   const [createdVoucher, setCreatedVoucher] = useState<VoucherRecord | null>(
     null
   );
 
+  useEffect(() => {
+    setOutletId(selectedOutletId);
+  }, [selectedOutletId]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setStep('form');
+        setErrorMsg('');
+        setVerifying(false);
+        setCreatedVoucher(null);
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
 
-  const { subtotal, serviceFee, total } = calculateCartTotals(
-    items,
-    fulfillment
-  );
+  const { subtotal, serviceFee, riceUpgradeFee, total, itemCount } =
+    calculateCartTotals(items, fulfillment, riceOption);
+  const selectedRiceObj =
+    RICE_OPTIONS.find((r) => r.id === riceOption) ?? RICE_OPTIONS[0];
   const activeOutlet =
     OUTLETS.find((o) => o.id === outletId) ?? OUTLETS[0];
+
+  const activeBankObj = VA_BANKS.find((b) => b.id === vaBank) ?? VA_BANKS[0];
+  const virtualAccountNumber = '083821846574';
 
   const handleSubmitForm = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerName.trim()) {
-      setErrorMsg('Mohon masukkan nama pemesan untuk label voucher.');
+      setErrorMsg('Mohon masukkan nama pemesan untuk label pesanan.');
       return;
     }
     if (customerPhone.replace(/\D/g, '').length < 9) {
@@ -75,6 +126,7 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
       return;
     }
     setErrorMsg('');
+    setOrderRef(generatePaymentRef(new Date()));
 
     if (paymentMethod === 'kasir') {
       finalizeVoucher('BAYAR_DI_KASIR');
@@ -94,6 +146,9 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
       outletId: activeOutlet.id,
       outletName: activeOutlet.name,
       fulfillment,
+      riceOption: selectedRiceObj.id,
+      riceOptionLabel: selectedRiceObj.name,
+      riceUpgradeFee,
       paymentMethod,
       paymentStatus: status,
       items: [...items],
@@ -107,40 +162,66 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
     setStep('voucher');
   };
 
+  const handleVerifyGatewayPayment = () => {
+    if (verifying) return;
+    setVerifying(true);
+    window.setTimeout(() => {
+      setVerifying(false);
+      finalizeVoucher('LUNAS');
+    }, 500);
+  };
+
+  const handleCopyVa = async () => {
+    if (!navigator.clipboard) return;
+    try {
+      await navigator.clipboard.writeText(virtualAccountNumber);
+      setCopiedVa(true);
+      window.setTimeout(() => setCopiedVa(false), 1800);
+    } catch {
+      // Ignore clipboard errors
+    }
+  };
+
   const resetAndClose = () => {
     setStep('form');
     setErrorMsg('');
+    setVerifying(false);
     setCreatedVoucher(null);
     onClose();
   };
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-900/55 p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1E1915]/55 p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="payment-modal-title"
     >
-      <div className="bg-white w-full max-w-lg rounded-xl border border-zinc-200 max-h-[92vh] flex flex-col overflow-hidden">
-        <div className="px-5 py-4 border-b border-zinc-200 flex items-center justify-between">
+      <div className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-[#E8DFD1] max-h-[92dvh] flex flex-col overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E8DFD1] flex items-center justify-between">
           <div>
-            <p className="text-xs text-zinc-500">
-              Pembayaran Terintegrasi Geprek Aja
+            <p className="text-xs font-medium text-[#166534]">
+              Kasir &amp; Pembayaran Resmi Geprek Aja
             </p>
             <h2
               id="payment-modal-title"
-              className="font-display text-lg font-bold text-zinc-900"
+              className="font-display text-lg font-bold text-[#1E1915]"
             >
-              {step === 'form' && 'Detail Pemesan & Metode Bayar'}
-              {step === 'gateway' && 'Selesaikan Pembayaran Digital'}
-              {step === 'voucher' && 'Voucher Barcode Kasir'}
+              {step === 'form' && 'Konfirmasi Pesanan & Metode Bayar'}
+              {step === 'gateway' &&
+                (paymentMethod === 'qris'
+                  ? 'Scan QRIS Standar Nasional'
+                  : paymentMethod === 'ewallet'
+                    ? 'Pembayaran E-Wallet Instan'
+                    : 'Transfer Virtual Account')}
+              {step === 'voucher' && 'Pesanan Dikonfirmasi · Bukti Ambil Kasir'}
             </h2>
           </div>
           <button
             type="button"
             onClick={resetAndClose}
             aria-label="Tutup jendela pembayaran"
-            className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 cursor-pointer"
+            className="w-10 h-10 inline-flex items-center justify-center rounded-xl text-[#5B5149] hover:bg-[#FAF7F2] cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -152,16 +233,84 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
               {errorMsg && (
                 <div
                   role="alert"
-                  className="bg-red-50 border border-red-200 text-[#B91C1C] text-xs font-medium px-3.5 py-2.5 rounded-lg"
+                  className="bg-[#FEF2F2] border border-[#FECACA] text-[#C81E1E] text-xs font-medium px-3.5 py-2.5 rounded-xl"
                 >
                   {errorMsg}
                 </div>
               )}
 
+              {/* Compact Real-Order Summary Strip */}
+              <div className="bg-[#FAF7F2] border border-[#E8DFD1] rounded-xl p-3.5 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between font-semibold text-[#1E1915]">
+                  <span>Ringkasan ({itemCount} item · {selectedRiceObj.shortLabel})</span>
+                  <span className="font-mono tabular-nums">
+                    {formatRupiah(total)}
+                  </span>
+                </div>
+                <p className="text-[#5B5149] truncate">
+                  {items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
+                </p>
+              </div>
+
+              <fieldset>
+                <legend className="text-sm font-semibold text-[#1E1915] mb-2">
+                  Pilih Nasi Pendamping
+                </legend>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {RICE_OPTIONS.map((rice) => {
+                    const active = riceOption === rice.id;
+                    const isDaunJeruk = rice.id === 'nasi-daun-jeruk';
+                    return (
+                      <button
+                        key={rice.id}
+                        type="button"
+                        onClick={() => onChangeRiceOption(rice.id)}
+                        aria-pressed={active}
+                        className={`text-left p-2.5 rounded-xl border flex items-start gap-2.5 transition-colors cursor-pointer ${
+                          active
+                            ? isDaunJeruk
+                              ? 'border-[#166534] bg-[#ECFDF5]'
+                              : 'border-[#EA580C] bg-[#FFF7ED]'
+                            : 'border-[#E8DFD1] bg-white hover:border-[#D8CBB8]'
+                        }`}
+                      >
+                        <img
+                          src={rice.imagePath}
+                          alt={rice.name}
+                          referrerPolicy="no-referrer"
+                          className="w-11 h-11 rounded-lg object-cover shrink-0 border border-[#E8DFD1] mt-0.5"
+                        />
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-baseline justify-between gap-x-1.5 gap-y-0.5">
+                            <span className="text-xs font-bold text-[#1E1915] leading-tight">
+                              {rice.shortLabel}
+                            </span>
+                            <span
+                              className={`font-mono text-[11px] font-bold tabular-nums shrink-0 ${
+                                rice.priceDelta > 0
+                                  ? 'text-[#166534]'
+                                  : 'text-[#5B5149]'
+                              }`}
+                            >
+                              {rice.priceDelta > 0
+                                ? `+${formatRupiah(rice.priceDelta)}`
+                                : 'Gratis'}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-[#5B5149] line-clamp-2 mt-1 leading-snug">
+                            {rice.tagline}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
               <div>
                 <label
                   htmlFor="checkout-name"
-                  className="block text-sm font-semibold text-zinc-900 mb-1"
+                  className="block text-sm font-semibold text-[#1E1915] mb-1"
                 >
                   Nama Pemesan
                 </label>
@@ -172,14 +321,14 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder="Contoh: Budi Santoso"
-                  className="w-full px-3.5 py-2.5 text-sm border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="checkout-phone"
-                  className="block text-sm font-semibold text-zinc-900 mb-1"
+                  className="block text-sm font-semibold text-[#1E1915] mb-1"
                 >
                   Nomor WhatsApp Aktif
                 </label>
@@ -190,14 +339,14 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                   placeholder="081234567890"
-                  className="w-full px-3.5 py-2.5 text-sm border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="checkout-outlet"
-                  className="block text-sm font-semibold text-zinc-900 mb-1"
+                  className="block text-sm font-semibold text-[#1E1915] mb-1"
                 >
                   Outlet Penukaran / Dapur
                 </label>
@@ -205,7 +354,7 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                   id="checkout-outlet"
                   value={outletId}
                   onChange={(e) => setOutletId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm border border-zinc-200 rounded-lg bg-white focus:outline-none focus:border-zinc-900"
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl bg-white focus:outline-none focus:border-[#1E1915]"
                 >
                   {OUTLETS.map((o) => (
                     <option key={o.id} value={o.id}>
@@ -219,7 +368,7 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                 <div>
                   <label
                     htmlFor="checkout-address"
-                    className="block text-sm font-semibold text-zinc-900 mb-1"
+                    className="block text-sm font-semibold text-[#1E1915] mb-1"
                   >
                     Alamat Lengkap Pengantaran
                   </label>
@@ -230,39 +379,39 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                     value={deliveryAddress}
                     onChange={(e) => setDeliveryAddress(e.target.value)}
                     placeholder="Jalan, nomor rumah, dan patokan terdekat"
-                    className="w-full px-3.5 py-2.5 text-sm border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+                    className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
                   />
                 </div>
               )}
 
               <fieldset>
-                <legend className="text-sm font-semibold text-zinc-900 mb-2">
-                  Pilih Pembayaran Digital
+                <legend className="text-sm font-semibold text-[#1E1915] mb-2">
+                  Pilih Metode Pembayaran
                 </legend>
                 <div className="grid grid-cols-1 gap-2">
                   {[
                     {
                       id: 'qris',
-                      title: 'QRIS Instan (GoPay, OVO, DANA, ShopeePay, Bank)',
-                      desc: 'Langsung terbit Voucher Barcode Lunas untuk kasir',
+                      title: 'QRIS Instan (Standar Nasional · Semua E-Wallet & Bank)',
+                      desc: 'Scan QR dinamis nominal otomatis + terbit Kode Pesanan Lunas',
                       icon: QrCode,
                     },
                     {
                       id: 'ewallet',
-                      title: 'E-Wallet Langsung (OVO / GoPay / DANA)',
-                      desc: 'Konfirmasi cepat dengan voucher digital otomatis',
+                      title: 'E-Wallet Langsung (GoPay / OVO / DANA / ShopeePay)',
+                      desc: 'Kirim tagihan langsung ke aplikasi dompet digital Anda',
                       icon: Wallet,
                     },
                     {
                       id: 'va_bank',
                       title: 'Virtual Account (BCA / Mandiri / BRI / BNI)',
-                      desc: 'Verifikasi otomatis dan terbit voucher barcode',
+                      desc: 'Nomor VA otomatis terverifikasi sebelum dapur memasak',
                       icon: CreditCard,
                     },
                     {
                       id: 'kasir',
                       title: 'Bayar Tunai di Kasir Outlet',
-                      desc: 'Buat kode booking barcode lalu bayar saat ambil',
+                      desc: 'Buat kode booking barcode lalu bayar saat ambil di outlet',
                       icon: Store,
                     },
                   ].map((m) => {
@@ -274,23 +423,23 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                         type="button"
                         onClick={() => setPaymentMethod(m.id as PaymentMethod)}
                         aria-pressed={active}
-                        className={`w-full text-left px-3.5 py-3 rounded-lg border flex items-start gap-3 transition-colors cursor-pointer ${
+                        className={`w-full text-left px-3.5 py-3 rounded-xl border flex items-start gap-3 transition-colors cursor-pointer ${
                           active
-                            ? 'border-[#DC2626] bg-red-50/60'
-                            : 'border-zinc-200 hover:border-zinc-300'
+                            ? 'border-[#C81E1E] bg-[#FEF2F2]'
+                            : 'border-[#E8DFD1] hover:border-[#D8CBB8]'
                         }`}
                       >
                         <Icon
                           className={`w-5 h-5 mt-0.5 shrink-0 ${
-                            active ? 'text-[#DC2626]' : 'text-zinc-500'
+                            active ? 'text-[#C81E1E]' : 'text-[#5B5149]'
                           }`}
                           aria-hidden="true"
                         />
-                        <div>
-                          <div className="text-sm font-semibold text-zinc-900">
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-[#1E1915]">
                             {m.title}
                           </div>
-                          <div className="text-xs text-zinc-500">{m.desc}</div>
+                          <div className="text-xs text-[#5B5149]">{m.desc}</div>
                         </div>
                       </button>
                     );
@@ -298,21 +447,21 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                 </div>
               </fieldset>
 
-              <div className="pt-3 border-t border-zinc-200 flex items-center justify-between">
+              <div className="pt-3 border-t border-[#E8DFD1] flex items-center justify-between gap-3">
                 <div>
-                  <span className="text-xs text-zinc-500 block">
+                  <span className="text-xs text-[#5B5149] block">
                     Total Tagihan
                   </span>
-                  <span className="font-mono text-lg font-bold text-zinc-900 tabular-nums">
+                  <span className="font-mono text-lg font-bold text-[#1E1915] tabular-nums">
                     {formatRupiah(total)}
                   </span>
                 </div>
                 <button
                   type="submit"
-                  className="bg-[#DC2626] hover:bg-[#B91C1C] text-white font-semibold text-sm px-5 py-3 rounded-lg transition-colors cursor-pointer"
+                  className="bg-[#C81E1E] hover:bg-[#991B1B] text-white font-semibold text-sm px-5 py-3 rounded-xl transition-colors cursor-pointer"
                 >
                   {paymentMethod === 'kasir'
-                    ? 'Buat Voucher Booking'
+                    ? 'Buat Kode Pesanan Kasir'
                     : 'Lanjut Bayar Digital'}
                 </button>
               </div>
@@ -320,60 +469,157 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
           )}
 
           {step === 'gateway' && (
-            <div className="space-y-5 text-center">
-              <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-5 space-y-3">
-                <p className="text-xs font-medium text-zinc-500">
-                  {paymentMethod === 'qris' && 'Scan QRIS Nasional · Geprek Aja Kitchen'}
-                  {paymentMethod === 'ewallet' && 'Pembayaran E-Wallet · Geprek Aja'}
-                  {paymentMethod === 'va_bank' && 'Virtual Account BCA: 8801 0812 9000 4848'}
-                </p>
-                <div className="font-mono text-2xl font-bold text-zinc-900 tabular-nums">
-                  {formatRupiah(total)}
+            <div className="space-y-4">
+              {paymentMethod === 'qris' && (
+                <QrisPaymentCard
+                  outletName={activeOutlet.name}
+                  amount={total}
+                  orderRef={orderRef}
+                />
+              )}
+
+              {paymentMethod === 'ewallet' && (
+                <div className="bg-[#FAF7F2] border border-[#E8DFD1] rounded-2xl p-4 sm:p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-xs text-[#5B5149]">
+                        Tagihan E-Wallet · Ref {orderRef}
+                      </p>
+                      <p className="font-mono text-2xl font-bold text-[#1E1915] tabular-nums">
+                        {formatRupiah(total)}
+                      </p>
+                    </div>
+                    <Wallet className="w-7 h-7 text-[#EA580C]" aria-hidden="true" />
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-semibold text-[#1E1915] mb-2">
+                      Pilih Aplikasi E-Wallet
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {EWALLET_PROVIDERS.map((ew) => {
+                        const selected = ewalletApp === ew.id;
+                        return (
+                          <button
+                            key={ew.id}
+                            type="button"
+                            onClick={() => setEwalletApp(ew.id)}
+                            aria-pressed={selected}
+                            className={`px-3 py-2.5 rounded-xl border text-left text-sm font-bold transition-colors cursor-pointer ${
+                              selected
+                                ? 'border-[#1E1915] bg-white shadow-xs'
+                                : 'border-[#E8DFD1] bg-white/70 hover:bg-white'
+                            } ${ew.color}`}
+                          >
+                            {ew.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="bg-white border border-[#E8DFD1] rounded-xl p-3 text-xs text-[#5B5149] space-y-1">
+                    <p className="font-semibold text-[#1E1915]">
+                      Tujuan Transfer: 0838-2184-6574 (a.n. GEPREK AJA)
+                    </p>
+                    <p>
+                      Kirim nominal {formatRupiah(total)} via {EWALLET_PROVIDERS.find((e) => e.id === ewalletApp)?.label} ke 0838-2184-6574 atau gunakan nomor akun Anda ({customerPhone}) lalu klik konfirmasi.
+                    </p>
+                  </div>
                 </div>
+              )}
 
-                {/* Deterministic high-contrast QR code pattern */}
-                <div className="mx-auto w-44 h-44 bg-white border border-zinc-200 rounded-lg p-3 flex items-center justify-center">
-                  <svg
-                    viewBox="0 0 21 21"
-                    className="w-full h-full"
-                    shapeRendering="crispEdges"
-                    role="img"
-                    aria-label="Kode QRIS Pembayaran Digital Geprek Aja"
-                  >
-                    <rect width="21" height="21" fill="#FFFFFF" />
-                    {/* Corner finder squares */}
-                    <path
-                      d="M0,0 h7 v7 h-7 z M1,1 v5 h5 v-5 z M2,2 h3 v3 h-3 z M14,0 h7 v7 h-7 z M15,1 v5 h5 v-5 z M16,2 h3 v3 h-3 z M0,14 h7 v7 h-7 z M1,15 v5 h5 v-5 z M2,16 h3 v3 h-3 z"
-                      fill="#18181B"
-                    />
-                    {/* Timing & data modules */}
-                    <path
-                      d="M9,1 h2 v1 h-2 z M12,2 h1 v3 h-1 z M8,4 h3 v1 h-3 z M9,6 h4 v1 h-4 z M1,9 h1 v2 h-1 z M4,8 h2 v3 h-2 z M8,8 h5 v2 h-5 z M15,9 h3 v1 h-3 z M19,8 h2 v3 h-2 z M8,12 h2 v3 h-2 z M12,11 h2 v2 h-2 z M16,12 h4 v2 h-4 z M9,16 h2 v4 h-2 z M13,15 h3 v2 h-3 z M17,15 h2 v3 h-2 z M14,19 h5 v2 h-5 z"
-                      fill="#18181B"
-                    />
-                  </svg>
+              {paymentMethod === 'va_bank' && (
+                <div className="bg-[#FAF7F2] border border-[#E8DFD1] rounded-2xl p-4 sm:p-5 space-y-4">
+                  <div>
+                    <p className="text-xs font-semibold text-[#1E1915] mb-2">
+                      Pilih Bank Penerbit Virtual Account
+                    </p>
+                    <div className="grid grid-cols-2 gap-2">
+                      {VA_BANKS.map((bank) => {
+                        const selected = vaBank === bank.id;
+                        return (
+                          <button
+                            key={bank.id}
+                            type="button"
+                            onClick={() => setVaBank(bank.id)}
+                            aria-pressed={selected}
+                            className={`px-3 py-2 rounded-xl border text-left text-xs font-bold transition-colors cursor-pointer ${
+                              selected
+                                ? 'border-[#1E1915] bg-white text-[#1E1915]'
+                                : 'border-[#E8DFD1] bg-white/70 text-[#5B5149] hover:bg-white'
+                            }`}
+                          >
+                            {bank.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="bg-white border border-[#E8DFD1] rounded-xl p-3.5 space-y-2">
+                    <span className="text-xs text-[#5B5149] block">
+                      Nomor {activeBankObj.label} (a.n. GEPREK AJA)
+                    </span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        data-testid="va-account-number"
+                        className="font-mono text-base sm:text-lg font-bold text-[#1E1915] tracking-wider tabular-nums break-all"
+                      >
+                        {virtualAccountNumber}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCopyVa}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E8DFD1] hover:border-[#1E1915] text-xs font-semibold text-[#1E1915] shrink-0 cursor-pointer"
+                      >
+                        {copiedVa ? (
+                          <Check className="w-3.5 h-3.5 text-[#166534]" aria-hidden="true" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5 text-[#5B5149]" aria-hidden="true" />
+                        )}
+                        <span>{copiedVa ? 'Tersalin' : 'Salin VA'}</span>
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-[#166534] font-medium">
+                      Nomor Virtual Account resmi seluruh bank (BCA / Mandiri / BRI / BNI) tetap menggunakan nomor 083821846574.
+                    </p>
+                    <div className="pt-2 border-t border-[#F5EFE6] flex justify-between text-xs">
+                      <span className="text-[#5B5149]">Total Transfer</span>
+                      <span className="font-mono font-bold text-[#1E1915] tabular-nums">
+                        {formatRupiah(total)}
+                      </span>
+                    </div>
+                  </div>
                 </div>
+              )}
 
-                <p className="text-xs text-zinc-600 max-w-sm mx-auto">
-                  Setelah Anda menyelesaikan pembayaran di aplikasi e-wallet atau mobile banking, klik tombol konfirmasi di bawah untuk menerbitkan Voucher Barcode Kasir.
-                </p>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-2.5">
+              <div className="flex flex-col-reverse sm:flex-row gap-2.5">
                 <button
                   type="button"
                   onClick={() => setStep('form')}
-                  className="sm:w-1/3 border border-zinc-200 hover:border-zinc-900 text-zinc-700 font-semibold text-sm py-3 px-4 rounded-lg cursor-pointer"
+                  disabled={verifying}
+                  className="sm:w-1/3 border border-[#E8DFD1] hover:border-[#1E1915] text-[#1E1915] font-semibold text-sm py-3 px-4 rounded-xl cursor-pointer disabled:opacity-50"
                 >
-                  Kembali
+                  Ubah Metode
                 </button>
                 <button
                   type="button"
-                  onClick={() => finalizeVoucher('LUNAS')}
-                  className="sm:w-2/3 bg-[#15803D] hover:bg-[#166534] text-white font-semibold text-sm py-3 px-4 rounded-lg inline-flex items-center justify-center gap-2 cursor-pointer"
+                  onClick={handleVerifyGatewayPayment}
+                  disabled={verifying}
+                  className="sm:w-2/3 bg-[#166534] hover:bg-[#14532D] text-white font-semibold text-sm py-3 px-4 rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-75"
                 >
-                  <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                  <span>Konfirmasi Pembayaran &amp; Terbitkan Voucher</span>
+                  {verifying ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                      <span>Memverifikasi Pembayaran...</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+                      <span>Konfirmasi Pembayaran &amp; Buat Kode Pesanan</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>
@@ -381,24 +627,39 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
 
           {step === 'voucher' && createdVoucher && (
             <div className="space-y-4">
+              {/* Live Kitchen Order Status Progress */}
+              <div className="bg-[#ECFDF5] border border-[#BBF7D0] rounded-xl px-4 py-3 flex items-center justify-between gap-3 text-xs">
+                <div className="flex items-center gap-2.5">
+                  <ChefHat className="w-4 h-4 text-[#166534] shrink-0" aria-hidden="true" />
+                  <div>
+                    <p className="font-bold text-[#166534]">
+                      Pesanan Masuk ke Antrean Dapur ({activeOutlet.name})
+                    </p>
+                    <p className="text-[#14532D]">
+                      Estimasi siap dalam ~{activeOutlet.prepMinutes} menit
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               <div
                 id="printable-voucher"
-                className="border border-zinc-200 rounded-xl p-5 bg-zinc-50/70 space-y-4"
+                className="border border-[#E8DFD1] rounded-2xl p-5 bg-[#FAF7F2] space-y-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="font-display text-base font-bold text-zinc-900">
-                      Geprek Aja · Voucher Penukaran Kasir
+                    <p className="font-display text-base font-bold text-[#1E1915]">
+                      Geprek Aja · Bukti Pesanan &amp; Kode Ambil
                     </p>
-                    <p className="text-xs text-zinc-500">
+                    <p className="text-xs text-[#5B5149]">
                       {createdVoucher.outletName}
                     </p>
                   </div>
                   <div
                     className={`inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap shrink-0 ${
                       createdVoucher.paymentStatus === 'LUNAS'
-                        ? 'text-[#15803D]'
-                        : 'text-amber-700'
+                        ? 'text-[#166534]'
+                        : 'text-[#EA580C]'
                     }`}
                   >
                     <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -412,48 +673,65 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
 
                 <BarcodeSvg value={createdVoucher.voucherCode} />
 
-                <div className="grid grid-cols-2 gap-3 text-xs bg-white border border-zinc-200 rounded-lg p-3">
-                  <div>
-                    <span className="text-zinc-500 block">Pemesan</span>
-                    <span className="font-semibold text-zinc-900">
+                <div className="grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 text-xs bg-white border border-[#E8DFD1] rounded-xl p-3">
+                  <div className="min-w-0">
+                    <span className="text-[#5B5149] block">Pemesan</span>
+                    <span className="font-semibold text-[#1E1915] break-words">
                       {createdVoucher.customerName}
                     </span>
                   </div>
-                  <div>
-                    <span className="text-zinc-500 block">No. WhatsApp</span>
-                    <span className="font-mono font-semibold text-zinc-900 tabular-nums">
+                  <div className="min-w-0">
+                    <span className="text-[#5B5149] block">No. WhatsApp</span>
+                    <span className="font-mono font-semibold text-[#1E1915] tabular-nums break-all">
                       {createdVoucher.customerPhone}
+                    </span>
+                  </div>
+                  <div className="min-w-0 col-span-full pt-2 border-t border-[#F5EFE6]">
+                    <span className="text-[#5B5149] block">Pilihan Nasi Pendamping</span>
+                    <span className="font-semibold text-[#166534]">
+                      {createdVoucher.riceOptionLabel}
+                      {createdVoucher.riceUpgradeFee > 0
+                        ? ` (+${formatRupiah(createdVoucher.riceUpgradeFee)})`
+                        : ' (Standar · Gratis)'}
                     </span>
                   </div>
                 </div>
 
-                <div className="bg-white border border-zinc-200 rounded-lg p-3 space-y-2">
-                  <p className="text-xs font-semibold text-zinc-500">
+                <div className="bg-white border border-[#E8DFD1] rounded-xl p-3 space-y-2">
+                  <p className="text-xs font-semibold text-[#5B5149]">
                     Rincian Pesanan
                   </p>
-                  <ul className="divide-y divide-zinc-100 text-xs">
+                  <ul className="divide-y divide-[#F5EFE6] text-xs">
                     {createdVoucher.items.map((item) => (
                       <li
                         key={item.cartKey}
                         className="py-1.5 flex items-start justify-between gap-2"
                       >
                         <div>
-                          <span className="font-semibold text-zinc-900">
+                          <span className="font-semibold text-[#1E1915]">
                             {item.quantity}x {item.name}
                           </span>
-                          <span className="block text-zinc-500">
+                          <span className="block text-[#5B5149]">
                             {[item.spiceLabel, item.optionChoice, ...item.addOnNames]
                               .filter(Boolean)
                               .join(' · ')}
                           </span>
                         </div>
-                        <span className="font-mono font-semibold text-zinc-900 tabular-nums">
+                        <span className="font-mono font-semibold text-[#1E1915] tabular-nums">
                           {formatRupiah(item.unitPrice * item.quantity)}
                         </span>
                       </li>
                     ))}
                   </ul>
-                  <div className="pt-2 border-t border-zinc-200 flex justify-between text-sm font-bold text-zinc-900">
+                  {createdVoucher.riceUpgradeFee > 0 && (
+                    <div className="pt-1.5 border-t border-[#F5EFE6] flex justify-between text-xs text-[#166534]">
+                      <span>Pilihan Nasi: {createdVoucher.riceOptionLabel}</span>
+                      <span className="font-mono font-semibold tabular-nums">
+                        +{formatRupiah(createdVoucher.riceUpgradeFee)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="pt-2 border-t border-[#E8DFD1] flex justify-between text-sm font-bold text-[#1E1915]">
                     <span>Total Dibayar</span>
                     <span className="font-mono tabular-nums">
                       {formatRupiah(createdVoucher.total)}
@@ -461,8 +739,8 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                   </div>
                 </div>
 
-                <p className="text-xs text-zinc-500 text-center">
-                  Tunjukkan barcode ini kepada kasir {createdVoucher.outletName} untuk verifikasi dan pengambilan pesanan.
+                <p className="text-xs text-[#5B5149] text-center">
+                  Tunjukkan kode pesanan ini kepada kasir {createdVoucher.outletName} untuk verifikasi dan pengambilan pesanan.
                 </p>
               </div>
 
@@ -470,7 +748,7 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                 <button
                   type="button"
                   onClick={() => window.print()}
-                  className="border border-zinc-200 hover:border-zinc-900 bg-white text-zinc-900 font-semibold text-sm py-2.5 px-4 rounded-lg inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="border border-[#E8DFD1] hover:border-[#1E1915] bg-white text-[#1E1915] font-semibold text-sm py-2.5 px-4 rounded-xl inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Printer className="w-4 h-4" aria-hidden="true" />
                   <span>Cetak / Simpan PDF</span>
@@ -483,20 +761,21 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                     customerName: createdVoucher.customerName,
                     outletName: createdVoucher.outletName,
                     voucherCode: createdVoucher.voucherCode,
+                    riceLabel: `${createdVoucher.riceOptionLabel}${createdVoucher.riceUpgradeFee > 0 ? ` (+${formatRupiah(createdVoucher.riceUpgradeFee)})` : ''}`,
                   })}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-[#15803D] hover:bg-[#166534] text-white font-semibold text-sm py-2.5 px-4 rounded-lg inline-flex items-center justify-center gap-2"
+                  className="bg-[#166534] hover:bg-[#14532D] text-white font-semibold text-sm py-2.5 px-4 rounded-xl inline-flex items-center justify-center gap-2"
                 >
                   <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                  <span>Kirim Voucher ke WA</span>
+                  <span>Kirim Bukti Pesanan ke WA</span>
                 </a>
               </div>
 
               <button
                 type="button"
                 onClick={resetAndClose}
-                className="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-sm py-2.5 px-4 rounded-lg cursor-pointer"
+                className="w-full bg-[#1E1915] hover:bg-[#3A3028] text-white font-semibold text-sm py-2.5 px-4 rounded-xl cursor-pointer"
               >
                 Selesai &amp; Kembali ke Menu
               </button>

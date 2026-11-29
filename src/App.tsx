@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
-import { MotionConfig, motion } from 'motion/react';
+import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
+  ArrowRight,
   ExternalLink,
   Flame,
-  GitBranch,
+  Headset,
+  MapPin,
   MessageCircle,
-  QrCode,
   ShoppingBag,
   SlidersHorizontal,
+  Tag,
 } from 'lucide-react';
 import {
   MENU_ITEMS,
@@ -16,6 +18,7 @@ import {
   SPICE_LEVELS,
   type MenuCategory,
   type MenuItem,
+  type RiceOptionId,
 } from './data/menuData';
 import {
   formatRupiah,
@@ -23,33 +26,57 @@ import {
   type FulfillmentType,
   type VoucherRecord,
 } from './utils/orderLogic';
-import { Header } from './components/Header';
+import { Header, type AppPage } from './components/Header';
 import { BrandMascotHero } from './components/BrandMascotHero';
 import { OfficialProfileSection } from './components/OfficialProfileSection';
+import { FacilitiesSection } from './components/FacilitiesSection';
+import { CustomerTrustSection } from './components/CustomerTrustSection';
+import { RiceShowcaseSection } from './components/RiceShowcaseSection';
 import { DishIllustration } from './components/DishIllustration';
 import { CustomizeModal } from './components/CustomizeModal';
 import { CartDrawer } from './components/CartDrawer';
 import { PaymentVoucherModal } from './components/PaymentVoucherModal';
-import { VoucherLookupModal } from './components/VoucherLookupModal';
 import { LocationMapSection } from './components/LocationMapSection';
-import { OpenMitraSection } from './components/OpenMitraSection';
-import { WordPressExportSection } from './components/WordPressExportSection';
+import { HomeLocationPlugin } from './components/HomeLocationPlugin';
+import { GaleriPromoSection } from './components/GaleriPromoSection';
+import { ContactUsSection } from './components/ContactUsSection';
+import { FloatingPromoDock } from './components/FloatingPromoDock';
+import { ReservasiSection } from './components/ReservasiSection';
+import { PROMO_BUNDLES, promoBundleToCartItem } from './utils/promoLogic';
 
-const VOUCHERS_STORAGE_KEY = 'geprek_aja_vouchers_v1';
+const ORDERS_STORAGE_KEY = 'geprek_aja_orders_v1';
 const CART_STORAGE_KEY = 'geprek_aja_cart_v1';
 
 type FilterTab = 'all' | MenuCategory;
 
+const VALID_PAGES: AppPage[] = ['beranda', 'menu', 'promo', 'reservasi', 'lokasi', 'contact'];
+
+function parseHashPage(): AppPage {
+  if (typeof window === 'undefined') return 'beranda';
+  const raw = window.location.hash.replace(/^#\/?/, '').trim() as AppPage;
+  return VALID_PAGES.includes(raw) ? raw : 'beranda';
+}
+
 export default function App() {
+  const [activePage, setActivePage] = useState<AppPage>(() => parseHashPage());
   const [filter, setFilter] = useState<FilterTab>('all');
+  const [previewSpiceLevel, setPreviewSpiceLevel] = useState<number>(2);
   const [customizingItem, setCustomizingItem] = useState<MenuItem | null>(null);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
-  const [voucherModalOpen, setVoucherModalOpen] = useState(false);
   const [fulfillment, setFulfillment] = useState<FulfillmentType>('pickup');
+  const [riceOption, setRiceOption] = useState<RiceOptionId>('nasi-putih');
   const [selectedOutletId, setSelectedOutletId] = useState<string>(
     OUTLETS[0].id
   );
+  const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
+
+  useEffect(() => {
+    const onQuotaExceeded = () => setMapsQuotaExceeded(true);
+    window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
+    return () =>
+      window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+  }, []);
 
   const [cart, setCart] = useState<CartItem[]>(() => {
     try {
@@ -60,14 +87,13 @@ export default function App() {
     }
   });
 
-  const [vouchers, setVouchers] = useState<VoucherRecord[]>(() => {
-    try {
-      const raw = localStorage.getItem(VOUCHERS_STORAGE_KEY);
-      return raw ? (JSON.parse(raw) as VoucherRecord[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  useEffect(() => {
+    const onHashChange = () => {
+      setActivePage(parseHashPage());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   useEffect(() => {
     try {
@@ -77,19 +103,52 @@ export default function App() {
     }
   }, [cart]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(VOUCHERS_STORAGE_KEY, JSON.stringify(vouchers));
-    } catch {
-      // Ignore storage quota errors
+  const navigateTo = (page: AppPage, optionalFilter?: FilterTab) => {
+    if (optionalFilter) {
+      setFilter(optionalFilter);
     }
-  }, [vouchers]);
+    setActivePage(page);
+    if (typeof window !== 'undefined') {
+      const targetHash = `#/${page}`;
+      if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      }
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    }
+  };
+
+  const navigateToPromoSection = (target: 'top' | 'nasibox') => {
+    setActivePage('promo');
+    if (typeof window !== 'undefined') {
+      const targetHash = '#/promo';
+      if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      }
+      if (target === 'top') {
+        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+      } else {
+        window.setTimeout(() => {
+          const el = document.getElementById('nasibox-heading');
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        }, 80);
+      }
+    }
+  };
 
   const filteredMenu = MENU_ITEMS.filter(
     (item) => filter === 'all' || item.category === filter
   );
 
+  const featuredMenuPreview = MENU_ITEMS.filter((item) =>
+    ['geprek-mozza', 'geprek-lombok-ijo', 'paket-duo'].includes(item.id)
+  );
+
   const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+  const activeSpiceInfo =
+    SPICE_LEVELS.find((lvl) => lvl.level === previewSpiceLevel) ?? SPICE_LEVELS[2];
 
   const handleAddToCart = (newItem: CartItem) => {
     setCart((prev) => {
@@ -122,329 +181,654 @@ export default function App() {
     setCart((prev) => prev.filter((item) => item.cartKey !== cartKey));
   };
 
-  const handleVoucherCreated = (voucher: VoucherRecord) => {
-    setVouchers((prev) => [voucher, ...prev]);
+  const handleVoucherCreated = (orderRecord: VoucherRecord) => {
+    try {
+      const raw = localStorage.getItem(ORDERS_STORAGE_KEY);
+      const existing = raw ? (JSON.parse(raw) as VoucherRecord[]) : [];
+      const updated = [orderRecord, ...existing].slice(0, 10);
+      localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(updated));
+    } catch {
+      // Ignore storage quota errors
+    }
     setCart([]);
   };
 
-  const jumpToPaket = () => {
-    setFilter('paket');
-    const el = document.getElementById('menu');
-    el?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const renderMenuCard = (item: MenuItem, idx = 0) => (
+    <motion.article
+      key={item.id}
+      initial={{ opacity: 0, y: 12 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.1 }}
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.25, delay: Math.min(idx * 0.04, 0.24), ease: [0.16, 1, 0.3, 1] }}
+      className="group bg-white border border-[#E8DFD1] hover:border-[#D97706] rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.08)] transition-all"
+    >
+      <div>
+        <div className="aspect-[4/3] w-full border-b border-[#E8DFD1] bg-[#F5EFE6] relative overflow-hidden">
+          <DishIllustration
+            dishId={item.id}
+            alt={item.name}
+            className="transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+          />
+        </div>
+
+        <div className="p-4 sm:p-5 space-y-2">
+          <div className="flex items-center justify-between gap-2 text-xs text-[#5B5149]">
+            <span className="min-w-0">
+              {item.categoryLabel} · {item.shortSpec}
+            </span>
+            {item.featuredTag && (
+              <span className="font-semibold text-[#EA580C] shrink-0">
+                {item.featuredTag}
+              </span>
+            )}
+          </div>
+
+          <h3 className="font-display text-lg font-extrabold text-[#1E1915] tracking-tight">
+            {item.name}
+          </h3>
+
+          <p className="text-sm text-[#5B5149] leading-relaxed">
+            {item.description}
+          </p>
+        </div>
+      </div>
+
+      <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-[#F5EFE6] flex flex-wrap items-center justify-between gap-2.5">
+        <span className="font-mono text-base font-bold text-[#1E1915] tabular-nums">
+          {formatRupiah(item.price)}
+        </span>
+
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.96 }}
+          onClick={() => setCustomizingItem(item)}
+          className="inline-flex items-center gap-1.5 bg-[#1E1915] hover:bg-[#C81E1E] text-white text-xs font-semibold px-3.5 sm:px-4 py-2.5 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+          <span>
+            {item.isSpicyCustomizable ? 'Pilih Level & Pesan' : 'Pilih & Tambah'}
+          </span>
+        </motion.button>
+      </div>
+    </motion.article>
+  );
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-[#FAFAFA] text-[#18181B]">
+      <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#1E1915]">
+        {mapsQuotaExceeded && (
+          <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
+            <span>
+              Google Maps Platform quota reached. If you are the app owner, visit{' '}
+              <a
+                href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline font-semibold text-amber-950 hover:text-amber-800"
+              >
+                maps developer site
+              </a>{' '}
+              for instructions to update your account.
+            </span>
+          </div>
+        )}
         <Header
+          activePage={activePage}
           cartCount={totalCartCount}
-          savedVoucherCount={vouchers.length}
+          onNavigate={(page) => navigateTo(page)}
           onOpenCart={() => setCartOpen(true)}
-          onOpenVouchers={() => setVoucherModalOpen(true)}
         />
 
         <main className="flex-1">
-          {/* Official Hero Section with Animated Chicken Mascot */}
-          <section id="beranda" className="py-10 sm:py-14 bg-white border-b border-zinc-200">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+          <AnimatePresence mode="wait" initial={false}>
+            {/* PAGE 1: BERANDA */}
+            {activePage === 'beranda' && (
               <motion.div
-                initial={{ opacity: 0.9, y: 10 }}
+                key="page-beranda"
+                initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="lg:col-span-6 flex flex-col justify-between gap-6 py-2"
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               >
-                <div className="space-y-4">
-                  <p className="text-xs font-semibold text-[#15803D]">
-                    Situs Resmi Geprek Aja · Kabupaten Wonogiri
-                  </p>
-                  <h1
-                    className="font-display font-bold tracking-tight text-zinc-900 leading-[1.08]"
-                    style={{
-                      fontSize: 'clamp(2.25rem, 4vw, 3.45rem)',
-                      textWrap: 'balance',
-                    }}
-                  >
-                    Ayam Geprek Renyah dengan Sambal Sesuai Levelmu.
-                  </h1>
-                  <p className="text-base text-zinc-600 leading-relaxed max-w-xl">
-                    Nikmati Ayam Geprek Mozza, Lombok Ijo, Pedas Nagih, Sambal Matah, Saus Keju, Paket Duo &amp; Hemat, serta olahan Karage &amp; Dimsum Ayam. Pesan langsung, bayar digital QRIS, dan tukar voucher barcode di kasir outlet Wonogiri.
-                  </p>
-                </div>
+                <section id="beranda" className="py-10 sm:py-14 bg-white border-b border-[#E8DFD1]">
+                  <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+                    <motion.div
+                      initial={{ opacity: 0.9, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                      className="lg:col-span-6 flex flex-col justify-between gap-6 py-2"
+                    >
+                      <div className="space-y-4">
+                        <p className="text-xs font-semibold text-[#166534]">
+                          Geprek Aja · Kabupaten Wonogiri
+                        </p>
+                        <h1
+                          className="font-display font-extrabold tracking-tight text-[#1E1915] leading-[1.08]"
+                          style={{
+                            fontSize: 'clamp(1.85rem, 4.5vw, 3.45rem)',
+                            textWrap: 'balance',
+                          }}
+                        >
+                          Ayam Geprek{' '}
+                          <span className="font-editorial italic font-bold text-[#C81E1E]">
+                            Renyah
+                          </span>{' '}
+                          dengan Sambal Sesuai Levelmu.
+                        </h1>
+                        <p className="text-sm sm:text-base text-[#5B5149] leading-relaxed max-w-xl">
+                          Nikmati Ayam Geprek Mozza, Lombok Ijo, Pedas Nagih, Sambal Matah, Saus Keju, Paket Duo &amp; Hemat, serta olahan Karage &amp; Dimsum Ayam. Pesan langsung, bayar digital QRIS, dan santap santai di outlet nyaman Kabupaten Wonogiri.
+                        </p>
 
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <motion.a
-                      whileHover={{ y: -1 }}
-                      whileTap={{ scale: 0.98 }}
-                      href="#menu"
-                      className="inline-flex items-center gap-2 bg-[#DC2626] hover:bg-[#EA580C] text-white font-semibold text-sm px-6 py-3.5 rounded-lg transition-colors"
+                        {/* Interactive Spice Level Quick Explorer */}
+                        <div className="bg-[#FAF7F2] border border-[#E8DFD1] rounded-2xl p-3.5 space-y-2.5 max-w-xl">
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="inline-flex items-center gap-1.5 font-bold text-[#1E1915]">
+                              <Flame className="w-3.5 h-3.5 text-[#C81E1E]" aria-hidden="true" />
+                              <span>Cek Level Pedas Pilihanmu:</span>
+                            </span>
+                            <span className="font-mono font-bold text-[#EA580C]">
+                              {activeSpiceInfo.intensityTag}
+                            </span>
+                          </div>
+                          <div
+                            role="tablist"
+                            aria-label="Pratinjau level pedas"
+                            className="grid grid-cols-3 sm:grid-cols-6 gap-1.5"
+                          >
+                            {SPICE_LEVELS.map((lvl) => {
+                              const selected = lvl.level === previewSpiceLevel;
+                              const activeColor =
+                                lvl.level <= 1
+                                  ? 'bg-[#166534] text-white border-[#166534]'
+                                  : lvl.level <= 3
+                                    ? 'bg-[#EA580C] text-white border-[#EA580C]'
+                                    : 'bg-[#C81E1E] text-white border-[#C81E1E]';
+                              return (
+                                <button
+                                  key={lvl.level}
+                                  type="button"
+                                  role="tab"
+                                  aria-selected={selected}
+                                  onClick={() => setPreviewSpiceLevel(lvl.level)}
+                                  className={`py-1.5 px-2 rounded-xl text-xs font-mono font-bold border transition-all cursor-pointer ${
+                                    selected
+                                      ? `${activeColor} shadow-xs scale-[1.03]`
+                                      : 'bg-white text-[#5B5149] border-[#E8DFD1] hover:border-[#1E1915] hover:text-[#1E1915]'
+                                  }`}
+                                >
+                                  Lv.{lvl.level}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <AnimatePresence mode="wait" initial={false}>
+                            <motion.p
+                              key={activeSpiceInfo.level}
+                              initial={{ opacity: 0, y: 4 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              exit={{ opacity: 0, y: -4 }}
+                              transition={{ duration: 0.16 }}
+                              className="text-xs text-[#5B5149]"
+                            >
+                              <strong className="text-[#1E1915]">{activeSpiceInfo.name}:</strong>{' '}
+                              {activeSpiceInfo.description}
+                            </motion.p>
+                          </AnimatePresence>
+                        </div>
+                      </div>
+
+                      <div className="space-y-4">
+                        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3">
+                          <motion.button
+                            type="button"
+                            whileHover={{ y: -2 }}
+                            whileTap={{ scale: 0.97 }}
+                            onClick={() => navigateTo('menu', 'all')}
+                            className="inline-flex items-center justify-center gap-2 bg-[#C81E1E] hover:bg-[#991B1B] text-white font-semibold text-sm px-6 py-3.5 rounded-xl transition-colors cursor-pointer shadow-[0_8px_20px_rgba(200,30,30,0.20)]"
+                          >
+                            <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>Pesan Menu Sekarang</span>
+                          </motion.button>
+                          <motion.a
+                            whileHover={{ y: -2 }}
+                            whileTap={{ scale: 0.97 }}
+                            href={`https://wa.me/${PLATFORM_LINKS.whatsappMain}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-2 bg-[#166534] hover:bg-[#14532D] text-white font-semibold text-sm px-5 py-3.5 rounded-xl transition-colors shadow-[0_8px_20px_rgba(22,101,52,0.16)]"
+                          >
+                            <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+                            <span>WhatsApp 0838-2184-6574</span>
+                          </motion.a>
+                        </div>
+
+                        <div className="pt-3 border-t border-[#E8DFD1] flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#5B5149]">
+                          <span className="font-medium text-[#1E1915]">
+                            Tersedia juga di:
+                          </span>
+                          <a
+                            href={PLATFORM_LINKS.shopeeFood}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold text-[#EA580C] hover:underline whitespace-nowrap"
+                          >
+                            <span>ShopeeFood</span>
+                            <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                          </a>
+                          <a
+                            href={PLATFORM_LINKS.grabFood}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold text-[#166534] hover:underline whitespace-nowrap"
+                          >
+                            <span>GrabFood</span>
+                            <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => navigateTo('menu', 'paket')}
+                            className="font-semibold text-[#C81E1E] hover:underline cursor-pointer whitespace-nowrap"
+                          >
+                            Lihat Paket Duo &amp; Hemat
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
+
+                    <div className="lg:col-span-6">
+                      <BrandMascotHero />
+                    </div>
+                  </div>
+                </section>
+
+                <OfficialProfileSection />
+
+                {/* Curated 3 Menu Teaser linking to Menu page */}
+                <section className="py-12 sm:py-14 bg-[#FAF7F2] border-t border-[#E8DFD1]">
+                  <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                      <div>
+                        <p className="text-xs font-semibold text-[#EA580C]">
+                          Pilihan Favorit Pelanggan
+                        </p>
+                        <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#1E1915] mt-1">
+                          Menu{' '}
+                          <span className="font-editorial italic text-[#C81E1E]">
+                            Favorit
+                          </span>{' '}
+                          Pelanggan
+                        </h2>
+                      </div>
+
+                      <motion.button
+                        type="button"
+                        whileHover={{ x: 2 }}
+                        whileTap={{ scale: 0.97 }}
+                        onClick={() => navigateTo('menu', 'all')}
+                        className="inline-flex items-center gap-2 bg-[#1E1915] hover:bg-[#C81E1E] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors self-start sm:self-auto cursor-pointer"
+                      >
+                        <span>Buka Semua {MENU_ITEMS.length} Menu</span>
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                      </motion.button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      {featuredMenuPreview.map((item, idx) => renderMenuCard(item, idx))}
+                    </div>
+                  </div>
+                </section>
+
+                <FacilitiesSection
+                  onNavigateContact={() => navigateTo('reservasi')}
+                />
+
+                <CustomerTrustSection
+                  onGoToContact={() => navigateTo('contact')}
+                  onGoToMenu={() => navigateTo('menu', 'all')}
+                />
+
+                {/* Plugin Lokasi Ringkas di bagian bawah Beranda */}
+                <HomeLocationPlugin
+                  selectedOutletId={selectedOutletId}
+                  onSelectOutlet={setSelectedOutletId}
+                  onOpenFullLocation={() => navigateTo('lokasi')}
+                />
+              </motion.div>
+            )}
+
+            {/* PAGE 2: MENU & PAKET */}
+            {activePage === 'menu' && (
+              <motion.section
+                key="page-menu"
+                id="menu"
+                aria-labelledby="menu-heading"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                className="py-10 sm:py-14"
+              >
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+                  <div id="paket" className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
+                    <div>
+                      <p className="text-xs font-semibold text-[#C81E1E]">
+                        {MENU_ITEMS.length} Hidangan Unik · Kustomisasi Level 0–5 &amp; Olahan Ayam &amp; Minuman
+                      </p>
+                      <h1
+                        id="menu-heading"
+                        className="font-display text-2xl sm:text-4xl font-extrabold text-[#1E1915] mt-1"
+                      >
+                        Pilih{' '}
+                        <span className="font-editorial italic text-[#EA580C]">
+                          Menu
+                        </span>{' '}
+                        &amp; Atur Level Pedas
+                      </h1>
+                    </div>
+
+                    <div
+                      role="tablist"
+                      aria-label="Filter kategori menu"
+                      className="flex flex-wrap items-center gap-1 p-1 bg-[#F5EFE6] border border-[#E8DFD1] rounded-xl w-full xl:w-auto shrink-0"
                     >
-                      <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-                      <span>Pesan Menu Sekarang</span>
-                    </motion.a>
-                    <motion.a
-                      whileHover={{ y: -1 }}
-                      whileTap={{ scale: 0.98 }}
-                      href={`https://wa.me/${PLATFORM_LINKS.whatsappMain}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-[#15803D] hover:bg-[#166534] text-white font-semibold text-sm px-5 py-3.5 rounded-lg transition-colors"
-                    >
-                      <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                      <span>WhatsApp 0838-2184-6574</span>
-                    </motion.a>
+                      {[
+                        { id: 'all', label: 'Semua Menu' },
+                        { id: 'ayam', label: 'Ayam Geprek' },
+                        { id: 'paket', label: 'Paket Duo & Hemat' },
+                        { id: 'olahan', label: 'Olahan & Add-ons' },
+                        { id: 'minuman', label: 'Minuman' },
+                      ].map((tab) => {
+                        const active = filter === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setFilter(tab.id as FilterTab)}
+                            className={`px-2.5 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                              active
+                                ? 'bg-white text-[#1E1915] shadow-sm'
+                                : 'text-[#5B5149] hover:text-[#1E1915]'
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
-                  <div className="pt-3 border-t border-zinc-200 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-zinc-600">
-                    <span className="font-medium text-zinc-900">
-                      Tersedia juga di:
+                  {/* Tri-color Spice Level Reference Bar */}
+                  <div className="bg-white border border-[#E8DFD1] rounded-2xl px-4 py-3 grid grid-cols-1 min-[420px]:grid-cols-2 lg:flex lg:flex-wrap lg:items-center gap-x-4 xl:gap-x-5 gap-y-2 text-xs text-[#5B5149]">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#1E1915] min-[420px]:col-span-2 lg:col-auto">
+                      <Flame className="w-4 h-4 text-[#EA580C] shrink-0" aria-hidden="true" />
+                      <span>Panduan Level Kepedasan:</span>
                     </span>
+                    {SPICE_LEVELS.map((lvl) => {
+                      const colorCls =
+                        lvl.level <= 1
+                          ? 'text-[#166534]'
+                          : lvl.level <= 3
+                            ? 'text-[#EA580C]'
+                            : 'text-[#C81E1E]';
+                      return (
+                        <span key={lvl.level} className="whitespace-nowrap">
+                          <strong className={colorCls}>Lv.{lvl.level}</strong>{' '}
+                          {lvl.name}
+                        </span>
+                      );
+                    })}
+                  </div>
+
+                  {/* Promo Hemat Hari Ini on Menu Page */}
+                  {(filter === 'all' || filter === 'paket') && (
+                    <section
+                      aria-labelledby="menu-promo-hemat-heading"
+                      className="bg-gradient-to-br from-[#FFF7ED] via-white to-[#FEF2F2] border border-[#FED7AA] rounded-2xl p-4 sm:p-6 space-y-4"
+                    >
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C81E1E]">
+                            <Tag className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Menu Promo Hemat Hari Ini</span>
+                          </p>
+                          <h2
+                            id="menu-promo-hemat-heading"
+                            className="font-display text-lg sm:text-xl font-extrabold text-[#1E1915] mt-0.5"
+                          >
+                            Paket Bundling Hemat{' '}
+                            <span className="font-editorial italic text-[#EA580C]">
+                              Langsung Pesan
+                            </span>
+                          </h2>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => navigateToPromoSection('top')}
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C81E1E] hover:underline self-start sm:self-auto cursor-pointer whitespace-nowrap"
+                        >
+                          <span>Lihat Galeri &amp; Nasi Box</span>
+                          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {PROMO_BUNDLES.map((bundle) => (
+                          <div
+                            key={bundle.id}
+                            className="bg-white border border-[#E8DFD1] hover:border-[#EA580C] rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors"
+                          >
+                            <div className="space-y-1">
+                              <p className="text-[11px] font-bold text-[#EA580C]">
+                                {bundle.kicker}
+                              </p>
+                              <h3 className="font-display text-base font-extrabold text-[#1E1915]">
+                                {bundle.title}
+                              </h3>
+                              <p className="text-xs text-[#5B5149] leading-relaxed">
+                                {bundle.includesSummary}
+                              </p>
+                            </div>
+
+                            <div className="pt-2.5 border-t border-[#F5EFE6] flex items-center justify-between gap-2">
+                              <div>
+                                <span className="block font-mono text-[11px] text-[#786B5E] line-through tabular-nums">
+                                  {formatRupiah(bundle.normalPrice)}
+                                </span>
+                                <span className="font-mono text-sm font-bold text-[#C81E1E] tabular-nums">
+                                  {formatRupiah(bundle.promoPrice)}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleAddToCart(promoBundleToCartItem(bundle))
+                                }
+                                className="inline-flex items-center gap-1.5 bg-[#C81E1E] hover:bg-[#991B1B] text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                              >
+                                <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+                                <span>Ambil Promo</span>
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </section>
+                  )}
+
+                  {/* Uniform 3-Column Product Grid with Unique Visual per Dish */}
+                  <div
+                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                    data-testid="menu-grid"
+                  >
+                    {filteredMenu.map((item, idx) => renderMenuCard(item, idx))}
+                  </div>
+
+                  <RiceShowcaseSection
+                    variant="menu"
+                    selectedRice={riceOption}
+                    onSelectRice={setRiceOption}
+                  />
+
+                  {/* Integrated Delivery & Customer Service Quick Strip */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+                    <div className="bg-white border border-[#E8DFD1] rounded-2xl p-5 flex items-start justify-between gap-4">
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium text-[#166534]">
+                          Customer Service &amp; Rombongan
+                        </p>
+                        <h2 className="font-display text-base font-bold text-[#1E1915]">
+                          Tanya &amp; Kritik Saran
+                        </h2>
+                        <p className="text-xs text-[#5B5149]">
+                          Tanya menu anak, nasi kotak acara, atau sampaikan masukan ke tim CS Wonogiri.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => navigateTo('contact')}
+                        className="shrink-0 p-2.5 rounded-xl border border-[#E8DFD1] hover:border-[#1E1915] text-[#1E1915] cursor-pointer"
+                        aria-label="Buka halaman Contact Us dan Customer Service"
+                      >
+                        <Headset className="w-5 h-5 text-[#C81E1E]" aria-hidden="true" />
+                      </button>
+                    </div>
+
                     <a
                       href={PLATFORM_LINKS.shopeeFood}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-[#EA580C] hover:underline whitespace-nowrap"
+                      className="bg-white border border-[#E8DFD1] hover:border-[#EA580C] rounded-2xl p-5 flex items-start justify-between gap-4 transition-colors"
                     >
-                      <span>ShopeeFood</span>
-                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium text-[#EA580C]">
+                          Mitra Pengantaran
+                        </p>
+                        <h2 className="font-display text-base font-bold text-[#1E1915]">
+                          Pesan di ShopeeFood
+                        </h2>
+                        <p className="text-xs text-[#5B5149]">
+                          Akses menu lengkap Geprek Aja dengan promo pengiriman ShopeeFood.
+                        </p>
+                      </div>
+                      <ExternalLink className="w-4 h-4 text-[#EA580C] shrink-0 mt-1" aria-hidden="true" />
                     </a>
+
                     <a
                       href={PLATFORM_LINKS.grabFood}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-[#15803D] hover:underline whitespace-nowrap"
+                      className="bg-white border border-[#E8DFD1] hover:border-[#166534] rounded-2xl p-5 flex items-start justify-between gap-4 transition-colors"
                     >
-                      <span>GrabFood</span>
-                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                      <div className="space-y-1">
+                        <p className="text-xs font-medium text-[#166534]">
+                          Mitra Pengantaran
+                        </p>
+                        <h2 className="font-display text-base font-bold text-[#1E1915]">
+                          Pesan di GrabFood
+                        </h2>
+                        <p className="text-xs text-[#5B5149]">
+                          Pengiriman cepat langsung dari cabang Wonogiri via GrabFood.
+                        </p>
+                      </div>
+                      <ExternalLink className="w-4 h-4 text-[#166534] shrink-0 mt-1" aria-hidden="true" />
                     </a>
+                  </div>
+                </div>
+              </motion.section>
+            )}
+
+            {/* PAGE 3: LOKASI WONOGIRI */}
+            {activePage === 'lokasi' && (
+              <motion.div
+                key="page-lokasi"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <LocationMapSection
+                  selectedOutletId={selectedOutletId}
+                  onSelectOutlet={setSelectedOutletId}
+                />
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
+                  <div className="bg-white border border-[#E8DFD1] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-start gap-3">
+                      <MapPin className="w-5 h-5 text-[#C81E1E] shrink-0 mt-0.5" aria-hidden="true" />
+                      <div>
+                        <p className="text-sm font-bold text-[#1E1915]">
+                          Sudah memilih cabang terdekat di Kabupaten Wonogiri?
+                        </p>
+                        <p className="text-xs text-[#5B5149]">
+                          Lanjutkan ke halaman Menu untuk memesan ayam geprek dan nikmati hidangan hangat di cabang ini.
+                        </p>
+                      </div>
+                    </div>
                     <button
                       type="button"
-                      onClick={jumpToPaket}
-                      className="font-semibold text-[#DC2626] hover:underline cursor-pointer whitespace-nowrap"
+                      onClick={() => navigateTo('menu', 'all')}
+                      className="inline-flex items-center gap-2 bg-[#C81E1E] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors shrink-0 cursor-pointer"
                     >
-                      Lihat Paket Duo &amp; Hemat
+                      <span>Pesan di Outlet Ini</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
               </motion.div>
+            )}
 
-              <div className="lg:col-span-6">
-                <BrandMascotHero />
-              </div>
-            </div>
-          </section>
-
-          <OfficialProfileSection />
-
-          {/* Menu & Spice Customization Section */}
-          <section id="menu" aria-labelledby="menu-heading" className="py-14 sm:py-16">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
-              <div id="paket" className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-                <div>
-                  <p className="text-xs font-semibold text-[#DC2626]">
-                    Daftar Menu Lengkap · Kustomisasi Level 0–4 &amp; Olahan Ayam
-                  </p>
-                  <h2
-                    id="menu-heading"
-                    className="font-display text-2xl sm:text-3xl font-bold text-zinc-900 mt-1"
-                  >
-                    Pilih Menu &amp; Atur Level Pedas
-                  </h2>
-                </div>
-
-                <div
-                  role="tablist"
-                  aria-label="Filter kategori menu"
-                  className="flex flex-wrap items-center gap-1 p-1 bg-zinc-200/70 rounded-lg"
-                >
-                  {[
-                    { id: 'all', label: 'Semua Menu' },
-                    { id: 'ayam', label: 'Ayam Geprek' },
-                    { id: 'paket', label: 'Paket Duo & Hemat' },
-                    { id: 'olahan', label: 'Olahan & Add-ons' },
-                    { id: 'minuman', label: 'Minuman' },
-                  ].map((tab) => {
-                    const active = filter === tab.id;
-                    return (
-                      <button
-                        key={tab.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => setFilter(tab.id as FilterTab)}
-                        className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                          active
-                            ? 'bg-white text-zinc-900 shadow-sm'
-                            : 'text-zinc-600 hover:text-zinc-900'
-                        }`}
-                      >
-                        {tab.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Tri-color Spice Level Reference Bar */}
-              <div className="bg-white border border-zinc-200 rounded-xl px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-zinc-600">
-                <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-900">
-                  <Flame className="w-4 h-4 text-[#EA580C]" aria-hidden="true" />
-                  <span>Panduan Level Kepedasan:</span>
-                </span>
-                {SPICE_LEVELS.map((lvl) => {
-                  const colorCls =
-                    lvl.level <= 1
-                      ? 'text-[#15803D]'
-                      : lvl.level === 2
-                        ? 'text-[#EA580C]'
-                        : 'text-[#DC2626]';
-                  return (
-                    <span key={lvl.level} className="whitespace-nowrap">
-                      <strong className={colorCls}>Lv.{lvl.level}</strong>{' '}
-                      {lvl.name} ({lvl.chiliCount})
-                    </span>
-                  );
-                })}
-              </div>
-
-              {/* Uniform 3-Column Product Grid with Subtle Hover Motion */}
-              <div
-                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-                data-testid="menu-grid"
+            {/* PAGE 4: GALERI & PROMO NASI BOX */}
+            {activePage === 'promo' && (
+              <motion.div
+                key="page-promo"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               >
-                {filteredMenu.map((item) => (
-                  <article
-                    key={item.id}
-                    className="bg-white border border-zinc-200 rounded-xl overflow-hidden flex flex-col justify-between transition-transform duration-150 hover:-translate-y-0.5"
-                  >
-                    <div>
-                      <div className="aspect-[4/3] w-full border-b border-zinc-200 bg-[#F4F4F5]">
-                        <DishIllustration dishId={item.id} alt={item.name} />
-                      </div>
+                <GaleriPromoSection
+                  onAddBundle={handleAddToCart}
+                  onGoToMenu={() => navigateTo('menu', 'all')}
+                />
+              </motion.div>
+            )}
 
-                      <div className="p-5 space-y-2">
-                        <div className="flex items-center justify-between gap-2 text-xs text-zinc-500">
-                          <span>
-                            {item.categoryLabel} · {item.shortSpec}
-                          </span>
-                          {item.featuredTag && (
-                            <span className="font-semibold text-[#EA580C] shrink-0">
-                              {item.featuredTag}
-                            </span>
-                          )}
-                        </div>
+            {/* PAGE 5: RESERVASI MEJA & ACARA OUTLET */}
+            {activePage === 'reservasi' && (
+              <motion.div
+                key="page-reservasi"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <ReservasiSection
+                  selectedOutletId={selectedOutletId}
+                  onSelectOutlet={setSelectedOutletId}
+                  onGoToMenu={() => navigateTo('menu', 'all')}
+                />
+              </motion.div>
+            )}
 
-                        <h3 className="font-display text-lg font-bold text-zinc-900">
-                          {item.name}
-                        </h3>
-
-                        <p className="text-sm text-zinc-600 leading-relaxed">
-                          {item.description}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="px-5 pb-5 pt-3 border-t border-zinc-100 flex items-center justify-between gap-3">
-                      <span className="font-mono text-base font-bold text-zinc-900 tabular-nums">
-                        {formatRupiah(item.price)}
-                      </span>
-
-                      <button
-                        type="button"
-                        onClick={() => setCustomizingItem(item)}
-                        className="inline-flex items-center gap-1.5 bg-zinc-900 hover:bg-[#DC2626] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
-                      >
-                        <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>
-                          {item.isSpicyCustomizable
-                            ? 'Pilih Level & Pesan'
-                            : 'Pilih & Tambah'}
-                        </span>
-                      </button>
-                    </div>
-                  </article>
-                ))}
-              </div>
-
-              {/* Integrated Delivery & Digital Voucher Strip */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                <div className="bg-white border border-zinc-200 rounded-xl p-5 flex items-start justify-between gap-4">
-                  <div className="space-y-1">
-                    <p className="text-xs font-medium text-[#15803D]">
-                      Pembayaran &amp; Penukaran
-                    </p>
-                    <h3 className="font-display text-base font-bold text-zinc-900">
-                      Voucher Barcode Kasir
-                    </h3>
-                    <p className="text-xs text-zinc-600">
-                      Bayar via QRIS, E-Wallet, atau VA dan tunjukkan barcode otomatis ke kasir.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setVoucherModalOpen(true)}
-                    className="shrink-0 p-2.5 rounded-lg border border-zinc-200 hover:border-zinc-900 text-zinc-800 cursor-pointer"
-                    aria-label="Lihat voucher barcode tersimpan"
-                  >
-                    <QrCode className="w-5 h-5 text-[#DC2626]" aria-hidden="true" />
-                  </button>
-                </div>
-
-                <a
-                  href={PLATFORM_LINKS.shopeeFood}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-white border border-zinc-200 hover:border-[#EA580C] rounded-xl p-5 flex items-start justify-between gap-4 transition-colors"
-                >
-                  <div className="space-y-1">
-                    <p className="text-xs font-medium text-[#EA580C]">
-                      Mitra Pengantaran
-                    </p>
-                    <h3 className="font-display text-base font-bold text-zinc-900">
-                      Pesan di ShopeeFood
-                    </h3>
-                    <p className="text-xs text-zinc-600">
-                      Akses menu lengkap Geprek Aja dengan promo pengiriman ShopeeFood.
-                    </p>
-                  </div>
-                  <ExternalLink className="w-4 h-4 text-[#EA580C] shrink-0 mt-1" aria-hidden="true" />
-                </a>
-
-                <a
-                  href={PLATFORM_LINKS.grabFood}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-white border border-zinc-200 hover:border-[#15803D] rounded-xl p-5 flex items-start justify-between gap-4 transition-colors"
-                >
-                  <div className="space-y-1">
-                    <p className="text-xs font-medium text-[#15803D]">
-                      Mitra Pengantaran
-                    </p>
-                    <h3 className="font-display text-base font-bold text-zinc-900">
-                      Pesan di GrabFood
-                    </h3>
-                    <p className="text-xs text-zinc-600">
-                      Pengiriman cepat langsung dari dapur cabang Wonogiri via GrabFood.
-                    </p>
-                  </div>
-                  <ExternalLink className="w-4 h-4 text-[#15803D] shrink-0 mt-1" aria-hidden="true" />
-                </a>
-              </div>
-            </div>
-          </section>
-
-          <LocationMapSection
-            selectedOutletId={selectedOutletId}
-            onSelectOutlet={setSelectedOutletId}
-          />
-
-          <OpenMitraSection />
-
-          <WordPressExportSection />
+            {/* PAGE 6: CONTACT US & CUSTOMER SERVICE */}
+            {activePage === 'contact' && (
+              <motion.div
+                key="page-contact"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <ContactUsSection />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </main>
 
-        <footer className="bg-white border-t border-zinc-200 py-8">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-zinc-500">
+        <footer className="bg-white border-t border-[#E8DFD1] py-8">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#5B5149]">
             <div className="flex items-center gap-2.5">
               <img
                 src="/assets/aistudio/Logo_Ayam_Ceria_Geprek_Aja_1cb8013f.png"
@@ -452,44 +836,107 @@ export default function App() {
                 className="w-7 h-7 object-contain shrink-0"
               />
               <div>
-                <span className="font-display text-sm font-bold text-zinc-900">
-                  Geprek <span className="text-[#DC2626]">Aja</span>
+                <span className="font-display text-sm font-extrabold text-[#1E1915]">
+                  Geprek <span className="text-[#C81E1E]">Aja</span>
                 </span>
                 <span className="mx-2" aria-hidden="true">
                   ·
                 </span>
-                <span>Kabupaten Wonogiri · Ayam Geprek &amp; Olahan Ayam Segar</span>
+                <span>Kabupaten Wonogiri · Ayam Geprek, Olahan &amp; Minuman</span>
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-5">
-              <a href="#profil" className="hover:text-[#15803D]">
-                Profil
+            <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-2.5">
+              <a
+                href="#/beranda"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('beranda');
+                }}
+                className="hover:text-[#166534]"
+              >
+                Beranda
               </a>
-              <a href="#menu" className="hover:text-[#DC2626]">
+              <a
+                href="#/menu"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('menu');
+                }}
+                className="hover:text-[#C81E1E]"
+              >
                 Menu
               </a>
-              <a href="#lokasi" className="hover:text-[#15803D]">
-                Lokasi Wonogiri
+              <a
+                href="#/lokasi"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('lokasi');
+                }}
+                className="hover:text-[#166534]"
+              >
+                Lokasi
               </a>
-              <a href="#mitra" className="hover:text-[#EA580C]">
-                Open Mitra
+              <a
+                href="#/promo"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('promo');
+                }}
+                className="hover:text-[#EA580C]"
+              >
+                Galeri &amp; Promo
+              </a>
+              <a
+                href="#/reservasi"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('reservasi');
+                }}
+                className="hover:text-[#166534]"
+              >
+                Reservasi Meja
+              </a>
+              <a
+                href="#/contact"
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigateTo('contact');
+                }}
+                className="hover:text-[#C81E1E]"
+              >
+                Contact Us
               </a>
               <a
                 href={`https://wa.me/${PLATFORM_LINKS.whatsappMain}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-[#15803D] font-medium"
+                className="hover:text-[#166534] font-medium"
               >
                 WhatsApp 0838-2184-6574
               </a>
               <a
-                href={PLATFORM_LINKS.githubRepoUrl}
+                href="https://www.instagram.com/geprek_aja.id"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:text-zinc-900 font-medium"
+                className="inline-flex items-center gap-1.5 font-semibold text-[#C81E1E] hover:text-[#991B1B] whitespace-nowrap"
               >
-                <GitBranch className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>GitHub</span>
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                </svg>
+                <span>@geprek_aja.id</span>
+              </a>
+              <a
+                href="https://www.tiktok.com/@geprek_aja"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-semibold text-[#1E1915] hover:text-[#EA580C] whitespace-nowrap"
+              >
+                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.2a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.73a8.19 8.19 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.16z" />
+                </svg>
+                <span>@geprek_aja</span>
               </a>
             </div>
           </div>
@@ -505,7 +952,9 @@ export default function App() {
           open={cartOpen}
           items={cart}
           fulfillment={fulfillment}
+          riceOption={riceOption}
           onChangeFulfillment={setFulfillment}
+          onChangeRiceOption={setRiceOption}
           onClose={() => setCartOpen(false)}
           onUpdateQty={handleUpdateQty}
           onRemoveItem={handleRemoveItem}
@@ -516,19 +965,26 @@ export default function App() {
           }}
         />
 
+        <FloatingPromoDock
+          visible={
+            activePage !== 'promo' &&
+            !cartOpen &&
+            !checkoutOpen &&
+            !customizingItem
+          }
+          onGoPromo={() => navigateToPromoSection('top')}
+          onGoNasiBox={() => navigateToPromoSection('nasibox')}
+        />
+
         <PaymentVoucherModal
           open={checkoutOpen}
           items={cart}
           fulfillment={fulfillment}
           selectedOutletId={selectedOutletId}
+          riceOption={riceOption}
+          onChangeRiceOption={setRiceOption}
           onClose={() => setCheckoutOpen(false)}
           onVoucherCreated={handleVoucherCreated}
-        />
-
-        <VoucherLookupModal
-          open={voucherModalOpen}
-          vouchers={vouchers}
-          onClose={() => setVoucherModalOpen(false)}
         />
       </div>
     </MotionConfig>

@@ -1,0 +1,503 @@
+import React, { useState } from 'react';
+import {
+  ArrowRight,
+  Baby,
+  CalendarDays,
+  CheckCircle2,
+  Clock,
+  MapPin,
+  MessageCircle,
+  Sparkles,
+  Users,
+  UtensilsCrossed,
+} from 'lucide-react';
+import { OUTLETS, PLATFORM_LINKS } from '../data/menuData';
+import {
+  buildReservationWaUrl,
+  generateReservationCode,
+  getTodayIsoDate,
+  RESERVATION_AREA_OPTIONS,
+  TIME_SLOT_OPTIONS,
+  validateReservationPayload,
+  type ReservationAreaOption,
+  type ReservationRecord,
+} from '../utils/reservationLogic';
+
+const RESERVATIONS_STORAGE_KEY = 'geprek_aja_reservations_v1';
+
+interface ReservasiSectionProps {
+  selectedOutletId: string;
+  onSelectOutlet: (id: string) => void;
+  onGoToMenu: () => void;
+}
+
+export const ReservasiSection: React.FC<ReservasiSectionProps> = ({
+  selectedOutletId,
+  onSelectOutlet,
+  onGoToMenu,
+}) => {
+  const todayIso = getTodayIsoDate();
+  const [customerName, setCustomerName] = useState('');
+  const [customerPhone, setCustomerPhone] = useState('');
+  const [date, setDate] = useState(todayIso);
+  const [timeSlot, setTimeSlot] = useState(TIME_SLOT_OPTIONS[1]);
+  const [guests, setGuests] = useState<number>(4);
+  const [areaPreference, setAreaPreference] = useState<ReservationAreaOption>(
+    RESERVATION_AREA_OPTIONS[0].id
+  );
+  const [notes, setNotes] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [confirmedRecord, setConfirmedRecord] =
+    useState<ReservationRecord | null>(null);
+  const [savedHistory, setSavedHistory] = useState<ReservationRecord[]>(() => {
+    try {
+      const raw = localStorage.getItem(RESERVATIONS_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as ReservationRecord[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const activeOutlet =
+    OUTLETS.find((o) => o.id === selectedOutletId) ?? OUTLETS[0];
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const payload = {
+      outletId: activeOutlet.id,
+      outletName: activeOutlet.name,
+      customerName,
+      customerPhone,
+      date,
+      timeSlot,
+      guests,
+      areaPreference,
+      notes,
+    };
+
+    const err = validateReservationPayload(payload, todayIso);
+    if (err) {
+      setErrorMsg(err);
+      return;
+    }
+
+    const record: ReservationRecord = {
+      ...payload,
+      customerName: customerName.trim(),
+      customerPhone: customerPhone.trim(),
+      notes: notes.trim(),
+      bookingCode: generateReservationCode(new Date()),
+      createdAt: new Date().toISOString(),
+    };
+
+    setErrorMsg('');
+    setConfirmedRecord(record);
+    setNotes('');
+    setSavedHistory((prev) => {
+      const updated = [record, ...prev].slice(0, 6);
+      try {
+        localStorage.setItem(RESERVATIONS_STORAGE_KEY, JSON.stringify(updated));
+      } catch {
+        // Ignore storage quota errors
+      }
+      return updated;
+    });
+  };
+
+  return (
+    <section
+      id="reservasi"
+      aria-labelledby="reservasi-heading"
+      className="py-10 sm:py-14 bg-[#FAF7F2] min-h-[70vh]"
+    >
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+        {/* Top Heading */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="max-w-2xl space-y-2">
+            <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#166534]">
+              <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Booking Meja Keluarga, Bukber &amp; Rombongan · Tanpa DP (&lt;10 Orang)</span>
+            </p>
+            <h1
+              id="reservasi-heading"
+              className="font-display text-2xl sm:text-4xl font-extrabold text-[#1E1915] tracking-tight text-balance"
+            >
+              Reservasi{' '}
+              <span className="font-editorial italic text-[#C81E1E]">
+                Meja
+              </span>{' '}
+              &amp; Acara Outlet
+            </h1>
+            <p className="text-sm sm:text-base text-[#5B5149] leading-relaxed">
+              Amankan meja lebih awal di cabang Wonogiri Kota, Selogiri, atau Baturetno lengkap dengan kursi makan anak, sofa AC, hingga gabungan meja rombongan.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={onGoToMenu}
+            className="inline-flex items-center gap-2 bg-[#1E1915] hover:bg-[#C81E1E] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors self-start md:self-auto whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <UtensilsCrossed className="w-4 h-4" aria-hidden="true" />
+            <span>Lihat Menu &amp; Harga</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* 2-Column Interactive Reservation Form + Outlet Details */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+          {/* Left: Reservation Form */}
+          <div className="lg:col-span-7 bg-white border border-[#E8DFD1] rounded-2xl p-5 sm:p-7 space-y-5 shadow-[0_6px_22px_rgba(30,25,21,0.03)]">
+            <div className="flex items-center justify-between gap-3 border-b border-[#F5EFE6] pb-4">
+              <div>
+                <h2 className="font-display text-lg sm:text-xl font-extrabold text-[#1E1915]">
+                  Formulir Booking Meja Dine-In
+                </h2>
+                <p className="text-xs text-[#5B5149] mt-0.5">
+                  Dapatkan kode reservasi instan dan teruskan ke WhatsApp cabang tujuan.
+                </p>
+              </div>
+              <CalendarDays className="w-6 h-6 text-[#C81E1E] shrink-0" aria-hidden="true" />
+            </div>
+
+            {confirmedRecord && (
+              <div
+                role="status"
+                data-testid="rsv-success-banner"
+                className="bg-[#ECFDF5] border border-[#BBF7D0] rounded-xl p-4 sm:p-5 space-y-3"
+              >
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2
+                    className="w-5 h-5 text-[#166534] shrink-0 mt-0.5"
+                    aria-hidden="true"
+                  />
+                  <div className="space-y-1 text-xs sm:text-sm">
+                    <p className="font-bold text-[#166534]">
+                      Booking Meja Tercatat · Kode{' '}
+                      <span className="font-mono">{confirmedRecord.bookingCode}</span>
+                    </p>
+                    <p className="text-[#14532D]">
+                      <strong>{confirmedRecord.customerName}</strong> ({confirmedRecord.guests} orang) ·{' '}
+                      {confirmedRecord.outletName} pada{' '}
+                      <strong className="font-mono">{confirmedRecord.date}</strong> pukul{' '}
+                      <strong className="font-mono">{confirmedRecord.timeSlot}</strong>.
+                    </p>
+                    <p className="text-xs text-[#166534]">
+                      Area: {confirmedRecord.areaPreference}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <a
+                    href={buildReservationWaUrl(
+                      activeOutlet.whatsapp || PLATFORM_LINKS.whatsappMain,
+                      confirmedRecord
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition-colors"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Konfirmasi Booking via WhatsApp (0838-2184-6574)</span>
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setConfirmedRecord(null)}
+                    className="text-xs font-semibold text-[#166534] hover:underline px-2 py-2 cursor-pointer"
+                  >
+                    Buat Reservasi Baru
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {errorMsg && (
+              <div
+                role="alert"
+                data-testid="rsv-error-banner"
+                className="bg-[#FEF2F2] border border-[#FECACA] text-[#C81E1E] text-xs font-semibold px-3.5 py-2.5 rounded-xl"
+              >
+                {errorMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              {/* Outlet Selector */}
+              <div>
+                <label
+                  htmlFor="rsv-outlet"
+                  className="block text-xs font-semibold text-[#1E1915] mb-1.5"
+                >
+                  Pilih Cabang Geprek Aja Wonogiri
+                </label>
+                <select
+                  id="rsv-outlet"
+                  value={activeOutlet.id}
+                  onChange={(e) => onSelectOutlet(e.target.value)}
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl bg-white focus:outline-none focus:border-[#1E1915]"
+                >
+                  {OUTLETS.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.name} ({o.hours})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Name & Phone */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label
+                    htmlFor="rsv-name"
+                    className="block text-xs font-semibold text-[#1E1915] mb-1"
+                  >
+                    Nama Pemesan
+                  </label>
+                  <input
+                    id="rsv-name"
+                    type="text"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="Contoh: Ibu Rina / Pak Budi"
+                    className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="rsv-phone"
+                    className="block text-xs font-semibold text-[#1E1915] mb-1"
+                  >
+                    Nomor WhatsApp Aktif
+                  </label>
+                  <input
+                    id="rsv-phone"
+                    type="tel"
+                    value={customerPhone}
+                    onChange={(e) => setCustomerPhone(e.target.value)}
+                    placeholder="081234567890"
+                    className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
+                  />
+                </div>
+              </div>
+
+              {/* Date & Guests */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label
+                    htmlFor="rsv-date"
+                    className="block text-xs font-semibold text-[#1E1915] mb-1"
+                  >
+                    Tanggal Kedatangan
+                  </label>
+                  <input
+                    id="rsv-date"
+                    type="date"
+                    min={todayIso}
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-sm font-mono border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="rsv-guests"
+                    className="block text-xs font-semibold text-[#1E1915] mb-1"
+                  >
+                    Jumlah Tamu (1 – 60 Orang)
+                  </label>
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      id="rsv-guests"
+                      type="number"
+                      min={1}
+                      max={60}
+                      value={guests}
+                      onChange={(e) =>
+                        setGuests(Math.max(1, Math.min(60, Number(e.target.value) || 1)))
+                      }
+                      className="w-14 px-2 py-2.5 text-sm font-mono font-bold text-center border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915] shrink-0"
+                    />
+                    <div className="flex items-center gap-1 flex-1 min-w-0">
+                      {[2, 4, 8, 15].map((preset) => (
+                        <button
+                          key={preset}
+                          type="button"
+                          onClick={() => setGuests(preset)}
+                          className={`flex-1 py-2.5 px-1 rounded-lg text-[11px] font-mono font-bold border transition-colors cursor-pointer whitespace-nowrap text-center ${
+                            guests === preset
+                              ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#C81E1E]'
+                              : 'border-[#E8DFD1] bg-[#FAF7F2] text-[#5B5149] hover:border-[#1E1915]'
+                          }`}
+                        >
+                          {preset} org
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Time Slot Chips */}
+              <fieldset>
+                <legend className="text-xs font-semibold text-[#1E1915] mb-2">
+                  Jam Kedatangan
+                </legend>
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                  {TIME_SLOT_OPTIONS.map((slot) => {
+                    const active = timeSlot === slot;
+                    return (
+                      <button
+                        key={slot}
+                        type="button"
+                        onClick={() => setTimeSlot(slot)}
+                        aria-pressed={active}
+                        className={`py-2 px-2 rounded-xl border text-xs font-mono font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                          active
+                            ? 'border-[#166534] bg-[#ECFDF5] text-[#166534]'
+                            : 'border-[#E8DFD1] bg-[#FAF7F2] text-[#5B5149] hover:border-[#1E1915]'
+                        }`}
+                      >
+                        {slot.replace(' WIB', '')}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              {/* Seating / Area Preference */}
+              <fieldset>
+                <legend className="text-xs font-semibold text-[#1E1915] mb-2">
+                  Pilihan Area &amp; Fasilitas Meja
+                </legend>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {RESERVATION_AREA_OPTIONS.map((opt) => {
+                    const active = areaPreference === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setAreaPreference(opt.id)}
+                        aria-pressed={active}
+                        className={`p-3 rounded-xl border text-left transition-colors cursor-pointer ${
+                          active
+                            ? 'border-[#C81E1E] bg-[#FEF2F2]/70 text-[#1E1915]'
+                            : 'border-[#E8DFD1] bg-[#FAF7F2] text-[#5B5149] hover:border-[#D8CBB8]'
+                        }`}
+                      >
+                        <span
+                          className={`block text-xs font-bold ${
+                            active ? 'text-[#C81E1E]' : 'text-[#1E1915]'
+                          }`}
+                        >
+                          {opt.label}
+                        </span>
+                        <span className="block text-[11px] text-[#5B5149] mt-0.5">
+                          {opt.capacityHint}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+
+              {/* Notes */}
+              <div>
+                <label
+                  htmlFor="rsv-notes"
+                  className="block text-xs font-semibold text-[#1E1915] mb-1"
+                >
+                  Catatan Khusus / Pre-Order Menu (Opsional)
+                </label>
+                <textarea
+                  id="rsv-notes"
+                  rows={2}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Contoh: Siapkan 1 kursi makan balita, pesan 4 Geprek Mozza & Es Seger Mbok Sri saat datang..."
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-[#C81E1E] hover:bg-[#991B1B] text-white font-semibold text-sm py-3.5 px-5 rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-[0_8px_20px_rgba(200,30,30,0.18)]"
+              >
+                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                <span>Konfirmasi Booking Meja</span>
+              </button>
+            </form>
+          </div>
+
+          {/* Right: Outlet Info + Recent Device Bookings */}
+          <div className="lg:col-span-5 space-y-5">
+            <div className="bg-white border border-[#E8DFD1] rounded-2xl p-5 sm:p-6 space-y-4">
+              <p className="text-xs font-semibold text-[#EA580C]">
+                Detail Cabang Pilihan Anda
+              </p>
+              <h2 className="font-display text-lg font-extrabold text-[#1E1915]">
+                {activeOutlet.name}
+              </h2>
+
+              <div className="space-y-2.5 text-xs sm:text-sm text-[#5B5149]">
+                <div className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-[#C81E1E] shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{activeOutlet.address}</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Clock className="w-4 h-4 text-[#166534] shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>Buka Setiap Hari · {activeOutlet.hours}</span>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Baby className="w-4 h-4 text-[#EA580C] shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{activeOutlet.amenities.join(' · ')}</span>
+                </div>
+              </div>
+
+              <div className="border-t border-[#F5EFE6] pt-3.5 space-y-2 text-xs text-[#5B5149]">
+                <p className="font-bold text-[#1E1915] inline-flex items-center gap-1.5">
+                  <Users className="w-3.5 h-3.5 text-[#166534]" aria-hidden="true" />
+                  <span>Ketentuan Singkat Reservasi:</span>
+                </p>
+                <ul className="space-y-1">
+                  <li>✓ Toleransi keterlambatan meja 20 menit dari jam booking.</li>
+                  <li>✓ Gratis booking tanpa DP untuk reservasi 1–9 orang.</li>
+                  <li>✓ Rombongan 10+ orang bisa langsung pre-order menu agar siap hangat.</li>
+                </ul>
+              </div>
+            </div>
+
+            {savedHistory.length > 0 && (
+              <div className="bg-white border border-[#E8DFD1] rounded-2xl p-5 sm:p-6 space-y-3">
+                <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#166534]">
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Riwayat Booking Meja Anda</span>
+                </p>
+                <div className="space-y-2.5">
+                  {savedHistory.slice(0, 3).map((rec) => (
+                    <div
+                      key={rec.bookingCode}
+                      className="p-3 rounded-xl bg-[#FAF7F2] border border-[#E8DFD1] text-xs space-y-1"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <strong className="font-mono text-[#1E1915]">
+                          {rec.bookingCode}
+                        </strong>
+                        <span className="font-mono text-[#166534] font-semibold">
+                          {rec.date} · {rec.timeSlot}
+                        </span>
+                      </div>
+                      <p className="text-[#5B5149]">
+                        {rec.customerName} ({rec.guests} org) · {rec.outletName}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};

@@ -1,15 +1,344 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  APIProvider,
+  APILoadingStatus,
+  AdvancedMarker,
+  InfoWindow,
+  Map as GoogleMap,
+  Pin,
+  useAdvancedMarkerRef,
+  useApiLoadingStatus,
+  useMapsLibrary,
+  type MapCameraChangedEvent,
+} from '@vis.gl/react-google-maps';
 import {
   Clock,
   ExternalLink,
+  Globe2,
+  Layers,
   MapPin,
   MessageCircle,
-  Minus,
   Navigation,
-  Plus,
-  RotateCcw,
 } from 'lucide-react';
 import { OUTLETS, type OutletLocation } from '../data/menuData';
+
+const MAPS_API_KEY = (import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string) || '';
+
+type MapViewType = 'hybrid' | 'satellite' | 'roadmap' | 'terrain';
+
+const VIEW_MODES: { id: MapViewType; label: string }[] = [
+  { id: 'hybrid', label: 'Satelit + Label' },
+  { id: 'satellite', label: 'Satelit Murni' },
+  { id: 'roadmap', label: 'Peta Jalan' },
+  { id: 'terrain', label: 'Medan' },
+];
+
+// Official Places API (New) lookup queries anchored to public Wonogiri landmarks
+const OUTLET_PLACE_QUERIES: Record<string, string> = {
+  'wonogiri-kota': 'Alun-Alun Giri Krida Bakti, Wonogiri, Jawa Tengah, Indonesia',
+  selogiri: 'Terminal Giri Adipura, Selogiri, Wonogiri, Jawa Tengah, Indonesia',
+  baturetno: 'Pasar Baturetno, Wonogiri, Jawa Tengah, Indonesia',
+};
+
+type LatLngLiteral = { lat: number; lng: number };
+
+interface ResolvedOutletPlace {
+  position: LatLngLiteral;
+  formattedAddress?: string;
+}
+
+interface OutletMarkerProps {
+  outlet: OutletLocation;
+  position: LatLngLiteral;
+  isActive: boolean;
+  showInfo: boolean;
+  onSelect: () => void;
+  onCloseInfo: () => void;
+}
+
+const OutletMarkerWithInfo: React.FC<OutletMarkerProps> = ({
+  outlet,
+  position,
+  isActive,
+  showInfo,
+  onSelect,
+  onCloseInfo,
+}) => {
+  const [markerRef, marker] = useAdvancedMarkerRef();
+
+  return (
+    <>
+      <AdvancedMarker
+        ref={markerRef}
+        position={position}
+        title={outlet.name}
+        zIndex={isActive ? 20 : 10}
+        onClick={onSelect}
+      >
+        <Pin
+          background={isActive ? '#C81E1E' : '#166534'}
+          borderColor="#FFFFFF"
+          glyphColor="#FFFFFF"
+          scale={isActive ? 1.3 : 1.05}
+        />
+      </AdvancedMarker>
+
+      {isActive && showInfo && marker && (
+        <InfoWindow anchor={marker} maxWidth={230} onCloseClick={onCloseInfo}>
+          <div className="p-0.5 space-y-1 text-left font-sans">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[#166534]">
+              Geprek Aja · {outlet.district}
+            </p>
+            <p className="text-sm font-bold text-[#1E1915] leading-snug">
+              {outlet.name}
+            </p>
+            <p className="text-xs text-[#5B5149] leading-relaxed">
+              {outlet.address}
+            </p>
+            <p className="text-[11px] text-[#EA580C] font-semibold">
+              Buka {outlet.hours} · Estimasi ~{outlet.prepMinutes} menit
+            </p>
+            <a
+              href={outlet.googleMapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 text-xs font-bold text-[#C81E1E] hover:underline pt-0.5 rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-[#166534]"
+            >
+              <span>Buka Rute Google Maps</span>
+              <ExternalLink className="w-3 h-3" aria-hidden="true" />
+            </a>
+          </div>
+        </InfoWindow>
+      )}
+    </>
+  );
+};
+
+interface InteractiveSatelliteCanvasProps {
+  activeOutlet: OutletLocation;
+  mapViewMode: MapViewType;
+  onSelectOutlet: (id: string) => void;
+  showAllTrigger: number;
+}
+
+const InteractiveSatelliteCanvas: React.FC<InteractiveSatelliteCanvasProps> = ({
+  activeOutlet,
+  mapViewMode,
+  onSelectOutlet,
+  showAllTrigger,
+}) => {
+  const status = useApiLoadingStatus();
+  const placesLib = useMapsLibrary('places');
+  const geocodingLib = useMapsLibrary('geocoding');
+
+  const [resolvedPlaces, setResolvedPlaces] = useState<
+    Record<string, ResolvedOutletPlace>
+  >({});
+  const [regionCenter, setRegionCenter] =
+    useState<LatLngLiteral | null>(null);
+  const [camera, setCamera] = useState<{
+    center: LatLngLiteral;
+    zoom: number;
+  } | null>(null);
+  const [infoOpen, setInfoOpen] = useState(true);
+
+  // Resolve real Wonogiri coordinates dynamically from active Google Maps APIs (no hardcoded coordinates)
+  useEffect(() => {
+    let cancelled = false;
+    if (!placesLib && !geocodingLib) return;
+
+    const resolveLocations = async () => {
+      const nextResolved: Record<string, ResolvedOutletPlace> = {};
+
+      if (placesLib) {
+        await Promise.all(
+          OUTLETS.map(async (outlet) => {
+            const textQuery = OUTLET_PLACE_QUERIES[outlet.id];
+            if (!textQuery) return;
+            try {
+              const { places } = await placesLib.Place.searchByText({
+                textQuery,
+                fields: ['id', 'displayName', 'location', 'formattedAddress'],
+                maxResultCount: 1,
+                region: 'ID',
+              });
+              const place = places?.[0];
+              if (place?.location) {
+                nextResolved[outlet.id] = {
+                  position: {
+                    lat: place.location.lat(),
+                    lng: place.location.lng(),
+                  },
+                  formattedAddress: place.formattedAddress ?? undefined,
+                };
+              }
+            } catch (err) {
+              const msg = String(err);
+              if (
+                msg.includes('RESOURCE_EXHAUSTED') ||
+                msg.includes('OVER_QUERY_LIMIT') ||
+                msg.includes('429')
+              ) {
+                window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+              }
+            }
+          })
+        );
+      }
+
+      // If Places API searchByText didn't populate all outlets, resolve via Maps Geocoder JS wrapper
+      if (Object.keys(nextResolved).length === 0 && geocodingLib) {
+        const geocoder = new geocodingLib.Geocoder();
+        await Promise.all(
+          OUTLETS.map(async (outlet) => {
+            const address = OUTLET_PLACE_QUERIES[outlet.id];
+            if (!address) return;
+            try {
+              const res = await geocoder.geocode({ address, region: 'ID' });
+              const loc = res.results?.[0]?.geometry?.location;
+              if (loc) {
+                nextResolved[outlet.id] = {
+                  position: { lat: loc.lat(), lng: loc.lng() },
+                  formattedAddress: res.results?.[0]?.formatted_address,
+                };
+              }
+            } catch (err) {
+              const msg = String(err);
+              if (msg.includes('OVER_QUERY_LIMIT') || msg.includes('429')) {
+                window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+              }
+            }
+          })
+        );
+      }
+
+      if (cancelled) return;
+      if (Object.keys(nextResolved).length > 0) {
+        setResolvedPlaces(nextResolved);
+        const firstPos =
+          nextResolved[activeOutlet.id]?.position ??
+          Object.values(nextResolved)[0]?.position;
+        if (firstPos) {
+          setRegionCenter(firstPos);
+          setCamera({ center: firstPos, zoom: 16 });
+        }
+      }
+    };
+
+    void resolveLocations();
+    return () => {
+      cancelled = true;
+    };
+  }, [placesLib, geocodingLib]);
+
+  // Smoothly pan & zoom to active outlet whenever user picks another tab or pin
+  useEffect(() => {
+    const target = resolvedPlaces[activeOutlet.id]?.position;
+    if (target) {
+      setCamera({ center: target, zoom: 16 });
+      setInfoOpen(true);
+    }
+  }, [activeOutlet.id, resolvedPlaces]);
+
+  // Overview zoom showing all 3 Wonogiri outlets simultaneously
+  useEffect(() => {
+    if (showAllTrigger === 0) return;
+    const allPoints = Object.values(resolvedPlaces).map((r) => r.position);
+    if (allPoints.length > 0) {
+      const avgLat =
+        allPoints.reduce((sum, p) => sum + p.lat, 0) / allPoints.length;
+      const avgLng =
+        allPoints.reduce((sum, p) => sum + p.lng, 0) / allPoints.length;
+      setCamera({ center: { lat: avgLat, lng: avgLng }, zoom: 11 });
+      setInfoOpen(false);
+    }
+  }, [showAllTrigger, resolvedPlaces]);
+
+  const handleCameraChanged = useCallback((ev: MapCameraChangedEvent) => {
+    setCamera({
+      center: ev.detail.center,
+      zoom: ev.detail.zoom,
+    });
+  }, []);
+
+  if (
+    status === APILoadingStatus.FAILED ||
+    status === APILoadingStatus.AUTH_FAILURE
+  ) {
+    return (
+      <div className="w-full h-[380px] sm:h-[440px] bg-[#FAF7F2] flex flex-col items-center justify-center p-6 text-center space-y-3">
+        <Globe2 className="w-9 h-9 text-[#166534]" aria-hidden="true" />
+        <div className="space-y-1 max-w-md">
+          <p className="font-display text-base font-bold text-[#1E1915]">
+            Peta Satelit Google Maps Belum Dapat Dimuat
+          </p>
+          <p className="text-xs text-[#5B5149] leading-relaxed">
+            Pastikan kunci API Google Maps aktif dan terhubung internet, atau buka lokasi cabang langsung di aplikasi Google Maps.
+          </p>
+        </div>
+        <a
+          href={activeOutlet.googleMapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors"
+        >
+          <MapPin className="w-4 h-4" aria-hidden="true" />
+          <span>Buka Google Maps Asli</span>
+          <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+        </a>
+      </div>
+    );
+  }
+
+  if (!camera && !regionCenter) {
+    return (
+      <div className="w-full h-[380px] sm:h-[440px] bg-[#E8EFEA] flex flex-col items-center justify-center p-6 text-center space-y-2.5">
+        <div className="w-8 h-8 rounded-full border-2 border-[#166534] border-t-transparent animate-spin" />
+        <p className="text-xs font-semibold text-[#166534]">
+          Memuat citra satelit Google Maps Kabupaten Wonogiri...
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-full h-[380px] sm:h-[440px] relative">
+      <GoogleMap
+        mapId="DEMO_MAP_ID"
+        mapTypeId={mapViewMode}
+        center={camera?.center ?? regionCenter ?? undefined}
+        zoom={camera?.zoom ?? 16}
+        onCameraChanged={handleCameraChanged}
+        gestureHandling="greedy"
+        mapTypeControl={false}
+        streetViewControl={true}
+        fullscreenControl={true}
+        zoomControl={true}
+        internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
+        className="w-full h-full"
+      >
+        {OUTLETS.map((outlet) => {
+          const resolved = resolvedPlaces[outlet.id];
+          if (!resolved) return null;
+          return (
+            <OutletMarkerWithInfo
+              key={outlet.id}
+              outlet={outlet}
+              position={resolved.position}
+              isActive={outlet.id === activeOutlet.id}
+              showInfo={infoOpen}
+              onSelect={() => {
+                onSelectOutlet(outlet.id);
+                setInfoOpen(true);
+              }}
+              onCloseInfo={() => setInfoOpen(false)}
+            />
+          );
+        })}
+      </GoogleMap>
+    </div>
+  );
+};
 
 interface LocationMapSectionProps {
   selectedOutletId: string;
@@ -20,39 +349,36 @@ export const LocationMapSection: React.FC<LocationMapSectionProps> = ({
   selectedOutletId,
   onSelectOutlet,
 }) => {
-  const [zoom, setZoom] = useState(1);
+  const [mapViewMode, setMapViewMode] = useState<MapViewType>('hybrid');
+  const [showAllTrigger, setShowAllTrigger] = useState(0);
 
   const activeOutlet: OutletLocation =
     OUTLETS.find((o) => o.id === selectedOutletId) ?? OUTLETS[0];
-
-  const handleZoomIn = () => setZoom((z) => Math.min(1.5, Number((z + 0.15).toFixed(2))));
-  const handleZoomOut = () => setZoom((z) => Math.max(0.85, Number((z - 0.15).toFixed(2))));
-  const handleReset = () => setZoom(1);
 
   return (
     <section
       id="lokasi"
       aria-labelledby="lokasi-heading"
-      className="py-16 border-t border-zinc-200 bg-white"
+      className="py-12 sm:py-16 border-t border-[#E8DFD1] bg-white"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-medium text-[#15803D]">
-              Kabupaten Wonogiri, Jawa Tengah · Peta Outlet &amp; Penukaran Voucher
+            <p className="text-xs font-medium text-[#166534]">
+              Kabupaten Wonogiri, Jawa Tengah · Google Maps Satelit Interaktif
             </p>
             <h2
               id="lokasi-heading"
-              className="font-display text-2xl sm:text-3xl font-bold text-zinc-900 mt-1"
+              className="font-display text-2xl sm:text-3xl font-bold text-[#1E1915] mt-1"
             >
-              Lokasi Dapur Geprek Aja Wonogiri
+              Lokasi Outlet Geprek Aja Wonogiri
             </h2>
           </div>
 
           <div
             role="tablist"
             aria-label="Pilih cabang outlet Wonogiri"
-            className="flex flex-wrap gap-1.5 bg-zinc-100 p-1 rounded-lg"
+            className="flex flex-wrap gap-1.5 bg-[#F5EFE6] border border-[#E8DFD1] p-1 rounded-xl"
           >
             {OUTLETS.map((outlet) => {
               const active = outlet.id === activeOutlet.id;
@@ -63,10 +389,10 @@ export const LocationMapSection: React.FC<LocationMapSectionProps> = ({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onSelectOutlet(outlet.id)}
-                  className={`px-3.5 py-2 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-white text-zinc-900 shadow-sm'
-                      : 'text-zinc-600 hover:text-zinc-900'
+                      ? 'bg-white text-[#1E1915] shadow-sm'
+                      : 'text-[#5B5149] hover:text-[#1E1915]'
                   }`}
                 >
                   {outlet.name.replace('Outlet ', '')}
@@ -77,240 +403,117 @@ export const LocationMapSection: React.FC<LocationMapSectionProps> = ({
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Interactive Aesthetic Wonogiri Vector Map */}
-          <div className="lg:col-span-7 relative rounded-xl border border-zinc-200 bg-[#F4F4F5] overflow-hidden min-h-[350px] flex flex-col justify-between">
-            <div className="absolute top-3 left-3 z-10 bg-white/95 backdrop-blur border border-zinc-200 rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-700 flex items-center gap-2">
-              <MapPin className="w-3.5 h-3.5 text-[#DC2626]" aria-hidden="true" />
-              <span>Kab. Wonogiri · Klik pin untuk pindah outlet</span>
-            </div>
+          {/* Real Google Maps Satellite / Hybrid Map */}
+          <div className="lg:col-span-7 relative rounded-2xl border border-[#E8DFD1] bg-[#FAF7F2] overflow-hidden flex flex-col justify-between">
+            {/* Map Type Bar */}
+            <div className="px-3 sm:px-4 py-2.5 bg-white border-b border-[#E8DFD1] flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#1E1915]">
+                <Layers className="w-4 h-4 text-[#166534] shrink-0" aria-hidden="true" />
+                <span>Tampilan Peta:</span>
+              </div>
 
-            <div className="absolute top-3 right-3 z-10 flex flex-col gap-1 bg-white/95 backdrop-blur border border-zinc-200 rounded-lg p-1">
-              <button
-                type="button"
-                onClick={handleZoomIn}
-                aria-label="Perbesar peta"
-                className="w-8 h-8 inline-flex items-center justify-center rounded hover:bg-zinc-100 text-zinc-700 cursor-pointer"
-              >
-                <Plus className="w-4 h-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={handleZoomOut}
-                aria-label="Perkecil peta"
-                className="w-8 h-8 inline-flex items-center justify-center rounded hover:bg-zinc-100 text-zinc-700 cursor-pointer"
-              >
-                <Minus className="w-4 h-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={handleReset}
-                aria-label="Reset zoom peta"
-                className="w-8 h-8 inline-flex items-center justify-center rounded hover:bg-zinc-100 text-zinc-700 cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="w-full h-full flex-1 flex items-center justify-center overflow-hidden">
-              <svg
-                viewBox="0 0 640 360"
-                className="w-full h-full min-h-[350px] transition-transform duration-200 ease-out"
-                style={{ transform: `scale(${zoom})` }}
-                role="img"
-                aria-label="Peta interaktif lokasi outlet Geprek Aja di Kabupaten Wonogiri"
-              >
-                <rect width="640" height="360" fill="#F1F0EC" />
-
-                {/* Waduk Gajah Mungkur (southwest lake) */}
-                <path
-                  d="M40 220 C85 195, 165 210, 185 255 C205 300, 145 340, 75 332 C30 325, 10 250, 40 220 Z"
-                  fill="#BAE6FD"
-                />
-                <text
-                  x="105"
-                  y="272"
-                  textAnchor="middle"
-                  fontSize="10"
-                  fontWeight="600"
-                  fill="#0369A1"
-                  fontFamily="Plus Jakarta Sans, sans-serif"
-                >
-                  Waduk Gajah Mungkur
-                </text>
-
-                {/* Green hill & Alun-Alun parks */}
-                <path
-                  d="M365 88 C395 80, 425 95, 418 122 C404 136, 368 132, 360 110 Z"
-                  fill="#DCFCE7"
-                />
-                <path
-                  d="M500 130 C540 120, 580 140, 570 176 C545 194, 502 180, 500 130 Z"
-                  fill="#DCFCE7"
-                />
-
-                {/* Bengawan Solo upper stream */}
-                <path
-                  d="M150 230 Q245 195 305 150 T430 60"
-                  fill="none"
-                  stroke="#BAE6FD"
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                />
-
-                {/* Secondary District Roads */}
-                <g stroke="#E4E4E7" strokeWidth="2">
-                  <line x1="90" y1="0" x2="90" y2="360" />
-                  <line x1="210" y1="0" x2="210" y2="360" />
-                  <line x1="330" y1="0" x2="330" y2="360" />
-                  <line x1="450" y1="0" x2="450" y2="360" />
-                  <line x1="0" y1="75" x2="640" y2="75" />
-                  <line x1="0" y1="175" x2="640" y2="175" />
-                  <line x1="0" y1="265" x2="640" y2="265" />
-                </g>
-
-                {/* Primary Wonogiri Highways */}
-                <path
-                  d="M110 0 L185 105 L300 165 L465 255 L560 360"
-                  fill="none"
-                  stroke="#FFFFFF"
-                  strokeWidth="10"
-                />
-                <path
-                  d="M300 165 L640 140"
-                  fill="none"
-                  stroke="#FFFFFF"
-                  strokeWidth="8"
-                />
-                <path
-                  d="M110 0 L185 105 L300 165 L465 255 L560 360"
-                  fill="none"
-                  stroke="#D4D4D8"
-                  strokeWidth="1.5"
-                />
-
-                {/* Street & Landmark Labels */}
-                <text x="64" y="62" fontSize="10" fill="#71717A" fontFamily="Plus Jakarta Sans, sans-serif">
-                  Jl. Raya Solo–Wonogiri
-                </text>
-                <text x="235" y="196" fontSize="10" fill="#71717A" fontFamily="Plus Jakarta Sans, sans-serif">
-                  Jl. Jend. Sudirman
-                </text>
-                <text x="488" y="286" fontSize="10" fill="#71717A" fontFamily="Plus Jakarta Sans, sans-serif">
-                  Jl. Raya Baturetno
-                </text>
-
-                {/* Landmarks */}
-                <g transform="translate(240, 118)">
-                  <rect x="-42" y="-9" width="84" height="17" rx="4" fill="#FFFFFF" stroke="#D4D4D8" />
-                  <text x="0" y="3" textAnchor="middle" fontSize="8.5" fill="#15803D" fontWeight="600">
-                    Terminal Adipura
-                  </text>
-                </g>
-                <g transform="translate(388, 108)">
-                  <rect x="-42" y="-9" width="84" height="17" rx="4" fill="#FFFFFF" stroke="#D4D4D8" />
-                  <text x="0" y="3" textAnchor="middle" fontSize="8.5" fill="#15803D" fontWeight="600">
-                    Alun-Alun Kota
-                  </text>
-                </g>
-
-                {/* Wonogiri Outlet Pins */}
-                {OUTLETS.map((outlet) => {
-                  const isActive = outlet.id === activeOutlet.id;
-                  const { x, y } = outlet.mapCoords;
+              <div className="flex flex-wrap items-center gap-1">
+                {VIEW_MODES.map((mode) => {
+                  const active = mapViewMode === mode.id;
                   return (
-                    <g
-                      key={outlet.id}
-                      transform={`translate(${x}, ${y})`}
-                      onClick={() => onSelectOutlet(outlet.id)}
-                      className="cursor-pointer"
-                      role="button"
-                      tabIndex={0}
-                      aria-label={`Pilih ${outlet.name}`}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          e.preventDefault();
-                          onSelectOutlet(outlet.id);
-                        }
-                      }}
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => setMapViewMode(mode.id)}
+                      className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                        active
+                          ? 'bg-[#166534] text-white'
+                          : 'bg-[#F5EFE6] text-[#5B5149] hover:text-[#1E1915]'
+                      }`}
                     >
-                      {isActive && (
-                        <circle cx="0" cy="0" r="24" fill="#EA580C" opacity="0.18" />
-                      )}
-                      <circle
-                        cx="0"
-                        cy="0"
-                        r={isActive ? 12 : 9}
-                        fill={isActive ? '#DC2626' : '#18181B'}
-                        stroke="#FFFFFF"
-                        strokeWidth="2.5"
-                      />
-                      <circle cx="0" cy="0" r="3.5" fill="#FFFFFF" />
-                      <g transform="translate(0, -24)">
-                        <rect
-                          x="-66"
-                          y="-14"
-                          width="132"
-                          height="22"
-                          rx="6"
-                          fill={isActive ? '#18181B' : '#FFFFFF'}
-                          stroke={isActive ? '#18181B' : '#D4D4D8'}
-                        />
-                        <text
-                          x="0"
-                          y="1"
-                          textAnchor="middle"
-                          fontSize="9.5"
-                          fontWeight="600"
-                          fill={isActive ? '#FFFFFF' : '#18181B'}
-                          fontFamily="Plus Jakarta Sans, sans-serif"
-                        >
-                          {outlet.name.replace('Outlet ', '')}
-                        </text>
-                      </g>
-                    </g>
+                      {mode.label}
+                    </button>
                   );
                 })}
-              </svg>
+                <button
+                  type="button"
+                  onClick={() => setShowAllTrigger((n) => n + 1)}
+                  className="px-2.5 py-1 text-[11px] font-semibold rounded-lg bg-[#FEF2F2] text-[#C81E1E] hover:bg-[#FEE2E2] transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Lihat Semua Cabang
+                </button>
+              </div>
             </div>
 
-            <div className="px-4 py-2.5 bg-white border-t border-zinc-200 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-600">
-              <span>Zoom: {Math.round(zoom * 100)}%</span>
-              <span>Estimasi siap saji: ~{activeOutlet.prepMinutes} menit setelah pembayaran</span>
+            {MAPS_API_KEY ? (
+              <APIProvider
+                apiKey={MAPS_API_KEY}
+                language="id"
+                region="ID"
+                libraries={['marker', 'places', 'geocoding']}
+              >
+                <InteractiveSatelliteCanvas
+                  activeOutlet={activeOutlet}
+                  mapViewMode={mapViewMode}
+                  onSelectOutlet={onSelectOutlet}
+                  showAllTrigger={showAllTrigger}
+                />
+              </APIProvider>
+            ) : (
+              <div className="w-full h-[380px] sm:h-[440px] bg-[#FAF7F2] flex flex-col items-center justify-center p-6 text-center space-y-3">
+                <Globe2 className="w-9 h-9 text-[#166534]" aria-hidden="true" />
+                <p className="font-display text-base font-bold text-[#1E1915]">
+                  Peta Satelit Google Maps
+                </p>
+                <p className="text-xs text-[#5B5149] max-w-md leading-relaxed">
+                  Kunci Google Maps Platform diperlukan untuk menampilkan citra satelit interaktif langsung. Anda tetap dapat membuka petunjuk arah Google Maps cabang di bawah ini.
+                </p>
+                <a
+                  href={activeOutlet.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors"
+                >
+                  <MapPin className="w-4 h-4" aria-hidden="true" />
+                  <span>Buka Google Maps Asli</span>
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            )}
+
+            <div className="px-4 py-2.5 bg-white border-t border-[#E8DFD1] flex flex-wrap items-center justify-between gap-2 text-xs text-[#5B5149]">
+              <span>Mode: {VIEW_MODES.find((m) => m.id === mapViewMode)?.label} · Geser &amp; zoom satelit bebas</span>
+              <span>Estimasi siap saji: ~{activeOutlet.prepMinutes} menit</span>
             </div>
           </div>
 
           {/* Outlet Details Card */}
-          <div className="lg:col-span-5 bg-[#FAFAFA] border border-zinc-200 rounded-xl p-6 flex flex-col justify-between gap-5">
+          <div className="lg:col-span-5 bg-[#FAF7F2] border border-[#E8DFD1] rounded-2xl p-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div>
                 <p className="text-xs font-medium text-[#EA580C]">
                   {activeOutlet.district} · Buka Setiap Hari
                 </p>
-                <h3 className="font-display text-xl font-bold text-zinc-900 mt-0.5">
+                <h3 className="font-display text-xl font-bold text-[#1E1915] mt-0.5">
                   {activeOutlet.name}
                 </h3>
               </div>
 
-              <p className="text-sm text-zinc-700 leading-relaxed">
+              <p className="text-sm text-[#5B5149] leading-relaxed">
                 {activeOutlet.address}
               </p>
 
-              <div className="space-y-2 text-sm text-zinc-700 pt-2 border-t border-zinc-200">
+              <div className="space-y-2 text-sm text-[#5B5149] pt-2 border-t border-[#E8DFD1]">
                 <div className="flex items-center gap-2.5">
                   <Clock className="w-4 h-4 text-[#EA580C] shrink-0" aria-hidden="true" />
                   <span>{activeOutlet.hours}</span>
                 </div>
                 <div className="flex items-center gap-2.5">
-                  <Navigation className="w-4 h-4 text-[#15803D] shrink-0" aria-hidden="true" />
+                  <Navigation className="w-4 h-4 text-[#166534] shrink-0" aria-hidden="true" />
                   <span>{activeOutlet.landmarks.join(' · ')}</span>
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-zinc-200">
-                <p className="text-xs font-semibold text-zinc-500 mb-1.5">
+              <div className="pt-2 border-t border-[#E8DFD1]">
+                <p className="text-xs font-semibold text-[#786B5E] mb-1.5">
                   Fasilitas Outlet
                 </p>
-                <p className="text-sm text-zinc-800">
+                <p className="text-sm text-[#1E1915]">
                   {activeOutlet.amenities.join(' · ')}
                 </p>
               </div>
@@ -321,19 +524,19 @@ export const LocationMapSection: React.FC<LocationMapSectionProps> = ({
                 href={activeOutlet.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full bg-zinc-900 hover:bg-zinc-800 text-white text-sm font-semibold py-3 px-4 rounded-lg inline-flex items-center justify-center gap-2 transition-colors"
+                className="w-full bg-[#1E1915] hover:bg-[#3A3028] text-white text-sm font-semibold py-3 px-4 rounded-xl inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <MapPin className="w-4 h-4" aria-hidden="true" />
                 <span>Buka Petunjuk Arah Google Maps</span>
                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
               </a>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-2">
                 <a
                   href={activeOutlet.shopeeFoodUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-white border border-zinc-200 hover:border-[#EA580C] text-zinc-900 text-xs font-semibold py-2.5 px-2 rounded-lg text-center transition-colors"
+                  className="bg-white border border-[#E8DFD1] hover:border-[#EA580C] text-[#1E1915] text-xs font-semibold py-2.5 px-2 rounded-xl text-center transition-colors"
                 >
                   ShopeeFood
                 </a>
@@ -341,7 +544,7 @@ export const LocationMapSection: React.FC<LocationMapSectionProps> = ({
                   href={activeOutlet.grabFoodUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-white border border-zinc-200 hover:border-[#15803D] text-zinc-900 text-xs font-semibold py-2.5 px-2 rounded-lg text-center transition-colors"
+                  className="bg-white border border-[#E8DFD1] hover:border-[#166534] text-[#1E1915] text-xs font-semibold py-2.5 px-2 rounded-xl text-center transition-colors"
                 >
                   GrabFood
                 </a>
@@ -349,9 +552,9 @@ export const LocationMapSection: React.FC<LocationMapSectionProps> = ({
                   href={`https://wa.me/${activeOutlet.whatsapp}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bg-white border border-zinc-200 hover:border-[#15803D] text-zinc-900 text-xs font-semibold py-2.5 px-2 rounded-lg inline-flex items-center justify-center gap-1 transition-colors"
+                  className="bg-white border border-[#E8DFD1] hover:border-[#166534] text-[#1E1915] text-xs font-semibold py-2.5 px-2 rounded-xl inline-flex items-center justify-center gap-1 transition-colors"
                 >
-                  <MessageCircle className="w-3.5 h-3.5 text-[#15803D]" aria-hidden="true" />
+                  <MessageCircle className="w-3.5 h-3.5 text-[#166534]" aria-hidden="true" />
                   <span>WhatsApp</span>
                 </a>
               </div>

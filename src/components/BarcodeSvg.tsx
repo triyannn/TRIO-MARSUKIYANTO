@@ -13,7 +13,7 @@ export function BarcodeSvg({ value, height = 64, className = '' }: BarcodeSvgPro
 
   return (
     <div
-      className={`bg-white border border-zinc-200 rounded-lg px-4 py-3 flex flex-col items-center ${className}`}
+      className={`bg-white border border-[#E8DFD1] rounded-xl px-4 py-3 flex flex-col items-center ${className}`}
       data-testid="voucher-barcode"
     >
       <svg
@@ -31,11 +31,11 @@ export function BarcodeSvg({ value, height = 64, className = '' }: BarcodeSvgPro
             y={4}
             width={bar.width}
             height={height - 8}
-            fill="#18181B"
+            fill="#1E1915"
           />
         ))}
       </svg>
-      <span className="mt-1.5 font-mono text-xs font-semibold tracking-[0.22em] text-zinc-900 tabular-nums">
+      <span className="mt-1.5 font-mono text-xs font-semibold tracking-[0.22em] text-[#1E1915] tabular-nums">
         {value}
       </span>
     </div>

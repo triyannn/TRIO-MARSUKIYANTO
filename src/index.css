@@ -2,21 +2,27 @@
 
 @theme {
   --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-editorial: 'Playfair Display', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
 @layer base {
-  html {
+  html, body {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
-    background-color: #FAFAFA;
-    color: #18181B;
+    background-color: #FAF7F2;
+    color: #1E1915;
+    overflow-x: clip;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
   }
+}
+
+.font-editorial {
+  font-family: var(--font-editorial);
 }
 
 .tabular-nums {
@@ -25,15 +31,59 @@
 
 @keyframes mascotFloat {
   0%, 100% {
-    transform: translate3d(0, 0, 0) rotate(-1.2deg);
+    transform: translate3d(0, 0, 0) rotate(-1.5deg);
   }
   50% {
-    transform: translate3d(0, -6px, 0) rotate(1.2deg);
+    transform: translate3d(0, -8px, 0) rotate(1.5deg);
+  }
+}
+
+@keyframes mascotShadowPulse {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: scaleX(0.84);
+    opacity: 0.12;
+  }
+}
+
+@keyframes promoShimmer {
+  0% {
+    transform: translate3d(-120%, 0, 0) skewX(-18deg);
+  }
+  45%, 100% {
+    transform: translate3d(220%, 0, 0) skewX(-18deg);
+  }
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
   }
 }
 
 .animate-mascot-float {
-  animation: mascotFloat 4s ease-in-out infinite;
+  animation: mascotFloat 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-mascot-shadow {
+  animation: mascotShadowPulse 3.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-promo-shimmer {
+  animation: promoShimmer 4.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-spin-slow {
+  animation: spinSlow 28s linear infinite;
   will-change: transform;
 }
 
@@ -41,7 +91,10 @@
   html {
     scroll-behavior: auto;
   }
-  .animate-mascot-float {
+  .animate-mascot-float,
+  .animate-mascot-shadow,
+  .animate-promo-shimmer,
+  .animate-spin-slow {
     animation: none;
   }
   *, *::before, *::after {

@@ -12,10 +12,42 @@ import {
 } from './orderLogic';
 import {
   buildGitHubStaticFiles,
-  buildWordPressThemeFiles,
   generateGitHubSourceZipBlob,
-} from './wordpressExport';
-import { MENU_ITEMS, OUTLETS, PLATFORM_LINKS } from '../data/menuData';
+} from './githubExport';
+import { getDishSvgMarkup } from './dishSvgArt';
+import {
+  buildQrisPayload,
+  computeCrc16Ccitt,
+  generatePaymentRef,
+} from './qrisBuilder';
+import {
+  buildCustomerServiceWaUrl,
+  generateCsTicketCode,
+  validateFeedbackPayload,
+} from './feedbackLogic';
+import { DISH_PHOTO_PATHS } from '../data/dishPhotos';
+import { OUTLET_FACILITIES } from '../data/facilityData';
+import {
+  MENU_ITEMS,
+  OUTLETS,
+  PLATFORM_LINKS,
+  RICE_OPTIONS,
+  SPICE_LEVELS,
+} from '../data/menuData';
+import {
+  buildNasiBoxWhatsAppUrl,
+  calculateNasiBoxEstimate,
+  GALERI_HIGHLIGHTS,
+  NASI_BOX_PACKAGING_GALLERY,
+  PROMO_BUNDLES,
+  promoBundleToCartItem,
+} from './promoLogic';
+import { buildOfflinePages } from './offlineHtmlBuilder';
+import {
+  buildReservationWaUrl,
+  generateReservationCode,
+  validateReservationPayload,
+} from './reservationLogic';
 
 test('formatRupiah formats Indonesian currency accurately', () => {
   assert.equal(formatRupiah(26000), 'Rp 26.000');
@@ -23,9 +55,10 @@ test('formatRupiah formats Indonesian currency accurately', () => {
   assert.equal(formatRupiah(0), 'Rp 0');
 });
 
-test('calculateItemUnitPrice applies spice level 4 delta and chicken add-ons', () => {
+test('calculateItemUnitPrice applies spice level 5 delta and chicken add-ons', () => {
   assert.equal(calculateItemUnitPrice(26000, 3, []), 26000);
-  assert.equal(calculateItemUnitPrice(26000, 4, []), 28000);
+  assert.equal(calculateItemUnitPrice(26000, 4, []), 26000);
+  assert.equal(calculateItemUnitPrice(26000, 5, []), 28000);
   assert.equal(
     calculateItemUnitPrice(23000, 2, ['ayam-karage-mini', 'dimsum-ayam-2']),
     23000 + 12000 + 9000
@@ -33,7 +66,7 @@ test('calculateItemUnitPrice applies spice level 4 delta and chicken add-ons', (
   assert.equal(calculateItemUnitPrice(6000, null, []), 6000);
 });
 
-test('menu contains all required Geprek varieties, combos, olahan ayam add-ons, drinks, and Wonogiri outlets', () => {
+test('menu contains all required Geprek varieties, combos (incl. Paket Spesial/Dower/Pelajar), olahan ayam, drinks, Wonogiri outlets, and Level 0-5 without cabai counts', () => {
   const ids = MENU_ITEMS.map((m) => m.id);
   for (const requiredId of [
     'geprek-mozza',
@@ -41,17 +74,47 @@ test('menu contains all required Geprek varieties, combos, olahan ayam add-ons, 
     'geprek-pedas-nagih',
     'geprek-sambal-matah',
     'geprek-ayam-keju',
+    'geprek-sambal-korek',
+    'geprek-bakar-madu',
     'paket-duo',
     'paket-hemat',
+    'paket-spesial',
+    'paket-dower',
+    'paket-pelajar',
     'ayam-karage',
+    'chicken-katsu-geprek',
+    'telur-dadar-geprek',
+    'mie-goreng-geprek',
     'dimsum-ayam',
     'ayam-keju-bites',
+    'kulit-tahu-krispi',
     'es-teh-manis',
-    'air-mineral',
+    'le-minerale',
+    'lemon-tea',
+    'es-jeruk',
+    'es-milo',
+    'es-teh-tarik',
+    'es-kopi-gula-aren',
+    'es-seger-mbok-sri',
   ]) {
     assert.ok(ids.includes(requiredId), `Missing menu item: ${requiredId}`);
   }
 
+  const paketPelajar = MENU_ITEMS.find((m) => m.id === 'paket-pelajar');
+  assert.ok(paketPelajar);
+  assert.match(paketPelajar.description, /Sayap/i);
+  assert.match(paketPelajar.description, /Kartu Tanda Pelajar|KTM/i);
+
+  assert.deepEqual(
+    SPICE_LEVELS.map((s) => s.level),
+    [0, 1, 2, 3, 4, 5]
+  );
+  assert.equal('chiliCount' in SPICE_LEVELS[0], false);
+
+  assert.equal(ids.includes('air-mineral'), false);
+  assert.equal(ids.includes('kopi-hitam-mbok-sri'), false);
+  assert.equal(MENU_ITEMS.filter((m) => m.category === 'minuman').length, 8);
+  assert.equal(MENU_ITEMS.length, 27);
   assert.equal(PLATFORM_LINKS.whatsappMain, '6283821846574');
   assert.ok(OUTLETS.every((o) => o.district.includes('Wonogiri')));
 });
@@ -96,7 +159,18 @@ test('calculateCartTotals computes subtotal, delivery fee, and item count', () =
 
   const deliveryTotals = calculateCartTotals(sampleItems, 'delivery');
   assert.equal(deliveryTotals.serviceFee, 8000);
+  assert.equal(deliveryTotals.riceUpgradeFee, 0);
   assert.equal(deliveryTotals.total, 66000);
+
+  const daunJerukTotals = calculateCartTotals(
+    sampleItems,
+    'pickup',
+    'nasi-daun-jeruk'
+  );
+  assert.equal(daunJerukTotals.riceUpgradeFee, 3000);
+  assert.equal(daunJerukTotals.total, 61000);
+  assert.equal(RICE_OPTIONS.length, 2);
+  assert.ok(RICE_OPTIONS[1].toppings.length >= 3);
 });
 
 test('generateVoucherCode produces deterministic GPA-YYMMDD-XXXX format', () => {
@@ -116,7 +190,8 @@ test('buildWhatsAppOrderUrl encodes order details cleanly for 083821846574', () 
     customerName: 'Siti',
     outletName: 'Outlet Wonogiri Kota (Pusat)',
     voucherCode: 'GPA-261119-0042',
-    total: 26000,
+    riceLabel: 'Nasi Daun Jeruk Wangi (+Rp 3.000)',
+    total: 29000,
     items: [
       {
         cartKey: 'k1',
@@ -139,29 +214,331 @@ test('buildWhatsAppOrderUrl encodes order details cleanly for 083821846574', () 
   const decoded = decodeURIComponent(url.split('?text=')[1]);
   assert.match(decoded, /GPA-261119-0042/);
   assert.match(decoded, /Wonogiri/);
+  assert.match(decoded, /Nasi Daun Jeruk/);
 });
 
-test('buildWordPressThemeFiles and buildGitHubStaticFiles produce complete final export manifests', async () => {
-  const wpFiles = buildWordPressThemeFiles();
-  const wpPaths = wpFiles.map((f) => f.path);
-  assert.ok(wpPaths.includes('geprek-aja/style.css'));
-  assert.ok(wpPaths.includes('geprek-aja/functions.php'));
-  assert.ok(wpPaths.includes('geprek-aja/front-page.php'));
-
+test('buildGitHubStaticFiles produces connected multi-page HTML/CSS/JS, unique dish SVGs, Outfit typography, and zero WordPress files', async () => {
   const ghFiles = buildGitHubStaticFiles();
   const ghPaths = ghFiles.map((f) => f.path);
-  assert.ok(ghPaths.includes('geprek-aja-github/index.html'));
-  assert.ok(ghPaths.includes('geprek-aja-github/assets/css/geprek-style.css'));
-  assert.ok(ghPaths.includes('geprek-aja-github/assets/js/geprek-order.js'));
-  assert.ok(ghPaths.includes('geprek-aja-github/.github/workflows/deploy-pages.yml'));
-  assert.ok(ghPaths.includes('geprek-aja-github/package.json'));
-  assert.ok(ghPaths.includes('geprek-aja-github/.gitignore'));
-  assert.ok(ghPaths.includes('geprek-aja-github/README.md'));
+  for (const requiredGh of [
+    'geprek-aja-github/index.html',
+    'geprek-aja-github/menu.html',
+    'geprek-aja-github/lokasi.html',
+    'geprek-aja-github/mitra.html',
+    'geprek-aja-github/voucher.html',
+    'geprek-aja-github/assets/css/geprek-style.css',
+    'geprek-aja-github/assets/js/geprek-order.js',
+    'geprek-aja-github/.github/workflows/deploy-pages.yml',
+    'geprek-aja-github/package.json',
+    'geprek-aja-github/.gitignore',
+    'geprek-aja-github/README.md',
+  ]) {
+    assert.ok(ghPaths.includes(requiredGh), `Missing GH file: ${requiredGh}`);
+  }
+
+  for (const file of ghFiles) {
+    assert.equal(
+      /wordpress/i.test(file.path) || /wordpress/i.test(file.content),
+      false,
+      `Unexpected WordPress reference in ${file.path}`
+    );
+  }
+
+  const indexHtml = ghFiles.find((f) => f.path === 'geprek-aja-github/index.html');
+  assert.ok(indexHtml && indexHtml.content.includes('href="menu.html"'));
+  assert.ok(indexHtml && indexHtml.content.includes('href="lokasi.html"'));
+  assert.ok(indexHtml && indexHtml.content.includes('href="mitra.html"'));
+  assert.ok(indexHtml && indexHtml.content.includes('href="voucher.html"'));
+  assert.ok(indexHtml && indexHtml.content.includes('Bricolage+Grotesque'));
+
+  const cssFile = ghFiles.find((f) => f.path === 'geprek-aja-github/assets/css/geprek-style.css');
+  assert.ok(cssFile && cssFile.content.includes('--ga-bg: #FAF7F2'));
+  assert.ok(cssFile && cssFile.content.includes("'Bricolage Grotesque'"));
 
   const jsFile = ghFiles.find((f) => f.path === 'geprek-aja-github/assets/js/geprek-order.js');
   assert.ok(jsFile && jsFile.content.includes('encodeBarcodeSvg'));
   assert.ok(jsFile && jsFile.content.includes('0838-2184-6574'));
 
+  // Verify every menu item has its own SVG file and strictly unique SVG artwork
+  const uniqueSvgs = new Set<string>();
+  for (const item of MENU_ITEMS) {
+    assert.ok(
+      ghPaths.includes(`geprek-aja-github/assets/img/menu-${item.id}.svg`),
+      `Missing dish SVG for ${item.id}`
+    );
+    const svg = getDishSvgMarkup(item.id);
+    assert.ok(svg.startsWith('<svg') && svg.includes('</svg>'));
+    uniqueSvgs.add(svg);
+  }
+  assert.equal(uniqueSvgs.size, MENU_ITEMS.length);
+
   const zipBlob = await generateGitHubSourceZipBlob();
-  assert.ok(zipBlob.size > 5000);
+  assert.ok(zipBlob.size > 15000);
 });
+
+test('every MENU_ITEM has a distinct real food JPG photo path in DISH_PHOTO_PATHS', () => {
+  const uniquePhotos = new Set<string>();
+  for (const item of MENU_ITEMS) {
+    const path = DISH_PHOTO_PATHS[item.id];
+    assert.ok(path && path.endsWith('.jpg'), `Missing .jpg photo for ${item.id}`);
+    uniquePhotos.add(path);
+  }
+  assert.equal(uniquePhotos.size, MENU_ITEMS.length);
+  assert.ok(DISH_PHOTO_PATHS.hero?.endsWith('.jpg'));
+});
+
+test('EMVCo QRIS builder produces standard Indonesian dynamic QRIS with valid CRC-16/CCITT-FALSE', () => {
+  assert.equal(computeCrc16Ccitt('123456789'), '29B1');
+
+  const payload = buildQrisPayload({
+    amount: 58000,
+    orderRef: 'TRX-120001-4321',
+  });
+
+  assert.ok(payload.startsWith('000201010212'));
+  assert.ok(payload.includes('ID.CO.QRIS.WWW'));
+  assert.ok(payload.includes('ID1026565859703'));
+  assert.ok(payload.includes('52045812'));
+  assert.ok(payload.includes('5303360'));
+  assert.ok(payload.includes('540558000'));
+  assert.ok(payload.includes('5802ID'));
+  assert.ok(payload.includes('GEPREK AJA'));
+  assert.ok(payload.includes('WONOGIRI'));
+
+  const bodyWithTag63 = payload.slice(0, -4);
+  const checksum = payload.slice(-4);
+  assert.ok(bodyWithTag63.endsWith('6304'));
+  assert.equal(computeCrc16Ccitt(bodyWithTag63), checksum);
+
+  const ref = generatePaymentRef(new Date(2026, 10, 23, 14, 5, 9));
+  assert.match(ref, /^TRX-140509-\d{4}$/);
+});
+
+test('OUTLET_FACILITIES includes kids dining area and 3 curated unique facility JPG images', () => {
+  assert.equal(OUTLET_FACILITIES.length, 3);
+  assert.ok(OUTLET_FACILITIES.some((f) => f.id === 'area-makan-anak'));
+  const imgPaths = new Set(OUTLET_FACILITIES.map((f) => f.imagePath));
+  assert.equal(imgPaths.size, 3);
+  for (const fac of OUTLET_FACILITIES) {
+    assert.ok(fac.imagePath.endsWith('.jpg'), `Facility image must be .jpg: ${fac.id}`);
+  }
+});
+
+test('feedbackLogic validates Contact Us submissions and builds WhatsApp CS URLs cleanly', () => {
+  const errShortMsg = validateFeedbackPayload({
+    category: 'Kritik & Keluhan',
+    outletName: 'Outlet Wonogiri Kota (Pusat)',
+    rating: 4,
+    customerName: 'Rina',
+    customerPhone: '081234567890',
+    message: 'Pendek',
+  });
+  assert.ok(errShortMsg && errShortMsg.includes('minimal 8 karakter'));
+
+  const validPayload = {
+    category: 'Saran & Masukan' as const,
+    outletName: 'Outlet Selogiri Wonogiri',
+    rating: 5,
+    customerName: 'Rina Kurniawati',
+    customerPhone: '081234567890',
+    message: 'Kursi anak sangat membantu keluarga kami saat makan siang.',
+  };
+  assert.equal(validateFeedbackPayload(validPayload), null);
+
+  const ticketCode = generateCsTicketCode(new Date(2026, 10, 23), 77);
+  assert.equal(ticketCode, 'CS-1123-0077');
+
+  const waUrl = buildCustomerServiceWaUrl(PLATFORM_LINKS.whatsappMain, {
+    ...validPayload,
+    ticketCode,
+    submittedAt: '2026-11-23T10:00:00.000Z',
+  });
+  assert.ok(waUrl.startsWith('https://wa.me/6283821846574?text='));
+  const decoded = decodeURIComponent(waUrl.split('?text=')[1]);
+  assert.match(decoded, /CS-1123-0077/);
+  assert.match(decoded, /Saran & Masukan/);
+});
+
+test('promoLogic provides gallery highlights, promo cart bundles, and tiered Nasi Box calculator', () => {
+  assert.equal(GALERI_HIGHLIGHTS.length, 3);
+  const galleryImgs = new Set(GALERI_HIGHLIGHTS.map((g) => g.imagePath));
+  assert.equal(galleryImgs.size, 3);
+  for (const g of GALERI_HIGHLIGHTS) {
+    assert.ok(g.imagePath.endsWith('.jpg'));
+  }
+
+  assert.equal(NASI_BOX_PACKAGING_GALLERY.length, 2);
+  assert.ok(NASI_BOX_PACKAGING_GALLERY.every((p) => p.imagePath.endsWith('.jpg')));
+
+  assert.equal(PROMO_BUNDLES.length, 3);
+  const firstCartBundle = promoBundleToCartItem(PROMO_BUNDLES[0]);
+  assert.equal(firstCartBundle.unitPrice, PROMO_BUNDLES[0].promoPrice);
+  assert.ok(firstCartBundle.unitPrice < PROMO_BUNDLES[0].normalPrice);
+
+  // Under 50 boxes -> no discount
+  const est30 = calculateNasiBoxEstimate('box-hemat', 30, 'le-minerale');
+  assert.equal(est30.unitPrice, 24000);
+  assert.equal(est30.subtotal, 720000);
+  assert.equal(est30.discountAmount, 0);
+  assert.equal(est30.total, 720000);
+
+  // 50+ boxes -> 5% discount
+  const est50 = calculateNasiBoxEstimate('box-hemat', 50, 'none');
+  assert.equal(est50.discountRate, 0.05);
+  assert.equal(est50.discountAmount, 50000);
+  assert.equal(est50.total, 950000);
+
+  // 100+ boxes -> 10% discount and box-komplit ignores extra drink price
+  const est100 = calculateNasiBoxEstimate('box-komplit', 100, 'lemon-tea');
+  assert.equal(est100.unitPrice, 28000);
+  assert.equal(est100.discountRate, 0.1);
+  assert.equal(est100.total, 2520000);
+
+  const boxWa = buildNasiBoxWhatsAppUrl({
+    customerName: 'Ibu Rina',
+    eventNote: 'Sabtu 11.30 WIB',
+    outletName: 'Outlet Wonogiri Kota (Pusat)',
+    packageName: 'Box Geprek Hemat',
+    drinkLabel: 'Tambah Le Minerale 600ml',
+    estimate: est50,
+  });
+  assert.ok(boxWa.startsWith('https://wa.me/6283821846574?text='));
+  assert.match(decodeURIComponent(boxWa), /NASI BOX ACARA/);
+});
+
+test('buildOfflinePages produces 6 self-contained offline index.html pages with relative folder links', () => {
+  const pages = buildOfflinePages({
+    logo: 'data:image/png;base64,AAA',
+    mascotWaving: 'data:image/jpeg;base64,BBB',
+    heroOutlet: 'data:image/jpeg;base64,DDD',
+    qrisReal: 'data:image/jpeg;base64,EEE',
+    'menu:geprek-mozza': 'data:image/jpeg;base64,CCC',
+  });
+
+  assert.equal(pages.length, 6);
+  assert.deepEqual(
+    pages.map((p) => p.relativePath),
+    [
+      'beranda/index.html',
+      'menu/index.html',
+      'promo/index.html',
+      'reservasi/index.html',
+      'lokasi/index.html',
+      'contact/index.html',
+    ]
+  );
+
+  for (const page of pages) {
+    assert.ok(page.html.includes('<!doctype html>'));
+    assert.ok(page.html.includes('<style>'));
+    assert.ok(page.html.includes('<script>'));
+    assert.equal(page.html.includes('<link rel="stylesheet"'), false);
+    assert.equal(page.html.includes('<script src='), false);
+    assert.ok(page.html.includes('../beranda/index.html'));
+    assert.ok(page.html.includes('../menu/index.html'));
+    assert.ok(page.html.includes('../promo/index.html'));
+    assert.ok(page.html.includes('../reservasi/index.html'));
+    assert.ok(page.html.includes('../lokasi/index.html'));
+    assert.ok(page.html.includes('../contact/index.html'));
+    assert.equal(page.html.includes('../pesanan/index.html'), false);
+    assert.equal(page.html.includes('Cek Pesanan'), false);
+    assert.equal(/Dapur Resmi Wonogiri/i.test(page.html), false);
+    assert.equal(/Ayam Segar Harian/i.test(page.html), false);
+  }
+
+  const berandaPage = pages.find((p) => p.pageId === 'beranda')!;
+  assert.ok(berandaPage.html.includes('data:image/jpeg;base64,DDD'));
+  assert.ok(berandaPage.html.includes('Outlet Resto Geprek Aja'));
+  assert.equal(berandaPage.html.includes('Isian &amp; Topping yang Didapat'), false);
+  assert.ok(berandaPage.html.includes('ga-rice-option'));
+  assert.ok(berandaPage.html.includes('@geprek_aja.id'));
+  assert.ok(berandaPage.html.includes('@geprek_aja'));
+
+  const menuPage = pages.find((p) => p.pageId === 'menu')!;
+  assert.ok(menuPage.html.includes('Le Minerale'));
+  assert.ok(menuPage.html.includes('Lemon Tea'));
+  assert.ok(menuPage.html.includes('Es Jeruk'));
+  assert.ok(menuPage.html.includes('Es Kopi Gula Aren'));
+  assert.equal(menuPage.html.includes('Kopi Hitam Mbok Sri'), false);
+  assert.ok(menuPage.html.includes('Es Seger Mbok Sri'));
+  assert.ok(menuPage.html.includes('Telur Dadar Geprek'));
+  assert.ok(menuPage.html.includes('Mie Goreng Geprek'));
+  assert.ok(menuPage.html.includes('Menu Promo Hemat Hari Ini'));
+  assert.ok(menuPage.html.includes('Paket Pelajar'));
+  assert.ok(menuPage.html.includes('Paket Spesial'));
+  assert.ok(menuPage.html.includes('Paket Dower'));
+  assert.ok(menuPage.html.includes('Chicken Katsu Geprek'));
+  assert.ok(menuPage.html.includes('Nasi Daun Jeruk Wangi'));
+  assert.ok(menuPage.html.includes('Isian &amp; Topping yang Didapat'));
+  assert.ok(menuPage.html.includes('ga-rice-option'));
+  assert.ok(menuPage.html.includes('Lv.5'));
+  assert.equal(/\d+\s*Cabai/i.test(menuPage.html), false);
+  assert.ok(menuPage.html.includes('ID1026565859703'));
+  assert.ok(menuPage.html.includes('0838-2184-6574'));
+  assert.ok(menuPage.html.includes('data:image/jpeg;base64,EEE'));
+  assert.ok(menuPage.html.includes('buildQris'));
+  assert.ok(menuPage.html.includes('barcodeSvg'));
+
+  const promoPage = pages.find((p) => p.pageId === 'promo')!;
+  assert.ok(promoPage.html.includes('nasibox-heading'));
+  assert.ok(promoPage.html.includes('Box Kraft Eksklusif'));
+  assert.ok(promoPage.html.includes('Ayam Geprek Sambal Ulek &amp; Nasi Bungkus Rapi'));
+  assert.equal(promoPage.html.includes('id="ga-dock-card"'), false);
+
+  const reservasiPage = pages.find((p) => p.pageId === 'reservasi')!;
+  assert.ok(reservasiPage.html.includes('Reservasi'));
+  assert.ok(reservasiPage.html.includes('id="ga-rsv-form"'));
+
+  const contactPage = pages.find((p) => p.pageId === 'contact')!;
+  assert.ok(contactPage.html.includes('id="ga-cs-form"'));
+  assert.ok(contactPage.html.includes('@geprek_aja.id'));
+  assert.ok(contactPage.html.includes('@geprek_aja'));
+});
+
+test('reservationLogic validates table bookings and builds WhatsApp URL cleanly', () => {
+  const errPastDate = validateReservationPayload(
+    {
+      outletId: 'wonogiri-kota',
+      outletName: 'Outlet Wonogiri Kota (Pusat)',
+      customerName: 'Ibu Rina',
+      customerPhone: '081234567890',
+      date: '2026-11-01',
+      timeSlot: '12:30 WIB',
+      guests: 6,
+      areaPreference: 'Area Keluarga + Kursi Anak (High Chair)',
+      notes: '',
+    },
+    '2026-11-29'
+  );
+  assert.ok(errPastDate && errPastDate.includes('lebih awal'));
+
+  const valid = {
+    outletId: 'wonogiri-kota',
+    outletName: 'Outlet Wonogiri Kota (Pusat)',
+    customerName: 'Ibu Rina',
+    customerPhone: '081234567890',
+    date: '2026-11-30',
+    timeSlot: '12:30 WIB',
+    guests: 6,
+    areaPreference: 'Area Keluarga + Kursi Anak (High Chair)' as const,
+    notes: 'Siapkan 1 high chair',
+  };
+  assert.equal(validateReservationPayload(valid, '2026-11-29'), null);
+
+  const code = generateReservationCode(new Date(2026, 10, 29), 88);
+  assert.equal(code, 'RSV-1129-0088');
+
+  const waUrl = buildReservationWaUrl(PLATFORM_LINKS.whatsappMain, {
+    ...valid,
+    bookingCode: code,
+    createdAt: '2026-11-29T10:00:00.000Z',
+  });
+  assert.ok(waUrl.startsWith('https://wa.me/6283821846574?text='));
+  const decoded = decodeURIComponent(waUrl.split('?text=')[1]);
+  assert.match(decoded, /RSV-1129-0088/);
+  assert.match(decoded, /Reservasi Meja/);
+  assert.match(decoded, /6 orang/);
+});
+
+
+

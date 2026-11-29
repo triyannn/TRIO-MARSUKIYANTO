@@ -24,7 +24,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
   onClose,
   onAddToCart,
 }) => {
-  const [spiceLevel, setSpiceLevel] = useState<0 | 1 | 2 | 3 | 4>(2);
+  const [spiceLevel, setSpiceLevel] = useState<0 | 1 | 2 | 3 | 4 | 5>(2);
   const [optionChoice, setOptionChoice] = useState<string>('');
   const [addOnIds, setAddOnIds] = useState<string[]>([]);
   const [note, setNote] = useState('');
@@ -106,18 +106,18 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-zinc-900/50 p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#1E1915]/55 p-0 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="customize-modal-title"
     >
-      <div className="bg-white w-full sm:max-w-lg sm:rounded-xl rounded-t-2xl border border-zinc-200 max-h-[90vh] flex flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-200">
+      <div className="bg-white w-full sm:max-w-lg sm:rounded-2xl rounded-t-2xl border border-[#E8DFD1] max-h-[92dvh] flex flex-col overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-[#E8DFD1]">
           <div>
-            <p className="text-xs text-zinc-500">{item.categoryLabel}</p>
+            <p className="text-xs text-[#5B5149]">{item.categoryLabel}</p>
             <h3
               id="customize-modal-title"
-              className="font-display text-lg font-bold text-zinc-900"
+              className="font-display text-lg font-bold text-[#1E1915]"
             >
               {item.name}
             </h3>
@@ -126,7 +126,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Tutup jendela kustomisasi"
-            className="w-10 h-10 inline-flex items-center justify-center rounded-lg text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 cursor-pointer"
+            className="w-10 h-10 inline-flex items-center justify-center rounded-xl text-[#5B5149] hover:bg-[#FAF7F2] hover:text-[#1E1915] cursor-pointer"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
@@ -134,14 +134,14 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
 
         <form onSubmit={handleConfirm} className="overflow-y-auto flex-1 p-5 space-y-6">
           <div className="flex gap-4 items-center">
-            <div className="w-24 h-18 rounded-lg overflow-hidden shrink-0 border border-zinc-200">
+            <div className="w-24 aspect-[4/3] rounded-xl overflow-hidden shrink-0 border border-[#E8DFD1] bg-[#F5EFE6]">
               <DishIllustration dishId={item.id} alt={item.name} />
             </div>
             <div>
-              <p className="text-sm text-zinc-600 leading-relaxed">
+              <p className="text-sm text-[#5B5149] leading-relaxed">
                 {item.description}
               </p>
-              <p className="mt-1 font-mono text-sm font-semibold text-zinc-900 tabular-nums">
+              <p className="mt-1 font-mono text-sm font-semibold text-[#1E1915] tabular-nums">
                 Harga dasar {formatRupiah(item.price)}
               </p>
             </div>
@@ -149,8 +149,8 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
 
           {item.isSpicyCustomizable && (
             <fieldset>
-              <legend className="text-sm font-semibold text-zinc-900 flex items-center gap-2 mb-2.5">
-                <Flame className="w-4 h-4 text-[#DC2626]" aria-hidden="true" />
+              <legend className="text-sm font-semibold text-[#1E1915] flex items-center gap-2 mb-2.5">
+                <Flame className="w-4 h-4 text-[#C81E1E]" aria-hidden="true" />
                 <span>Pilih Level Kepedasan</span>
               </legend>
               <div className="grid grid-cols-1 gap-2">
@@ -162,29 +162,29 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
                       type="button"
                       onClick={() => setSpiceLevel(lvl.level)}
                       aria-pressed={selected}
-                      className={`w-full text-left px-3.5 py-2.5 rounded-lg border transition-colors flex items-center justify-between gap-3 cursor-pointer ${
+                      className={`w-full text-left px-3.5 py-2.5 rounded-xl border transition-colors flex items-center justify-between gap-3 cursor-pointer ${
                         selected
-                          ? 'border-[#DC2626] bg-red-50/70 text-zinc-900'
-                          : 'border-zinc-200 bg-white hover:border-zinc-300 text-zinc-700'
+                          ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#1E1915]'
+                          : 'border-[#E8DFD1] bg-white hover:border-[#D8CBB8] text-[#5B5149]'
                       }`}
                     >
                       <div>
-                        <div className="text-sm font-semibold flex items-center gap-2">
+                        <div className="text-sm font-semibold text-[#1E1915] flex items-center gap-2">
                           <span>Level {lvl.level}</span>
                           <span aria-hidden="true">·</span>
                           <span>{lvl.name}</span>
                         </div>
-                        <p className="text-xs text-zinc-500">
-                          {lvl.chiliCount} — {lvl.description}
+                        <p className="text-xs text-[#5B5149]">
+                          {lvl.description}
                         </p>
                       </div>
                       <div className="text-right shrink-0">
                         {lvl.priceDelta > 0 ? (
-                          <span className="font-mono text-xs font-semibold text-[#DC2626] tabular-nums">
+                          <span className="font-mono text-xs font-semibold text-[#C81E1E] tabular-nums">
                             +{formatRupiah(lvl.priceDelta)}
                           </span>
                         ) : (
-                          <span className="text-xs text-zinc-500">Gratis</span>
+                          <span className="text-xs text-[#786B5E]">Gratis</span>
                         )}
                       </div>
                     </button>
@@ -196,7 +196,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
 
           {(item.defaultCutOptions || item.drinkTempOptions) && (
             <fieldset>
-              <legend className="text-sm font-semibold text-zinc-900 mb-2">
+              <legend className="text-sm font-semibold text-[#1E1915] mb-2">
                 {item.defaultCutOptions ? 'Pilih Potongan Ayam' : 'Pilih Penyajian Minuman'}
               </legend>
               <div className="flex flex-wrap gap-2">
@@ -209,10 +209,10 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
                         type="button"
                         onClick={() => setOptionChoice(opt)}
                         aria-pressed={active}
-                        className={`px-3.5 py-2 text-sm font-medium rounded-lg border transition-colors cursor-pointer ${
+                        className={`px-3.5 py-2 text-sm font-medium rounded-xl border transition-colors cursor-pointer ${
                           active
-                            ? 'border-zinc-900 bg-zinc-900 text-white'
-                            : 'border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300'
+                            ? 'border-[#1E1915] bg-[#1E1915] text-white'
+                            : 'border-[#E8DFD1] bg-white text-[#5B5149] hover:border-[#D8CBB8]'
                         }`}
                       >
                         {opt}
@@ -226,7 +226,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
 
           {item.isSpicyCustomizable && (
             <fieldset>
-              <legend className="text-sm font-semibold text-zinc-900 mb-2">
+              <legend className="text-sm font-semibold text-[#1E1915] mb-2">
                 Tambahan Pendamping (Opsional)
               </legend>
               <div className="space-y-2">
@@ -235,22 +235,22 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
                   return (
                     <label
                       key={addon.id}
-                      className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg border cursor-pointer transition-colors ${
+                      className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl border cursor-pointer transition-colors ${
                         checked
-                          ? 'border-zinc-900 bg-zinc-50'
-                          : 'border-zinc-200 hover:border-zinc-300'
+                          ? 'border-[#1E1915] bg-[#FAF7F2]'
+                          : 'border-[#E8DFD1] hover:border-[#D8CBB8]'
                       }`}
                     >
-                      <span className="flex items-center gap-2.5 text-sm text-zinc-800">
+                      <span className="flex items-center gap-2.5 text-sm text-[#1E1915]">
                         <input
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleAddOn(addon.id)}
-                          className="w-4 h-4 accent-[#DC2626] rounded"
+                          className="w-4 h-4 accent-[#C81E1E] rounded"
                         />
                         {addon.name}
                       </span>
-                      <span className="font-mono text-xs font-medium text-zinc-700 tabular-nums">
+                      <span className="font-mono text-xs font-medium text-[#5B5149] tabular-nums">
                         +{formatRupiah(addon.price)}
                       </span>
                     </label>
@@ -263,7 +263,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
           <div>
             <label
               htmlFor="item-note-input"
-              className="block text-sm font-semibold text-zinc-900 mb-1.5"
+              className="block text-sm font-semibold text-[#1E1915] mb-1.5"
             >
               Catatan untuk Dapur (Opsional)
             </label>
@@ -273,22 +273,22 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Contoh: sambal dipisah, tanpa timun"
-              className="w-full px-3.5 py-2.5 text-sm border border-zinc-200 rounded-lg focus:outline-none focus:border-zinc-900"
+              className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
             />
           </div>
 
-          <div className="pt-2 border-t border-zinc-200 flex items-center justify-between gap-4">
-            <div className="inline-flex items-center border border-zinc-200 rounded-lg">
+          <div className="pt-3 border-t border-[#E8DFD1] flex flex-col min-[380px]:flex-row items-stretch min-[380px]:items-center justify-between gap-3">
+            <div className="inline-flex items-center justify-center border border-[#E8DFD1] rounded-xl self-start min-[380px]:self-auto">
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                 aria-label="Kurangi jumlah"
-                className="w-11 h-11 inline-flex items-center justify-center text-zinc-700 hover:bg-zinc-100 rounded-l-lg cursor-pointer"
+                className="w-11 h-11 inline-flex items-center justify-center text-[#1E1915] hover:bg-[#FAF7F2] rounded-l-xl cursor-pointer"
               >
                 <Minus className="w-4 h-4" aria-hidden="true" />
               </button>
               <span
-                className="w-10 text-center font-mono text-sm font-semibold tabular-nums"
+                className="w-10 text-center font-mono text-sm font-semibold tabular-nums text-[#1E1915]"
                 aria-label={`Jumlah ${quantity}`}
               >
                 {quantity}
@@ -297,7 +297,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
                 type="button"
                 onClick={() => setQuantity((q) => q + 1)}
                 aria-label="Tambah jumlah"
-                className="w-11 h-11 inline-flex items-center justify-center text-zinc-700 hover:bg-zinc-100 rounded-r-lg cursor-pointer"
+                className="w-11 h-11 inline-flex items-center justify-center text-[#1E1915] hover:bg-[#FAF7F2] rounded-r-xl cursor-pointer"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -305,7 +305,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
 
             <button
               type="submit"
-              className="flex-1 bg-[#DC2626] hover:bg-[#B91C1C] text-white font-semibold text-sm py-3 px-4 rounded-lg transition-colors cursor-pointer"
+              className="flex-1 bg-[#C81E1E] hover:bg-[#991B1B] text-white font-semibold text-sm py-3 px-4 rounded-xl transition-colors cursor-pointer"
             >
               Tambah ke Keranjang ·{' '}
               <span className="font-mono tabular-nums">

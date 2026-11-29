@@ -1,4 +1,9 @@
-import { CHICKEN_ADDONS, SPICE_LEVELS } from '../data/menuData';
+import {
+  CHICKEN_ADDONS,
+  RICE_OPTIONS,
+  SPICE_LEVELS,
+  type RiceOptionId,
+} from '../data/menuData';
 
 export type FulfillmentType = 'pickup' | 'dine_in' | 'delivery';
 
@@ -11,7 +16,7 @@ export interface CartItem {
   basePrice: number;
   unitPrice: number;
   quantity: number;
-  spiceLevel: 0 | 1 | 2 | 3 | 4 | null;
+  spiceLevel: 0 | 1 | 2 | 3 | 4 | 5 | null;
   spiceLabel: string | null;
   optionChoice: string;
   addOnIds: string[];
@@ -28,6 +33,9 @@ export interface VoucherRecord {
   outletId: string;
   outletName: string;
   fulfillment: FulfillmentType;
+  riceOption: RiceOptionId;
+  riceOptionLabel: string;
+  riceUpgradeFee: number;
   paymentMethod: PaymentMethod;
   paymentStatus: 'LUNAS' | 'BAYAR_DI_KASIR';
   items: CartItem[];
@@ -47,7 +55,7 @@ export function formatRupiah(amount: number): string {
 
 export function calculateItemUnitPrice(
   basePrice: number,
-  spiceLevel: 0 | 1 | 2 | 3 | 4 | null,
+  spiceLevel: 0 | 1 | 2 | 3 | 4 | 5 | null,
   addOnIds: string[]
 ): number {
   const spiceObj =
@@ -66,10 +74,12 @@ export function calculateItemUnitPrice(
 
 export function calculateCartTotals(
   items: CartItem[],
-  fulfillment: FulfillmentType
+  fulfillment: FulfillmentType,
+  riceOption: RiceOptionId = 'nasi-putih'
 ): {
   subtotal: number;
   serviceFee: number;
+  riceUpgradeFee: number;
   total: number;
   itemCount: number;
 } {
@@ -80,10 +90,13 @@ export function calculateCartTotals(
   const itemCount = items.reduce((sum, item) => sum + item.quantity, 0);
   const serviceFee =
     items.length === 0 ? 0 : fulfillment === 'delivery' ? 8000 : 0;
+  const riceObj = RICE_OPTIONS.find((r) => r.id === riceOption);
+  const riceUpgradeFee = items.length === 0 ? 0 : (riceObj?.priceDelta ?? 0);
   return {
     subtotal,
     serviceFee,
-    total: subtotal + serviceFee,
+    riceUpgradeFee,
+    total: subtotal + serviceFee + riceUpgradeFee,
     itemCount,
   };
 }
@@ -195,8 +208,17 @@ export function buildWhatsAppOrderUrl(params: {
   customerName?: string;
   outletName?: string;
   voucherCode?: string;
+  riceLabel?: string;
 }): string {
-  const { phone, items, total, customerName, outletName, voucherCode } = params;
+  const {
+    phone,
+    items,
+    total,
+    customerName,
+    outletName,
+    voucherCode,
+    riceLabel,
+  } = params;
   const cleanPhone = phone.replace(/\D/g, '');
   const lines: string[] = ['Halo Geprek Aja! Saya ingin memesan:'];
 
@@ -208,6 +230,9 @@ export function buildWhatsAppOrderUrl(params: {
   }
   if (outletName) {
     lines.push(`Outlet: ${outletName}`);
+  }
+  if (riceLabel) {
+    lines.push(`Pilihan Nasi: ${riceLabel}`);
   }
 
   lines.push('');

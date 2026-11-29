@@ -1,105 +1,131 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 
+export type AppPage = 'beranda' | 'menu' | 'promo' | 'reservasi' | 'lokasi' | 'contact';
+
 interface HeaderProps {
+  activePage: AppPage;
   cartCount: number;
-  savedVoucherCount: number;
+  onNavigate: (page: AppPage) => void;
   onOpenCart: () => void;
-  onOpenVouchers: () => void;
 }
 
+const NAV_ITEMS: Array<{
+  id: AppPage;
+  label: string;
+  accentClass: string;
+  barColor: string;
+}> = [
+  { id: 'beranda', label: 'Beranda', accentClass: 'text-[#166534]', barColor: 'bg-[#166534]' },
+  { id: 'menu', label: 'Menu', accentClass: 'text-[#C81E1E]', barColor: 'bg-[#C81E1E]' },
+  { id: 'promo', label: 'Galeri & Promo', accentClass: 'text-[#EA580C]', barColor: 'bg-[#EA580C]' },
+  { id: 'reservasi', label: 'Reservasi Meja', accentClass: 'text-[#166534]', barColor: 'bg-[#166534]' },
+  { id: 'lokasi', label: 'Lokasi', accentClass: 'text-[#166534]', barColor: 'bg-[#166534]' },
+  { id: 'contact', label: 'Contact Us', accentClass: 'text-[#C81E1E]', barColor: 'bg-[#C81E1E]' },
+];
+
 export const Header: React.FC<HeaderProps> = ({
+  activePage,
   cartCount,
-  savedVoucherCount,
+  onNavigate,
   onOpenCart,
-  onOpenVouchers,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [mobileMenuOpen]);
+
+  const handleSelectPage = (page: AppPage) => {
+    setMobileMenuOpen(false);
+    onNavigate(page);
+  };
+
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-zinc-200">
-      <div className="h-1 w-full bg-gradient-to-r from-[#15803D] via-[#EA580C] to-[#DC2626]" />
-      <div className="max-w-6xl mx-auto px-3.5 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-6 lg:gap-8">
-        {/* Zone 1: Official Mascot Icon + Single-line brand wordmark */}
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E8DFD1] overflow-x-clip shadow-[0_2px_14px_rgba(30,25,21,0.03)]">
+      <div className="h-1 w-full bg-gradient-to-r from-[#166534] via-[#EA580C] to-[#C81E1E]" />
+      <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
+        {/* Zone 1: Brand Wordmark */}
         <a
-          href="#beranda"
-          className="inline-flex items-center gap-2 font-display text-lg sm:text-xl font-bold tracking-tight text-zinc-900 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#DC2626] rounded"
+          href="#/beranda"
+          onClick={(e) => {
+            e.preventDefault();
+            handleSelectPage('beranda');
+          }}
+          className="group inline-flex items-center gap-1.5 sm:gap-2 font-display text-base sm:text-xl font-extrabold tracking-tight text-[#1E1915] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C81E1E] rounded"
         >
           <img
             src="/assets/aistudio/Logo_Ayam_Ceria_Geprek_Aja_1cb8013f.png"
             alt="Logo Ayam Ceria Geprek Aja"
-            className="w-8 h-8 sm:w-9 sm:h-9 object-contain shrink-0"
+            className="w-7 h-7 sm:w-9 sm:h-9 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3"
           />
           <span>
-            Geprek <span className="text-[#DC2626]">Aja</span>
+            Geprek <span className="text-[#C81E1E]">Aja</span>
           </span>
         </a>
 
-        {/* Zone 2: 6 concise single-line nav links */}
+        {/* Zone 2: Page Navigation Links with Gliding Active Underline */}
         <nav
-          aria-label="Navigasi utama"
-          className="hidden lg:flex items-center gap-6 text-sm font-medium text-zinc-600"
+          aria-label="Navigasi halaman utama"
+          className="hidden lg:flex items-center gap-4 xl:gap-6 text-sm font-medium text-[#5B5149]"
         >
-          <a
-            href="#profil"
-            className="hover:text-[#15803D] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            Profil
-          </a>
-          <a
-            href="#menu"
-            className="hover:text-[#DC2626] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            Menu
-          </a>
-          <a
-            href="#paket"
-            className="hover:text-[#EA580C] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            Paket
-          </a>
-          <a
-            href="#lokasi"
-            className="hover:text-[#15803D] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            Lokasi
-          </a>
-          <a
-            href="#mitra"
-            className="hover:text-[#EA580C] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
-          >
-            Open Mitra
-          </a>
-          <button
-            type="button"
-            onClick={onOpenVouchers}
-            className="hover:text-[#15803D] hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            {savedVoucherCount > 0
-              ? `Cek Voucher (${savedVoucherCount})`
-              : 'Cek Voucher'}
-          </button>
+          {NAV_ITEMS.map((item) => {
+            const isActive = activePage === item.id;
+            return (
+              <a
+                key={item.id}
+                href={`#/${item.id}`}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleSelectPage(item.id);
+                }}
+                className={`relative py-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  isActive
+                    ? `font-semibold ${item.accentClass}`
+                    : 'hover:text-[#1E1915]'
+                }`}
+              >
+                <span>{item.label}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="header-nav-underline"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className={`absolute left-0 right-0 -bottom-0.5 h-[2.5px] rounded-full ${item.barColor}`}
+                  />
+                )}
+              </a>
+            );
+          })}
         </nav>
 
-        {/* Zone 3: Single primary action */}
+        {/* Zone 3: Single Primary Action + Mobile Drawer Toggle */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <button
+          <motion.button
             type="button"
+            whileHover={{ y: -1 }}
+            whileTap={{ scale: 0.96 }}
             onClick={onOpenCart}
             aria-label={`Buka keranjang pesanan, ${cartCount} item`}
-            className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#DC2626] hover:bg-[#EA580C] text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#DC2626]"
+            className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#C81E1E] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-4 py-2 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-[0_4px_12px_rgba(200,30,30,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C81E1E]"
           >
-            <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+            <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Keranjang</span>
             <span className="font-mono tabular-nums">({cartCount})</span>
-          </button>
+          </motion.button>
 
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
             aria-expanded={mobileMenuOpen}
-            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-zinc-200 text-zinc-700 hover:bg-zinc-100 cursor-pointer"
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-xl border border-[#E8DFD1] text-[#1E1915] hover:bg-[#F5EFE6] cursor-pointer"
           >
             {mobileMenuOpen ? (
               <X className="w-5 h-5" aria-hidden="true" />
@@ -110,58 +136,36 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
+      {/* Mobile 5-Page Drawer */}
       {mobileMenuOpen && (
         <nav
           aria-label="Navigasi seluler"
-          className="lg:hidden border-t border-zinc-200 bg-white px-4 py-3 grid grid-cols-2 gap-1.5"
+          className="lg:hidden border-t border-[#E8DFD1] bg-white px-4 py-3 flex flex-col gap-1"
         >
-          <a
-            href="#profil"
-            onClick={() => setMobileMenuOpen(false)}
-            className="py-2.5 px-3 text-sm font-medium text-zinc-800 rounded-lg hover:bg-zinc-100"
-          >
-            Profil Geprek Aja
-          </a>
-          <a
-            href="#menu"
-            onClick={() => setMobileMenuOpen(false)}
-            className="py-2.5 px-3 text-sm font-medium text-zinc-800 rounded-lg hover:bg-zinc-100"
-          >
-            Daftar Menu
-          </a>
-          <a
-            href="#paket"
-            onClick={() => setMobileMenuOpen(false)}
-            className="py-2.5 px-3 text-sm font-medium text-zinc-800 rounded-lg hover:bg-zinc-100"
-          >
-            Paket Duo &amp; Hemat
-          </a>
-          <a
-            href="#lokasi"
-            onClick={() => setMobileMenuOpen(false)}
-            className="py-2.5 px-3 text-sm font-medium text-zinc-800 rounded-lg hover:bg-zinc-100"
-          >
-            Lokasi Wonogiri
-          </a>
-          <a
-            href="#mitra"
-            onClick={() => setMobileMenuOpen(false)}
-            className="py-2.5 px-3 text-sm font-medium text-zinc-800 rounded-lg hover:bg-zinc-100"
-          >
-            Open Mitra
-          </a>
-          <button
-            type="button"
-            onClick={() => {
-              setMobileMenuOpen(false);
-              onOpenVouchers();
-            }}
-            className="py-2.5 px-3 text-left text-sm font-medium text-zinc-800 rounded-lg hover:bg-zinc-100 cursor-pointer"
-          >
-            {savedVoucherCount > 0
-              ? `Cek Voucher (${savedVoucherCount})`
-              : 'Cek Voucher'}
-          </button>
+          {NAV_ITEMS.map((item) => {
+            const isActive = activePage === item.id;
+            return (
+              <a
+                key={item.id}
+                href={`#/${item.id}`}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleSelectPage(item.id);
+                }}
+                className={`min-h-[44px] py-2.5 px-3 text-sm rounded-xl flex items-center justify-between ${
+                  isActive
+                    ? 'bg-[#FAF7F2] font-bold text-[#C81E1E]'
+                    : 'font-medium text-[#1E1915] hover:bg-[#FAF7F2]'
+                }`}
+              >
+                <span>{item.label}</span>
+                {isActive && (
+                  <span className="text-xs font-mono text-[#166534]">Aktif</span>
+                )}
+              </a>
+            );
+          })}
         </nav>
       )}
     </header>
