@@ -15,6 +15,7 @@ import {
   PROMO_BUNDLES,
 } from './promoLogic';
 import { formatRupiah } from './orderLogic';
+import { SERVICE_ISSUE_OPTIONS } from './feedbackLogic';
 
 export type OfflinePageId = 'beranda' | 'menu' | 'promo' | 'reservasi' | 'lokasi' | 'contact';
 
@@ -317,7 +318,7 @@ function buildFloatingDock(
   activePage: OfflinePageId,
   images: OfflineImageMap
 ): string {
-  if (activePage === 'promo') return '';
+  if (activePage === 'promo' || activePage === 'contact') return '';
   return `
 <aside class="dock no-print" aria-label="Pintasan Promo dan Pesanan Rombongan">
   <div id="ga-dock-card" class="dock-card">
@@ -856,6 +857,14 @@ ${buildFloatingDock(activePage, images)}
 
   var csForm=document.getElementById('ga-cs-form');
   if(csForm){
+    var csCat=document.getElementById('ga-cs-cat');
+    var csIssueWrap=document.getElementById('ga-cs-issue-wrap');
+    function syncCsIssue(){
+      if(csCat&&csIssueWrap){
+        csIssueWrap.hidden=csCat.value!=='Kritik & Keluhan';
+      }
+    }
+    if(csCat){csCat.addEventListener('change',syncCsIssue);syncCsIssue();}
     csForm.addEventListener('submit',function(ev){
       ev.preventDefault();
       var name=(document.getElementById('ga-cs-name').value||'').trim();
@@ -867,20 +876,29 @@ ${buildFloatingDock(activePage, images)}
       if(phone.replace(/\\D/g,'').length<9){errEl.textContent='Nomor WhatsApp minimal 9 digit.';errEl.hidden=false;return;}
       if(msg.length<8){errEl.textContent='Pesan minimal 8 karakter.';errEl.hidden=false;return;}
       errEl.hidden=true;
-      var cat=document.getElementById('ga-cs-cat').value;
+      var cat=csCat?csCat.value:'Kritik & Keluhan';
+      var issueEl=document.getElementById('ga-cs-issue');
+      var issue=(cat==='Kritik & Keluhan'&&issueEl)?issueEl.value:'';
       var out=document.getElementById('ga-cs-outlet').value;
       var rat=document.getElementById('ga-cs-rating').value;
       var now=new Date();
       var ticket='CS-'+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'-'+String(Math.floor(1000+Math.random()*9000));
-      var wa='Halo Customer Service Geprek Aja Wonogiri! ('+ticket+')\\nKategori: '+cat+'\\nOutlet: '+out+'\\nNama: '+name+' ('+phone+')\\nPenilaian: '+rat+'/5 Bintang\\nPesan: '+msg;
-      okEl.innerHTML='<strong>Tiket Tercatat: '+ticket+'</strong><p style="margin:6px 0 10px;font-size:.84rem;">Terima kasih '+name+'. Masukan Anda tersimpan di perangkat dan dapat langsung dikirim ke WhatsApp CS.</p><a class="btn btn-green btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/6283821846574?text='+encodeURIComponent(wa)+'">Kirim Tiket via WhatsApp CS ↗</a>';
+      var waLines=[
+        'Halo Customer Service Geprek Aja Wonogiri! ('+ticket+')',
+        'Kategori: '+cat
+      ];
+      if(issue){waLines.push('Keluhan Servis / Kualitas: '+issue);}
+      waLines.push('Outlet: '+out,'Nama: '+name+' ('+phone+')','Penilaian: '+rat+'/5 Bintang','Pesan: '+msg);
+      var wa=waLines.join('\\n');
+      okEl.innerHTML='<strong>Tiket Tercatat: '+ticket+'</strong><p style="margin:6px 0 10px;font-size:.84rem;">Terima kasih '+name+'. '+(issue?'Laporan kendala <strong>'+issue+'</strong> tersimpan dan dapat langsung dikirim ke WhatsApp CS.':'Masukan Anda tersimpan dan dapat langsung dikirim ke WhatsApp CS.')+'</p><a class="btn btn-green btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/6283821846574?text='+encodeURIComponent(wa)+'">Kirim Tiket via WhatsApp CS ↗</a>';
       okEl.hidden=false;
       try{
         var hist=JSON.parse(localStorage.getItem(CS_KEY)||'[]');
-        hist.unshift({ticket:ticket,cat:cat,name:name,msg:msg});
+        hist.unshift({ticket:ticket,cat:cat,issue:issue,name:name,msg:msg});
         localStorage.setItem(CS_KEY,JSON.stringify(hist.slice(0,5)));
       }catch(e){}
       csForm.reset();
+      syncCsIssue();
     });
   }
 
@@ -1484,69 +1502,86 @@ ${buildSharedDrawersAndScript('promo', images)}`;
 function buildContactHtml(images: OfflineImageMap): string {
   return `${buildHead(
     'Contact Us & Customer Service — Geprek Aja Wonogiri (Offline)',
-    'Layanan pelanggan Geprek Aja Kabupaten Wonogiri: tanya menu, reservasi meja keluarga, serta kritik dan saran.'
+    'Layanan pelanggan Geprek Aja Kabupaten Wonogiri: pengaduan layanan kasir, kualitas makanan, tanya menu, serta kritik dan saran.'
   )}
 ${buildHeader('contact', images)}
 <main>
   <section class="section section-white">
     <div class="container">
-      <p class="kicker">Customer Service Resmi · Kabupaten Wonogiri</p>
-      <h1>Contact Us, <span class="font-editorial">Kritik &amp; Saran</span></h1>
-      <p class="lead" style="margin-bottom:28px;">Tim CS Geprek Aja melayani tanya jawab menu, pesanan rombongan, hingga kritik dan saran demi pelayanan outlet yang lebih nyaman.</p>
+      <p class="kicker">Layanan Pelanggan &amp; Pengaduan Outlet · Kabupaten Wonogiri</p>
+      <h1>Contact Us &amp; <span class="font-editorial">Customer Service</span></h1>
+      <p class="lead" style="margin-bottom:32px;">Ajukan komplain layanan kasir atau kualitas hidangan, tanyakan menu, hingga pesan nasi kotak acara langsung kepada pengelola cabang.</p>
 
-      <div class="grid-2" style="align-items:start;">
-        <div style="display:flex;flex-direction:column;gap:14px;">
-          <div class="panel-box" style="background:var(--bg);">
-            <h3 style="margin-bottom:6px;">WhatsApp Customer Service</h3>
-            <p class="card-desc" style="margin-bottom:12px;">Respon cepat setiap hari pukul 10:00 – 22:00 WIB untuk seluruh cabang Wonogiri.</p>
-            <a href="https://wa.me/${PLATFORM_LINKS.whatsappMain}" target="_blank" rel="noopener noreferrer" class="btn btn-green btn-sm">Chat CS 0838-2184-6574 ↗</a>
-            <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:10px;">
-              <a href="https://www.instagram.com/geprek_aja.id" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm" style="color:var(--red);">Instagram @geprek_aja.id ↗</a>
-              <a href="https://www.tiktok.com/@geprek_aja" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">TikTok @geprek_aja ↗</a>
-            </div>
+      <div class="grid-2" style="align-items:start;gap:28px;">
+        <form id="ga-cs-form" class="panel-box" style="display:flex;flex-direction:column;gap:14px;">
+          <div style="border-bottom:1px solid var(--border);padding-bottom:12px;">
+            <h3 style="margin-bottom:4px;">Formulir Layanan &amp; Komplain Pelanggan</h3>
+            <p class="card-desc">Semua laporan tercatat dengan nomor tiket resmi dan ditinjau pengelola cabang.</p>
           </div>
-          <div class="panel-box">
-            <h3 style="margin-bottom:8px;">3 Cabang Layanan Wonogiri</h3>
-            ${OUTLETS.map((o) => `<p class="card-desc" style="margin-bottom:8px;"><strong>${esc(o.name)}</strong><br>${esc(o.address)}</p>`).join('')}
-          </div>
-        </div>
-
-        <form id="ga-cs-form" class="panel-box" style="display:flex;flex-direction:column;gap:12px;">
-          <h3>Kirim Pesan atau Masukan</h3>
           <div>
-            <label class="field-label" for="ga-cs-cat">Kategori Pesan</label>
+            <label class="field-label" for="ga-cs-cat">Topik Layanan</label>
             <select id="ga-cs-cat" class="input">
+              <option value="Kritik & Keluhan" selected>Komplain Resto (Servis &amp; Kualitas Makanan)</option>
               <option value="Tanya Menu & Pesanan">Tanya Menu &amp; Pesanan</option>
-              <option value="Kritik & Keluhan">Kritik &amp; Keluhan</option>
               <option value="Saran & Masukan">Saran &amp; Masukan</option>
               <option value="Pesan Nasi Kotak / Acara">Pesan Nasi Kotak / Acara</option>
             </select>
           </div>
-          <div>
-            <label class="field-label" for="ga-cs-outlet">Cabang Terkait</label>
-            <select id="ga-cs-outlet" class="input">
-              ${OUTLETS.map((o) => `<option value="${esc(o.name)}">${esc(o.name)}</option>`).join('')}
+          <div id="ga-cs-issue-wrap">
+            <label class="field-label" for="ga-cs-issue">Aspek Servis atau Kualitas yang Dikeluhkan</label>
+            <select id="ga-cs-issue" class="input">
+              ${SERVICE_ISSUE_OPTIONS.map((opt) => `<option value="${esc(opt.label)}">${esc(opt.label)} — ${esc(opt.hint)}</option>`).join('')}
             </select>
           </div>
-          <div>
-            <span class="field-label">Penilaian Pengalaman</span>
-            <input id="ga-cs-rating" type="hidden" value="5" />
-            <div style="display:flex;gap:6px;">
-              ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="ga-star-btn btn btn-outline btn-sm" data-val="${n}" style="color:#EA580C;font-size:1.1rem;padding:4px 10px;">★</button>`).join('')}
-            </div>
-          </div>
-          <div class="grid-2" style="gap:10px;">
+          <div class="grid-2" style="gap:12px;">
             <div><label class="field-label" for="ga-cs-name">Nama Lengkap</label><input id="ga-cs-name" class="input" placeholder="cth: Siti Rahmawati" /></div>
             <div><label class="field-label" for="ga-cs-phone">Nomor WhatsApp</label><input id="ga-cs-phone" class="input" placeholder="cth: 081234567890" /></div>
           </div>
+          <div class="grid-2" style="gap:12px;align-items:end;">
+            <div>
+              <label class="field-label" for="ga-cs-outlet">Cabang Terkait</label>
+              <select id="ga-cs-outlet" class="input">
+                ${OUTLETS.map((o) => `<option value="${esc(o.name)}">${esc(o.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <span class="field-label">Penilaian Pengalaman</span>
+              <input id="ga-cs-rating" type="hidden" value="5" />
+              <div style="display:flex;gap:6px;">
+                ${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="ga-star-btn btn btn-outline btn-sm" data-val="${n}" style="color:#EA580C;font-size:1.05rem;padding:6px 10px;">★</button>`).join('')}
+              </div>
+            </div>
+          </div>
           <div>
-            <label class="field-label" for="ga-cs-msg">Pertanyaan / Kritik / Saran</label>
-            <textarea id="ga-cs-msg" rows="4" class="input" placeholder="Tuliskan pertanyaan atau masukan Anda..."></textarea>
+            <label class="field-label" for="ga-cs-msg">Ceritakan Keluhan atau Pesan Anda</label>
+            <textarea id="ga-cs-msg" rows="3" class="input" placeholder="Contoh: Pelayanan kasir kurang ramah saat antre / ayam goreng kurang matang..."></textarea>
           </div>
           <p id="ga-cs-error" hidden style="color:var(--red);font-size:.82rem;font-weight:700;margin:0;"></p>
           <div id="ga-cs-success" hidden style="background:#ECFDF5;border:1px solid #BBF7D0;border-radius:12px;padding:12px;"></div>
-          <button type="submit" class="btn btn-red">Kirim Pesan &amp; Buat Tiket CS</button>
+          <button type="submit" class="btn btn-red">Kirim Komplain &amp; Buat Tiket CS</button>
         </form>
+
+        <div class="panel-box" style="background:var(--bg);display:flex;flex-direction:column;gap:18px;">
+          <div>
+            <p class="kicker kicker-orange" style="margin-bottom:4px;">Bantuan Cepat &amp; Pengaduan</p>
+            <h3 style="margin-bottom:10px;">Customer Service Resmi</h3>
+            <p class="card-desc" style="margin-bottom:8px;"><strong>WhatsApp Resmi CS &amp; Komplain:</strong> <span class="font-mono" style="color:var(--green);font-weight:700;">0838-2184-6574</span></p>
+            <p class="card-desc" style="margin-bottom:8px;"><strong>Jam Respons Layanan:</strong> Setiap Hari · 09:00 – 22:00 WIB</p>
+            <p class="card-desc" style="margin-bottom:0;"><strong>Outlet Pusat:</strong> Jl. Jend. Sudirman No. 48, Wonogiri</p>
+          </div>
+          <a href="https://wa.me/${PLATFORM_LINKS.whatsappMain}" target="_blank" rel="noopener noreferrer" class="btn btn-green">Chat Langsung via WhatsApp ↗</a>
+          <div style="border-top:1px solid var(--border);padding-top:14px;">
+            <strong style="display:block;font-size:.82rem;margin-bottom:4px;">Garansi Kualitas &amp; Pelayanan</strong>
+            <p class="card-desc">Laporan sikap kasir kurang ramah atau makanan tidak layak konsumsi langsung diprioritaskan Manager Cabang untuk penggantian menu atau solusi terbaik maksimal 1×24 jam.</p>
+          </div>
+          <div style="border-top:1px solid var(--border);padding-top:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <span style="font-size:.78rem;font-weight:700;color:var(--muted);">Sosial Media Resmi</span>
+            <div style="display:flex;gap:14px;font-size:.82rem;font-weight:700;">
+              <a href="https://www.instagram.com/geprek_aja.id" target="_blank" rel="noopener noreferrer" style="color:var(--red);text-decoration:none;">@geprek_aja.id</a>
+              <a href="https://www.tiktok.com/@geprek_aja" target="_blank" rel="noopener noreferrer" style="color:var(--ink);text-decoration:none;">@geprek_aja</a>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </section>

@@ -23,6 +23,7 @@ import {
 import {
   buildCustomerServiceWaUrl,
   generateCsTicketCode,
+  SERVICE_ISSUE_OPTIONS,
   validateFeedbackPayload,
 } from './feedbackLogic';
 import { DISH_PHOTO_PATHS } from '../data/dishPhotos';
@@ -48,6 +49,12 @@ import {
   generateReservationCode,
   validateReservationPayload,
 } from './reservationLogic';
+import {
+  buildManualBookHtml,
+  MANUAL_BOOK_AUTHOR,
+  MANUAL_BOOK_CHAPTERS,
+} from './manualBookBuilder';
+import { HD_SHOWCASE_VIDEO } from '../data/videoData';
 
 test('formatRupiah formats Indonesian currency accurately', () => {
   assert.equal(formatRupiah(26000), 'Rp 26.000');
@@ -325,8 +332,15 @@ test('OUTLET_FACILITIES includes kids dining area and 3 curated unique facility 
 });
 
 test('feedbackLogic validates Contact Us submissions and builds WhatsApp CS URLs cleanly', () => {
+  assert.ok(SERVICE_ISSUE_OPTIONS.length >= 5);
+  assert.ok(
+    SERVICE_ISSUE_OPTIONS.some((o) => /Kasir/i.test(o.label)) &&
+      SERVICE_ISSUE_OPTIONS.some((o) => /Ayam Tidak Layak/i.test(o.label))
+  );
+
   const errShortMsg = validateFeedbackPayload({
     category: 'Kritik & Keluhan',
+    serviceIssue: 'Kasir / Staf Kurang Ramah',
     outletName: 'Outlet Wonogiri Kota (Pusat)',
     rating: 4,
     customerName: 'Rina',
@@ -334,6 +348,30 @@ test('feedbackLogic validates Contact Us submissions and builds WhatsApp CS URLs
     message: 'Pendek',
   });
   assert.ok(errShortMsg && errShortMsg.includes('minimal 8 karakter'));
+
+  const errMissingIssue = validateFeedbackPayload({
+    category: 'Kritik & Keluhan',
+    serviceIssue: '   ',
+    outletName: 'Outlet Wonogiri Kota (Pusat)',
+    rating: 2,
+    customerName: 'Rina',
+    customerPhone: '081234567890',
+    message: 'Ayam yang diterima dingin dan berbau.',
+  });
+  assert.ok(errMissingIssue && errMissingIssue.includes('aspek servis'));
+
+  const complaintWaUrl = buildCustomerServiceWaUrl(PLATFORM_LINKS.whatsappMain, {
+    category: 'Kritik & Keluhan',
+    serviceIssue: 'Ayam Tidak Layak Konsumsi',
+    outletName: 'Outlet Wonogiri Kota (Pusat)',
+    rating: 2,
+    customerName: 'Budi',
+    customerPhone: '081234567890',
+    message: 'Ayam goreng bagian paha masih kurang matang.',
+    ticketCode: 'CS-1209-0011',
+    submittedAt: '2026-12-09T10:00:00.000Z',
+  });
+  assert.match(decodeURIComponent(complaintWaUrl), /Ayam Tidak Layak Konsumsi/);
 
   const validPayload = {
     category: 'Saran & Masukan' as const,
@@ -491,6 +529,9 @@ test('buildOfflinePages produces 6 self-contained offline index.html pages with 
 
   const contactPage = pages.find((p) => p.pageId === 'contact')!;
   assert.ok(contactPage.html.includes('id="ga-cs-form"'));
+  assert.ok(contactPage.html.includes('id="ga-cs-issue"'));
+  assert.ok(contactPage.html.includes('Kasir / Staf Kurang Ramah'));
+  assert.ok(contactPage.html.includes('Ayam Tidak Layak Konsumsi'));
   assert.ok(contactPage.html.includes('@geprek_aja.id'));
   assert.ok(contactPage.html.includes('@geprek_aja'));
 });
@@ -538,6 +579,51 @@ test('reservationLogic validates table bookings and builds WhatsApp URL cleanly'
   assert.match(decoded, /RSV-1129-0088/);
   assert.match(decoded, /Reservasi Meja/);
   assert.match(decoded, /6 orang/);
+});
+
+test('manualBookBuilder includes author attribution, university, chapters, and all 10 book pages', () => {
+  assert.equal(MANUAL_BOOK_AUTHOR.name, 'TRIO MARSIUKIYANTO');
+  assert.equal(MANUAL_BOOK_AUTHOR.nim, '062502035');
+  assert.equal(MANUAL_BOOK_AUTHOR.university, 'UNIVERSITAS SUGENG HARTONO');
+  assert.equal(MANUAL_BOOK_CHAPTERS.length, 9);
+
+  const html = buildManualBookHtml({
+    logoDataUri: 'data:image/png;base64,AAA',
+    outletPhotoDataUri: 'data:image/jpeg;base64,BBB',
+    packWadahDataUri: 'data:image/jpeg;base64,CCC',
+    packMenuDataUri: 'data:image/jpeg;base64,DDD',
+    shotBerandaDataUri: 'data:image/png;base64,EEE',
+    shotMenuDataUri: 'data:image/png;base64,FFF',
+    shotCheckoutQrisDataUri: 'data:image/png;base64,GGG',
+    shotPromoNasiBoxDataUri: 'data:image/png;base64,HHH',
+    shotReservasiDataUri: 'data:image/png;base64,III',
+    shotLokasiDataUri: 'data:image/png;base64,JJJ',
+    shotContactDataUri: 'data:image/png;base64,KKK',
+  });
+
+  assert.match(html, /TRIO MARSIUKIYANTO/);
+  assert.match(html, /062502035/);
+  assert.match(html, /UNIVERSITAS SUGENG HARTONO/);
+  assert.match(html, /Playfair Display/);
+  assert.match(html, /Bricolage Grotesque/);
+  assert.match(html, /083821846574/);
+  assert.match(html, /@geprek_aja\.id/);
+  assert.match(html, /@geprek_aja/);
+  const pageMatches = html.match(/class="book-page/g) ?? [];
+  assert.equal(pageMatches.length, 10);
+});
+
+test('HD_SHOWCASE_VIDEO references 1280x720 HD MP4 video, poster, and existing menu dishes', () => {
+  assert.equal(HD_SHOWCASE_VIDEO.width, 1280);
+  assert.equal(HD_SHOWCASE_VIDEO.height, 720);
+  assert.ok(HD_SHOWCASE_VIDEO.videoSrc.endsWith('.mp4'));
+  assert.ok(HD_SHOWCASE_VIDEO.posterSrc.endsWith('.jpg'));
+  for (const menuId of HD_SHOWCASE_VIDEO.featuredMenuIds) {
+    assert.ok(
+      MENU_ITEMS.some((m) => m.id === menuId),
+      `Featured menu ID missing: ${menuId}`
+    );
+  }
 });
 
 

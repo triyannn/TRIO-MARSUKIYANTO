@@ -910,6 +910,14 @@ main>section{animation:fadeRise .35s cubic-bezier(.16,1,.3,1) both}
 
   var csForm=document.getElementById('ga-cs-form');
   if(csForm){
+    var csCat=document.getElementById('ga-cs-cat');
+    var csIssueWrap=document.getElementById('ga-cs-issue-wrap');
+    function syncCsIssue(){
+      if(csCat&&csIssueWrap){
+        csIssueWrap.hidden=csCat.value!=='Kritik & Keluhan';
+      }
+    }
+    if(csCat){csCat.addEventListener('change',syncCsIssue);syncCsIssue();}
     csForm.addEventListener('submit',function(ev){
       ev.preventDefault();
       var name=(document.getElementById('ga-cs-name').value||'').trim();
@@ -921,20 +929,29 @@ main>section{animation:fadeRise .35s cubic-bezier(.16,1,.3,1) both}
       if(phone.replace(/\D/g,'').length<9){errEl.textContent='Nomor WhatsApp minimal 9 digit.';errEl.hidden=false;return;}
       if(msg.length<8){errEl.textContent='Pesan minimal 8 karakter.';errEl.hidden=false;return;}
       errEl.hidden=true;
-      var cat=document.getElementById('ga-cs-cat').value;
+      var cat=csCat?csCat.value:'Kritik & Keluhan';
+      var issueEl=document.getElementById('ga-cs-issue');
+      var issue=(cat==='Kritik & Keluhan'&&issueEl)?issueEl.value:'';
       var out=document.getElementById('ga-cs-outlet').value;
       var rat=document.getElementById('ga-cs-rating').value;
       var now=new Date();
       var ticket='CS-'+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'-'+String(Math.floor(1000+Math.random()*9000));
-      var wa='Halo Customer Service Geprek Aja Wonogiri! ('+ticket+')\nKategori: '+cat+'\nOutlet: '+out+'\nNama: '+name+' ('+phone+')\nPenilaian: '+rat+'/5 Bintang\nPesan: '+msg;
-      okEl.innerHTML='<strong>Tiket Tercatat: '+ticket+'</strong><p style="margin:6px 0 10px;font-size:.84rem;">Terima kasih '+name+'. Masukan Anda tersimpan di perangkat dan dapat langsung dikirim ke WhatsApp CS.</p><a class="btn btn-green btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/6283821846574?text='+encodeURIComponent(wa)+'">Kirim Tiket via WhatsApp CS ↗</a>';
+      var waLines=[
+        'Halo Customer Service Geprek Aja Wonogiri! ('+ticket+')',
+        'Kategori: '+cat
+      ];
+      if(issue){waLines.push('Keluhan Servis / Kualitas: '+issue);}
+      waLines.push('Outlet: '+out,'Nama: '+name+' ('+phone+')','Penilaian: '+rat+'/5 Bintang','Pesan: '+msg);
+      var wa=waLines.join('\n');
+      okEl.innerHTML='<strong>Tiket Tercatat: '+ticket+'</strong><p style="margin:6px 0 10px;font-size:.84rem;">Terima kasih '+name+'. '+(issue?'Laporan kendala <strong>'+issue+'</strong> tersimpan dan dapat langsung dikirim ke WhatsApp CS.':'Masukan Anda tersimpan dan dapat langsung dikirim ke WhatsApp CS.')+'</p><a class="btn btn-green btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/6283821846574?text='+encodeURIComponent(wa)+'">Kirim Tiket via WhatsApp CS ↗</a>';
       okEl.hidden=false;
       try{
         var hist=JSON.parse(localStorage.getItem(CS_KEY)||'[]');
-        hist.unshift({ticket:ticket,cat:cat,name:name,msg:msg});
+        hist.unshift({ticket:ticket,cat:cat,issue:issue,name:name,msg:msg});
         localStorage.setItem(CS_KEY,JSON.stringify(hist.slice(0,5)));
       }catch(e){}
       csForm.reset();
+      syncCsIssue();
     });
   }
 

@@ -42,6 +42,7 @@ import { GaleriPromoSection } from './components/GaleriPromoSection';
 import { ContactUsSection } from './components/ContactUsSection';
 import { FloatingPromoDock } from './components/FloatingPromoDock';
 import { ReservasiSection } from './components/ReservasiSection';
+import { VideoShowcaseSection } from './components/VideoShowcaseSection';
 import { PROMO_BUNDLES, promoBundleToCartItem } from './utils/promoLogic';
 
 const ORDERS_STORAGE_KEY = 'geprek_aja_orders_v1';
@@ -443,6 +444,11 @@ export default function App() {
                 </section>
 
                 <OfficialProfileSection />
+
+                <VideoShowcaseSection
+                  onSelectDish={(item) => setCustomizingItem(item)}
+                  onGoToMenu={() => navigateTo('menu', 'all')}
+                />
 
                 {/* Curated 3 Menu Teaser linking to Menu page */}
                 <section className="py-12 sm:py-14 bg-[#FAF7F2] border-t border-[#E8DFD1]">
@@ -968,6 +974,7 @@ export default function App() {
         <FloatingPromoDock
           visible={
             activePage !== 'promo' &&
+            activePage !== 'contact' &&
             !cartOpen &&
             !checkoutOpen &&
             !customizingItem

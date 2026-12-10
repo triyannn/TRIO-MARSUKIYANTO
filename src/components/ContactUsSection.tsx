@@ -3,7 +3,6 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
-  Headset,
   MapPin,
   MessageCircle,
   Send,
@@ -13,39 +12,43 @@ import { OUTLETS, PLATFORM_LINKS } from '../data/menuData';
 import {
   buildCustomerServiceWaUrl,
   generateCsTicketCode,
+  SERVICE_ISSUE_OPTIONS,
   validateFeedbackPayload,
   type FeedbackCategory,
   type FeedbackSubmissionRecord,
 } from '../utils/feedbackLogic';
 
-const FEEDBACK_CATEGORIES: FeedbackCategory[] = [
-  'Tanya Menu & Pesanan',
-  'Kritik & Keluhan',
-  'Saran & Masukan',
-  'Pesan Nasi Kotak / Acara',
+const TOPIC_TABS: { value: FeedbackCategory; label: string }[] = [
+  { value: 'Kritik & Keluhan', label: 'Komplain Resto' },
+  { value: 'Tanya Menu & Pesanan', label: 'Tanya Menu' },
+  { value: 'Saran & Masukan', label: 'Saran Layanan' },
+  { value: 'Pesan Nasi Kotak / Acara', label: 'Nasi Kotak' },
 ];
 
 const FAQ_ITEMS = [
   {
+    q: 'Bagaimana tindak lanjut komplain pelayanan kasir atau kualitas ayam?',
+    a: 'Pilih topik "Komplain Resto" lalu tentukan kendalanya (misal kasir kurang ramah atau ayam tidak layak konsumsi). Tiket langsung diteruskan ke Manager Cabang untuk penggantian menu atau evaluasi staf maksimal 1×24 jam.',
+  },
+  {
     q: 'Apakah tersedia menu yang aman dan tidak pedas untuk anak-anak?',
-    a: 'Ya, seluruh menu ayam geprek bisa dipilih Level 0 (Original tanpa cabai) dengan tambahan saus keju atau Ayam Karage Krispi serta Dimsum Ayam Kukus yang ramah untuk anak. Kami juga menyediakan kursi makan balita kayu di outlet.',
+    a: 'Ya, semua ayam geprek bisa dipilih Level 0 tanpa cabai, serta tersedia Ayam Karage Krispi, Dimsum Ayam Kukus, dan kursi makan balita kayu di outlet.',
   },
   {
-    q: 'Bagaimana cara menyampaikan kritik atau saran pelayanan cabang?',
-    a: 'Anda dapat langsung mengisi formulir Kritik & Saran di halaman ini agar tercatat dengan kode tiket CS, atau chat langsung WhatsApp Customer Service di 0838-2184-6574.',
+    q: 'Bagaimana cara memesan Nasi Kotak rombongan sekolah atau kantor?',
+    a: 'Pemesanan mulai 50 box mendapat diskon 5% dan 100+ box diskon 10%. Pilih topik "Nasi Kotak" atau hubungi WhatsApp CS H-1 acara.',
   },
   {
-    q: 'Apakah bisa pesan nasi kotak atau rombongan acara sekolah & kantor?',
-    a: 'Bisa. Pemesanan di atas 20 boks mendapat harga khusus paket hemat. Silakan pilih kategori "Pesan Nasi Kotak / Acara" atau hubungi tim CS H-1 acara.',
-  },
-  {
-    q: 'Apakah outlet Geprek Aja Wonogiri memiliki musholla dan parkir?',
-    a: 'Ketiga cabang resmi kami (Wonogiri Kota, Selogiri, dan Baturetno) menyediakan fasilitas ruang indoor ber-AC, Wi-Fi, area ramah anak, musholla bersih, dan parkir motor/mobil.',
+    q: 'Apakah seluruh cabang Wonogiri memiliki musholla dan parkir?',
+    a: 'Ketiga cabang resmi kami (Wonogiri Kota, Selogiri, dan Baturetno) menyediakan ruang indoor ber-AC, Wi-Fi, area ramah anak, musholla bersih, dan area parkir.',
   },
 ];
 
 export const ContactUsSection: React.FC = () => {
-  const [category, setCategory] = useState<FeedbackCategory>('Tanya Menu & Pesanan');
+  const [category, setCategory] = useState<FeedbackCategory>('Kritik & Keluhan');
+  const [serviceIssue, setServiceIssue] = useState<string>(
+    SERVICE_ISSUE_OPTIONS[0].label
+  );
   const [outletName, setOutletName] = useState<string>(OUTLETS[0].name);
   const [rating, setRating] = useState<number>(5);
   const [customerName, setCustomerName] = useState('');
@@ -56,10 +59,15 @@ export const ContactUsSection: React.FC = () => {
     useState<FeedbackSubmissionRecord | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
+  const selectedIssueObj =
+    SERVICE_ISSUE_OPTIONS.find((opt) => opt.label === serviceIssue) ??
+    SERVICE_ISSUE_OPTIONS[0];
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const payload = {
       category,
+      serviceIssue: category === 'Kritik & Keluhan' ? serviceIssue : undefined,
       outletName,
       rating,
       customerName,
@@ -90,17 +98,17 @@ export const ContactUsSection: React.FC = () => {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="py-12 sm:py-16 bg-[#FAF7F2]"
+      className="py-10 sm:py-14 bg-[#FAF7F2]"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
-        {/* Top Heading */}
-        <div className="space-y-2 max-w-2xl">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+        {/* Clean Editorial Header */}
+        <div className="max-w-2xl space-y-2.5">
           <p className="text-xs font-semibold text-[#166534]">
-            Layanan Pelanggan · Tanya Jawab, Kritik &amp; Saran
+            Layanan Pelanggan &amp; Pengaduan Outlet · Kabupaten Wonogiri
           </p>
           <h1
             id="contact-heading"
-            className="font-display text-2xl sm:text-4xl font-extrabold text-[#1E1915]"
+            className="font-display text-3xl sm:text-4xl font-extrabold text-[#1E1915] text-balance"
           >
             Contact Us &amp;{' '}
             <span className="font-editorial italic text-[#C81E1E]">
@@ -108,24 +116,21 @@ export const ContactUsSection: React.FC = () => {
             </span>
           </h1>
           <p className="text-sm sm:text-base text-[#5B5149] leading-relaxed">
-            Punya pertanyaan seputar menu, pesanan acara, fasilitas keluarga, atau ingin menyampaikan kritik dan saran untuk cabang Wonogiri? Sampaikan langsung kepada tim kami.
+            Ajukan komplain layanan kasir atau kualitas hidangan, tanyakan menu, hingga pesan nasi kotak acara langsung kepada pengelola cabang.
           </p>
         </div>
 
-        {/* Main 2-Column Interactive CS Form + Official Channels */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-          {/* Left: Form Tanya-Tanya & Kritik Saran */}
-          <div className="lg:col-span-7 bg-white border border-[#E8DFD1] rounded-2xl p-5 sm:p-7 space-y-5">
-            <div className="flex items-center justify-between gap-3 border-b border-[#F5EFE6] pb-4">
-              <div>
-                <h2 className="font-display text-lg sm:text-xl font-bold text-[#1E1915]">
-                  Kirim Pertanyaan, Kritik &amp; Saran
-                </h2>
-                <p className="text-xs text-[#5B5149] mt-0.5">
-                  Setiap masukan akan ditinjau langsung oleh pengelola outlet Wonogiri.
-                </p>
-              </div>
-              <Headset className="w-6 h-6 text-[#C81E1E] shrink-0" aria-hidden="true" />
+        {/* Main 2-Column Workspace: Clean Form + Calm Contact Rail */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left: Form Layanan & Pengaduan */}
+          <div className="lg:col-span-7 bg-white border border-[#E8DFD1] rounded-2xl p-6 sm:p-8 space-y-6">
+            <div className="border-b border-[#F0E9DC] pb-4">
+              <h2 className="font-display text-lg sm:text-xl font-bold text-[#1E1915]">
+                Formulir Layanan &amp; Komplain Pelanggan
+              </h2>
+              <p className="text-xs text-[#5B5149] mt-1">
+                Semua laporan tercatat dengan nomor tiket resmi dan ditinjau pengelola cabang.
+              </p>
             </div>
 
             {submittedRecord && (
@@ -141,14 +146,19 @@ export const ContactUsSection: React.FC = () => {
                   />
                   <div className="text-xs sm:text-sm space-y-1">
                     <p className="font-bold text-[#166534]">
-                      Terima kasih, {submittedRecord.customerName}! Pesan Anda tercatat ({submittedRecord.ticketCode}).
+                      Terima kasih, {submittedRecord.customerName}. Tiket Anda tercatat ({submittedRecord.ticketCode}).
                     </p>
                     <p className="text-[#14532D]">
-                      Kategori: <strong>{submittedRecord.category}</strong> · {submittedRecord.outletName} · Rating {submittedRecord.rating}/5 Bintang.
+                      {submittedRecord.category}
+                      {submittedRecord.serviceIssue
+                        ? ` · ${submittedRecord.serviceIssue}`
+                        : ''}
+                      {' · '}
+                      {submittedRecord.outletName} · {submittedRecord.rating}/5 Bintang
                     </p>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap items-center gap-3">
                   <a
                     href={buildCustomerServiceWaUrl(
                       PLATFORM_LINKS.whatsappMain,
@@ -156,17 +166,17 @@ export const ContactUsSection: React.FC = () => {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors"
+                    className="inline-flex items-center gap-1.5 bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors whitespace-nowrap"
                   >
                     <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Teruskan ke WhatsApp CS (0838-2184-6574)</span>
+                    <span>Kirim Tiket ke WhatsApp CS</span>
                   </a>
                   <button
                     type="button"
                     onClick={() => setSubmittedRecord(null)}
-                    className="text-xs font-semibold text-[#166534] hover:underline px-2 py-2 cursor-pointer"
+                    className="text-xs font-semibold text-[#166534] hover:underline py-2 cursor-pointer"
                   >
-                    Kirim Pesan Lain
+                    Buat Laporan Baru
                   </button>
                 </div>
               </div>
@@ -181,38 +191,71 @@ export const ContactUsSection: React.FC = () => {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Segmented Topic Switch */}
               <fieldset>
                 <legend className="text-xs font-semibold text-[#1E1915] mb-2">
                   Pilih Topik Layanan
                 </legend>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {FEEDBACK_CATEGORIES.map((cat) => {
-                    const active = category === cat;
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-[#F5EFE6] rounded-xl">
+                  {TOPIC_TABS.map((tab) => {
+                    const active = category === tab.value;
                     return (
                       <button
-                        key={cat}
+                        key={tab.value}
                         type="button"
-                        onClick={() => setCategory(cat)}
+                        onClick={() => setCategory(tab.value)}
                         aria-pressed={active}
-                        className={`px-3.5 py-2.5 rounded-xl border text-left text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`px-3 py-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                           active
-                            ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#C81E1E]'
-                            : 'border-[#E8DFD1] bg-[#FAF7F2] text-[#5B5149] hover:border-[#D8CBB8]'
+                            ? 'bg-white text-[#C81E1E] shadow-xs'
+                            : 'text-[#5B5149] hover:text-[#1E1915]'
                         }`}
                       >
-                        {cat}
+                        {tab.label}
                       </button>
                     );
                   })}
                 </div>
               </fieldset>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {/* Restaurant Service & Food Quality Complaint Selector */}
+              {category === 'Kritik & Keluhan' && (
+                <fieldset className="space-y-2.5 pt-1">
+                  <legend className="text-xs font-semibold text-[#1E1915]">
+                    Aspek Servis atau Kualitas yang Dikeluhkan
+                  </legend>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {SERVICE_ISSUE_OPTIONS.map((opt) => {
+                      const active = serviceIssue === opt.label;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          onClick={() => setServiceIssue(opt.label)}
+                          aria-pressed={active}
+                          className={`px-3.5 py-2.5 rounded-xl border text-left text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap truncate ${
+                            active
+                              ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#C81E1E]'
+                              : 'border-[#E8DFD1] bg-[#FAF7F2] text-[#5B5149] hover:border-[#D8CBB8] hover:text-[#1E1915]'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="text-xs text-[#5B5149]">
+                    Detail: {selectedIssueObj.hint}
+                  </p>
+                </fieldset>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label
                     htmlFor="cs-name"
-                    className="block text-xs font-semibold text-[#1E1915] mb-1"
+                    className="block text-xs font-semibold text-[#1E1915] mb-1.5"
                   >
                     Nama Lengkap
                   </label>
@@ -230,7 +273,7 @@ export const ContactUsSection: React.FC = () => {
                 <div>
                   <label
                     htmlFor="cs-phone"
-                    className="block text-xs font-semibold text-[#1E1915] mb-1"
+                    className="block text-xs font-semibold text-[#1E1915] mb-1.5"
                   >
                     Nomor WhatsApp
                   </label>
@@ -246,11 +289,11 @@ export const ContactUsSection: React.FC = () => {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
                 <div>
                   <label
                     htmlFor="cs-outlet"
-                    className="block text-xs font-semibold text-[#1E1915] mb-1"
+                    className="block text-xs font-semibold text-[#1E1915] mb-1.5"
                   >
                     Cabang Wonogiri Terkait
                   </label>
@@ -282,7 +325,7 @@ export const ContactUsSection: React.FC = () => {
                         type="button"
                         onClick={() => setRating(starVal)}
                         aria-label={`Beri ${starVal} bintang`}
-                        className="p-1.5 rounded-lg border border-[#E8DFD1] hover:border-[#EA580C] cursor-pointer"
+                        className="p-2 rounded-lg border border-[#E8DFD1] hover:border-[#EA580C] cursor-pointer"
                       >
                         <Star
                           className={`w-4 h-4 ${
@@ -301,17 +344,23 @@ export const ContactUsSection: React.FC = () => {
               <div>
                 <label
                   htmlFor="cs-message"
-                  className="block text-xs font-semibold text-[#1E1915] mb-1"
+                  className="block text-xs font-semibold text-[#1E1915] mb-1.5"
                 >
-                  Pertanyaan, Kritik, atau Saran Anda
+                  {category === 'Kritik & Keluhan'
+                    ? 'Ceritakan Keluhan Anda (Waktu Kejadian & Detailnya)'
+                    : 'Pertanyaan atau Pesan Anda'}
                 </label>
                 <textarea
                   id="cs-message"
-                  rows={4}
+                  rows={3}
                   required
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Tuliskan pertanyaan menu, masukan rasa sambal, kebersihan fasilitas, atau pesanan rombongan..."
+                  placeholder={
+                    category === 'Kritik & Keluhan'
+                      ? 'Contoh: Tadi siang sekitar jam 13.00 pelayanan kasir kurang ramah / ayam yang diterima kurang matang...'
+                      : 'Tuliskan pertanyaan menu, masukan fasilitas, atau detail pesanan rombongan...'
+                  }
                   className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
                 />
               </div>
@@ -321,163 +370,181 @@ export const ContactUsSection: React.FC = () => {
                 className="w-full bg-[#C81E1E] hover:bg-[#991B1B] text-white font-semibold text-sm py-3 px-5 rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <Send className="w-4 h-4" aria-hidden="true" />
-                <span>Kirim ke Customer Service Geprek Aja</span>
+                <span>
+                  {category === 'Kritik & Keluhan'
+                    ? 'Kirim Komplain & Buat Tiket CS'
+                    : 'Kirim ke Customer Service'}
+                </span>
               </button>
             </form>
           </div>
 
-          {/* Right: Direct Contact Info + Interactive FAQ */}
-          <div className="lg:col-span-5 space-y-5">
-            <div className="bg-white border border-[#E8DFD1] rounded-2xl p-5 sm:p-6 space-y-4">
+          {/* Right: Single Calm Contact & Assurance Rail (No Stacked Cards or Nested Boxes) */}
+          <aside className="lg:col-span-5 bg-white border border-[#E8DFD1] rounded-2xl p-6 sm:p-7 space-y-6">
+            <div className="space-y-1">
               <p className="text-xs font-semibold text-[#EA580C]">
-                Saluran Resmi Bantuan Cepat
+                Bantuan Cepat &amp; Pengaduan
               </p>
               <h2 className="font-display text-lg font-bold text-[#1E1915]">
-                Hubungi Customer Service
+                Customer Service Resmi
               </h2>
+            </div>
 
-              <div className="space-y-3 text-xs sm:text-sm text-[#5B5149]">
-                <div className="flex items-start gap-3">
-                  <MessageCircle className="w-4 h-4 text-[#166534] shrink-0 mt-0.5" aria-hidden="true" />
-                  <div>
-                    <span className="font-semibold text-[#1E1915] block">
-                      WhatsApp Resmi CS &amp; Pengaduan
-                    </span>
-                    <span className="font-mono font-semibold text-[#166534]">
-                      0838-2184-6574
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <Clock className="w-4 h-4 text-[#EA580C] shrink-0 mt-0.5" aria-hidden="true" />
-                  <div>
-                    <span className="font-semibold text-[#1E1915] block">
-                      Jam Respons Customer Service
-                    </span>
-                    <span>Setiap Hari · 09:00 – 22:00 WIB (Respon &lt; 10 menit)</span>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-[#C81E1E] shrink-0 mt-0.5" aria-hidden="true" />
-                  <div>
-                    <span className="font-semibold text-[#1E1915] block">
-                      Kantor Pusat &amp; Dapur Utama
-                    </span>
-                    <span>Jl. Jend. Sudirman No. 48, Wonogiri Kota, Kab. Wonogiri</span>
-                  </div>
+            <div className="divide-y divide-[#F0E9DC] text-xs sm:text-sm text-[#5B5149]">
+              <div className="pb-3.5 flex items-start gap-3">
+                <MessageCircle
+                  className="w-4 h-4 text-[#166534] shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <div>
+                  <span className="font-semibold text-[#1E1915] block">
+                    WhatsApp Resmi CS &amp; Komplain
+                  </span>
+                  <span className="font-mono font-semibold text-[#166534] tabular-nums">
+                    0838-2184-6574
+                  </span>
                 </div>
               </div>
 
-              <a
-                href={`https://wa.me/${PLATFORM_LINKS.whatsappMain}?text=${encodeURIComponent(
-                  'Halo Customer Service Geprek Aja Wonogiri! Saya ingin bertanya...'
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full bg-[#166534] hover:bg-[#14532D] text-white font-semibold text-sm py-3 px-4 rounded-xl inline-flex items-center justify-center gap-2 transition-colors"
-              >
-                <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                <span>Tanya Langsung via WhatsApp</span>
-              </a>
+              <div className="py-3.5 flex items-start gap-3">
+                <Clock
+                  className="w-4 h-4 text-[#EA580C] shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <div>
+                  <span className="font-semibold text-[#1E1915] block">
+                    Jam Respons Layanan
+                  </span>
+                  <span>Setiap Hari · 09:00 – 22:00 WIB</span>
+                </div>
+              </div>
 
-              <div className="pt-3.5 border-t border-[#F5EFE6] space-y-2.5">
-                <p className="text-xs font-semibold text-[#1E1915]">
-                  Sosial Media Resmi Geprek Aja
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <a
-                    href="https://www.instagram.com/geprek_aja.id"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#E8DFD1] bg-[#FAF7F2] hover:border-[#C81E1E] transition-colors"
-                  >
-                    <svg
-                      className="w-4 h-4 text-[#C81E1E] shrink-0"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      aria-hidden="true"
-                    >
-                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                    </svg>
-                    <div className="min-w-0">
-                      <span className="block text-[11px] text-[#5B5149]">
-                        Instagram
-                      </span>
-                      <span className="block text-xs font-bold text-[#C81E1E] truncate">
-                        @geprek_aja.id
-                      </span>
-                    </div>
-                  </a>
-
-                  <a
-                    href="https://www.tiktok.com/@geprek_aja"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-[#E8DFD1] bg-[#FAF7F2] hover:border-[#EA580C] transition-colors"
-                  >
-                    <svg
-                      className="w-4 h-4 text-[#1E1915] shrink-0"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.2a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.73a8.19 8.19 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.16z" />
-                    </svg>
-                    <div className="min-w-0">
-                      <span className="block text-[11px] text-[#5B5149]">
-                        TikTok
-                      </span>
-                      <span className="block text-xs font-bold text-[#1E1915] truncate">
-                        @geprek_aja
-                      </span>
-                    </div>
-                  </a>
+              <div className="pt-3.5 flex items-start gap-3">
+                <MapPin
+                  className="w-4 h-4 text-[#C81E1E] shrink-0 mt-0.5"
+                  aria-hidden="true"
+                />
+                <div>
+                  <span className="font-semibold text-[#1E1915] block">
+                    Outlet Pusat Wonogiri Kota
+                  </span>
+                  <span>Jl. Jend. Sudirman No. 48, Wonogiri</span>
                 </div>
               </div>
             </div>
 
-            {/* Interactive FAQ Accordion */}
-            <div className="bg-white border border-[#E8DFD1] rounded-2xl p-5 sm:p-6 space-y-3">
-              <h2 className="font-display text-base sm:text-lg font-bold text-[#1E1915]">
+            <a
+              href={`https://wa.me/${PLATFORM_LINKS.whatsappMain}?text=${encodeURIComponent(
+                'Halo Customer Service Geprek Aja Wonogiri! Saya ingin menyampaikan pertanyaan/keluhan...'
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full bg-[#166534] hover:bg-[#14532D] text-white font-semibold text-sm py-3 px-4 rounded-xl inline-flex items-center justify-center gap-2 transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" aria-hidden="true" />
+              <span>Chat Langsung via WhatsApp</span>
+            </a>
+
+            <div className="pt-5 border-t border-[#F0E9DC] space-y-2">
+              <p className="text-xs font-semibold text-[#1E1915]">
+                Garansi Kualitas &amp; Pelayanan
+              </p>
+              <p className="text-xs text-[#5B5149] leading-relaxed">
+                Laporan sikap kasir kurang ramah atau makanan tidak layak konsumsi langsung diprioritaskan oleh Manager Cabang untuk penggantian menu atau solusi terbaik maksimal 1×24 jam.
+              </p>
+            </div>
+
+            <div className="pt-5 border-t border-[#F0E9DC] flex flex-wrap items-center justify-between gap-3">
+              <span className="text-xs font-semibold text-[#5B5149]">
+                Sosial Media Resmi
+              </span>
+              <div className="flex items-center gap-4">
+                <a
+                  href="https://www.instagram.com/geprek_aja.id"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C81E1E] hover:underline whitespace-nowrap"
+                >
+                  <svg
+                    className="w-3.5 h-3.5 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                  </svg>
+                  <span>@geprek_aja.id</span>
+                </a>
+                <a
+                  href="https://www.tiktok.com/@geprek_aja"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1E1915] hover:text-[#EA580C] hover:underline whitespace-nowrap"
+                >
+                  <svg
+                    className="w-3.5 h-3.5 shrink-0"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.2a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.73a8.19 8.19 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.16z" />
+                  </svg>
+                  <span>@geprek_aja</span>
+                </a>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        {/* Clean Spacious FAQ Row Below */}
+        <div className="pt-8 border-t border-[#E8DFD1] space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold text-[#166534]">
+                Informasi Singkat
+              </p>
+              <h2 className="font-display text-xl font-bold text-[#1E1915]">
                 Pertanyaan yang Sering Diajukan
               </h2>
-              <div className="divide-y divide-[#F5EFE6]">
-                {FAQ_ITEMS.map((item, idx) => {
-                  const isOpen = openFaqIndex === idx;
-                  return (
-                    <div key={item.q} className="py-2.5">
-                      <button
-                        type="button"
-                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                        aria-expanded={isOpen}
-                        className="w-full flex items-start justify-between gap-3 text-left text-xs sm:text-sm font-semibold text-[#1E1915] cursor-pointer py-1"
-                      >
-                        <span>{item.q}</span>
-                        <ChevronDown
-                          className={`w-4 h-4 text-[#5B5149] shrink-0 mt-0.5 transition-transform duration-150 ${
-                            isOpen ? 'rotate-180' : ''
-                          }`}
-                          aria-hidden="true"
-                        />
-                      </button>
-                      {isOpen && (
-                        <p className="mt-1.5 text-xs text-[#5B5149] leading-relaxed">
-                          {item.a}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
             </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-2">
+            {FAQ_ITEMS.map((item, idx) => {
+              const isOpen = openFaqIndex === idx;
+              return (
+                <div
+                  key={item.q}
+                  className="border-b border-[#E8DFD1] py-3.5"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                    aria-expanded={isOpen}
+                    className="w-full flex items-start justify-between gap-3 text-left text-xs sm:text-sm font-semibold text-[#1E1915] cursor-pointer"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-[#5B5149] shrink-0 mt-0.5 transition-transform duration-150 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  {isOpen && (
+                    <p className="mt-2 text-xs text-[#5B5149] leading-relaxed">
+                      {item.a}
+                    </p>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </div>
       </div>
