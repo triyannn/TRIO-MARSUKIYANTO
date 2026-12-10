@@ -10,10 +10,13 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { MENU_ITEMS, type MenuItem } from '../data/menuData';
-import { HD_SHOWCASE_VIDEO } from '../data/videoData';
+import { HD_SHOWCASE_VIDEO, type ShowcaseVideoAsset } from '../data/videoData';
 import { formatRupiah } from '../utils/orderLogic';
 
 interface VideoShowcaseSectionProps {
+  videoAsset?: ShowcaseVideoAsset;
+  sectionId?: string;
+  embedded?: boolean;
   onSelectDish: (item: MenuItem) => void;
   onGoToMenu: () => void;
 }
@@ -27,6 +30,9 @@ function formatVideoTime(seconds: number): string {
 }
 
 export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
+  videoAsset = HD_SHOWCASE_VIDEO,
+  sectionId = 'video-sajian',
+  embedded = false,
   onSelectDish,
   onGoToMenu,
 }) => {
@@ -36,7 +42,7 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(10);
 
-  const featuredDishes = HD_SHOWCASE_VIDEO.featuredMenuIds
+  const featuredDishes = videoAsset.featuredMenuIds
     .map((id) => MENU_ITEMS.find((item) => item.id === id))
     .filter((item): item is MenuItem => Boolean(item));
 
@@ -49,7 +55,7 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
         setIsPlaying(false);
       });
     }
-  }, []);
+  }, [videoAsset.videoSrc]);
 
   const togglePlay = () => {
     const el = videoRef.current;
@@ -82,33 +88,33 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
     }
   };
 
-  return (
-    <section
-      id="video-sajian"
-      aria-labelledby="video-sajian-heading"
-      className="py-14 sm:py-16 bg-white border-b border-[#E8DFD1]"
-    >
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="max-w-2xl space-y-1.5">
-            <p className="text-xs font-semibold text-[#C81E1E]">
-              Cuplikan Dapur Geprek Aja · Kualitas HD Jernih
-            </p>
-            <h2
-              id="video-sajian-heading"
-              className="font-display text-2xl sm:text-3xl font-extrabold text-[#1E1915] tracking-tight"
-              style={{ textWrap: 'balance' }}
-            >
-              Saksikan Renyahnya Ayam Geprek &amp;{' '}
-              <span className="font-editorial italic text-[#C81E1E]">
-                Lelehan Mozza
-              </span>
-            </h2>
-            <p className="text-sm text-[#5B5149] leading-relaxed">
-              {HD_SHOWCASE_VIDEO.subtitle}
-            </p>
-          </div>
+  const headingId = `${sectionId}-heading`;
+  const dishGridCols =
+    featuredDishes.length >= 3 ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2';
 
+  const innerContent = (
+    <div className={embedded ? 'max-w-5xl mx-auto space-y-6' : 'max-w-5xl mx-auto px-4 sm:px-6 space-y-6'}>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="max-w-2xl space-y-1.5">
+          <p className="text-xs font-semibold text-[#C81E1E]">
+            {videoAsset.kicker}
+          </p>
+          <h2
+            id={headingId}
+            className="font-display text-2xl sm:text-3xl font-extrabold text-[#1E1915] tracking-tight"
+            style={{ textWrap: 'balance' }}
+          >
+            {videoAsset.headingLead}{' '}
+            <span className="font-editorial italic text-[#C81E1E]">
+              {videoAsset.headingHighlight}
+            </span>
+          </h2>
+          <p className="text-sm text-[#5B5149] leading-relaxed">
+            {videoAsset.subtitle}
+          </p>
+        </div>
+
+        {!embedded && (
           <button
             type="button"
             onClick={onGoToMenu}
@@ -117,130 +123,148 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
             <span>Lihat Semua {MENU_ITEMS.length} Menu</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
-        </div>
-
-        {/* Full Crisp 16:9 HD Cinema Player */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="bg-[#FAF7F2] border border-[#E8DFD1] rounded-2xl overflow-hidden shadow-[0_10px_28px_rgba(30,25,21,0.06)]"
-        >
-          <div className="aspect-video w-full bg-[#1E1915] relative overflow-hidden">
-            <video
-              ref={videoRef}
-              src={HD_SHOWCASE_VIDEO.videoSrc}
-              poster={HD_SHOWCASE_VIDEO.posterSrc}
-              width={HD_SHOWCASE_VIDEO.width}
-              height={HD_SHOWCASE_VIDEO.height}
-              autoPlay
-              muted={isMuted}
-              loop
-              playsInline
-              preload="auto"
-              aria-label={HD_SHOWCASE_VIDEO.title}
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
-              onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-              onLoadedMetadata={(e) => {
-                if (e.currentTarget.duration) {
-                  setDuration(e.currentTarget.duration);
-                }
-              }}
-              className="w-full h-full object-cover block"
-            />
-          </div>
-
-          <div className="px-4 sm:px-6 py-3.5 border-t border-[#E8DFD1] flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2 text-xs text-[#5B5149]">
-              <span className="font-semibold text-[#1E1915]">
-                {isPlaying ? 'Sedang diputar' : 'Dijeda'}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums">
-                {formatVideoTime(currentTime)} / {formatVideoTime(duration)}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="font-mono tabular-nums text-[#166534] font-semibold">
-                HD 720p
-              </span>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={togglePlay}
-                aria-label={isPlaying ? 'Jeda video sajian' : 'Putar video sajian'}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E8DFD1] hover:border-[#1E1915] text-xs font-semibold text-[#1E1915] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                {isPlaying ? (
-                  <Pause className="w-3.5 h-3.5" aria-hidden="true" />
-                ) : (
-                  <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                )}
-                <span>{isPlaying ? 'Jeda' : 'Putar'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={toggleMute}
-                aria-label={isMuted ? 'Nyalakan suara video' : 'Bisukan suara video'}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E8DFD1] hover:border-[#1E1915] text-xs font-semibold text-[#1E1915] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                {isMuted ? (
-                  <VolumeX className="w-3.5 h-3.5 text-[#786B5E]" aria-hidden="true" />
-                ) : (
-                  <Volume2 className="w-3.5 h-3.5 text-[#166534]" aria-hidden="true" />
-                )}
-                <span>{isMuted ? 'Nyalakan Suara' : 'Suara Aktif'}</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={handleFullscreen}
-                aria-label="Tampilkan video layar penuh"
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1E1915] hover:bg-[#C81E1E] text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Layar Penuh</span>
-              </button>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* Quick Order Strip for the 2 Dishes Featured in the Video */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {featuredDishes.map((dish) => (
-            <div
-              key={dish.id}
-              className="bg-[#FAF7F2] border border-[#E8DFD1] hover:border-[#D97706] rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 transition-colors"
-            >
-              <div className="min-w-0 space-y-0.5">
-                <p className="text-xs font-medium text-[#EA580C]">
-                  Sajian di Video · {dish.shortSpec}
-                </p>
-                <h3 className="font-display text-base font-extrabold text-[#1E1915] truncate">
-                  {dish.name}
-                </h3>
-                <p className="font-mono text-sm font-bold text-[#1E1915] tabular-nums pt-0.5">
-                  {formatRupiah(dish.price)}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onSelectDish(dish)}
-                aria-label={`Pesan ${dish.name}`}
-                className="inline-flex items-center gap-1.5 bg-[#1E1915] hover:bg-[#C81E1E] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Pesan Sekarang</span>
-              </button>
-            </div>
-          ))}
-        </div>
+        )}
       </div>
+
+      {/* Full Crisp 16:9 HD Cinema Player */}
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+        className="bg-[#FAF7F2] border border-[#E8DFD1] rounded-2xl overflow-hidden shadow-[0_10px_28px_rgba(30,25,21,0.06)]"
+      >
+        <div className="aspect-video w-full bg-[#1E1915] relative overflow-hidden">
+          <video
+            ref={videoRef}
+            src={videoAsset.videoSrc}
+            poster={videoAsset.posterSrc}
+            width={videoAsset.width}
+            height={videoAsset.height}
+            autoPlay
+            muted={isMuted}
+            loop
+            playsInline
+            preload="auto"
+            aria-label={videoAsset.title}
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
+            onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+            onLoadedMetadata={(e) => {
+              if (e.currentTarget.duration) {
+                setDuration(e.currentTarget.duration);
+              }
+            }}
+            className="w-full h-full object-cover block"
+          />
+        </div>
+
+        <div className="px-4 sm:px-6 py-3.5 border-t border-[#E8DFD1] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-[#5B5149]">
+            <span className="font-semibold text-[#1E1915]">
+              {isPlaying ? 'Sedang diputar' : 'Dijeda'}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono tabular-nums">
+              {formatVideoTime(currentTime)} / {formatVideoTime(duration)}
+            </span>
+            <span aria-hidden="true">·</span>
+            <span className="font-mono tabular-nums text-[#166534] font-semibold">
+              HD 720p
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={togglePlay}
+              aria-label={isPlaying ? 'Jeda video sajian' : 'Putar video sajian'}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E8DFD1] hover:border-[#1E1915] text-xs font-semibold text-[#1E1915] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {isPlaying ? (
+                <Pause className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <Play className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              <span>{isPlaying ? 'Jeda' : 'Putar'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleMute}
+              aria-label={isMuted ? 'Nyalakan suara video' : 'Bisukan suara video'}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#E8DFD1] hover:border-[#1E1915] text-xs font-semibold text-[#1E1915] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {isMuted ? (
+                <VolumeX className="w-3.5 h-3.5 text-[#786B5E]" aria-hidden="true" />
+              ) : (
+                <Volume2 className="w-3.5 h-3.5 text-[#166534]" aria-hidden="true" />
+              )}
+              <span>{isMuted ? 'Nyalakan Suara' : 'Suara Aktif'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleFullscreen}
+              aria-label="Tampilkan video layar penuh"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1E1915] hover:bg-[#C81E1E] text-xs font-semibold text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Layar Penuh</span>
+            </button>
+          </div>
+        </div>
+      </motion.div>
+
+      {/* Quick Order Strip for the Dishes Featured in the Video */}
+      <div className={`grid ${dishGridCols} gap-4`}>
+        {featuredDishes.map((dish) => (
+          <div
+            key={dish.id}
+            className="bg-[#FAF7F2] border border-[#E8DFD1] hover:border-[#D97706] rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 transition-colors"
+          >
+            <div className="min-w-0 space-y-0.5">
+              <p className="text-xs font-medium text-[#EA580C] truncate">
+                Sajian di Video · {dish.shortSpec}
+              </p>
+              <h3 className="font-display text-base font-extrabold text-[#1E1915] truncate">
+                {dish.name}
+              </h3>
+              <p className="font-mono text-sm font-bold text-[#1E1915] tabular-nums pt-0.5">
+                {formatRupiah(dish.price)}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => onSelectDish(dish)}
+              aria-label={`Pesan ${dish.name}`}
+              className="inline-flex items-center gap-1.5 bg-[#1E1915] hover:bg-[#C81E1E] text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Pesan</span>
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  if (embedded) {
+    return (
+      <div id={sectionId} aria-labelledby={headingId} className="pt-8 border-t border-[#E8DFD1]">
+        {innerContent}
+      </div>
+    );
+  }
+
+  return (
+    <section
+      id={sectionId}
+      aria-labelledby={headingId}
+      className="py-14 sm:py-16 bg-white border-b border-[#E8DFD1]"
+    >
+      {innerContent}
     </section>
   );
 };

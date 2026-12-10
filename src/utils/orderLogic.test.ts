@@ -54,7 +54,10 @@ import {
   MANUAL_BOOK_AUTHOR,
   MANUAL_BOOK_CHAPTERS,
 } from './manualBookBuilder';
-import { HD_SHOWCASE_VIDEO } from '../data/videoData';
+import {
+  GALERI_SHOWCASE_VIDEO,
+  HD_SHOWCASE_VIDEO,
+} from '../data/videoData';
 
 test('formatRupiah formats Indonesian currency accurately', () => {
   assert.equal(formatRupiah(26000), 'Rp 26.000');
@@ -613,16 +616,22 @@ test('manualBookBuilder includes author attribution, university, chapters, and a
   assert.equal(pageMatches.length, 10);
 });
 
-test('HD_SHOWCASE_VIDEO references 1280x720 HD MP4 video, poster, and existing menu dishes', () => {
-  assert.equal(HD_SHOWCASE_VIDEO.width, 1280);
-  assert.equal(HD_SHOWCASE_VIDEO.height, 720);
-  assert.ok(HD_SHOWCASE_VIDEO.videoSrc.endsWith('.mp4'));
-  assert.ok(HD_SHOWCASE_VIDEO.posterSrc.endsWith('.jpg'));
-  for (const menuId of HD_SHOWCASE_VIDEO.featuredMenuIds) {
-    assert.ok(
-      MENU_ITEMS.some((m) => m.id === menuId),
-      `Featured menu ID missing: ${menuId}`
-    );
+test('HD_SHOWCASE_VIDEO and GALERI_SHOWCASE_VIDEO provide two distinct 1280x720 HD MP4 videos with unique posters and valid menu dishes', () => {
+  const videos = [HD_SHOWCASE_VIDEO, GALERI_SHOWCASE_VIDEO];
+  assert.notEqual(HD_SHOWCASE_VIDEO.videoSrc, GALERI_SHOWCASE_VIDEO.videoSrc);
+  assert.notEqual(HD_SHOWCASE_VIDEO.posterSrc, GALERI_SHOWCASE_VIDEO.posterSrc);
+  for (const video of videos) {
+    assert.equal(video.width, 1280);
+    assert.equal(video.height, 720);
+    assert.ok(video.videoSrc.endsWith('.mp4'));
+    assert.ok(video.posterSrc.endsWith('.jpg'));
+    assert.ok(video.featuredMenuIds.length >= 2);
+    for (const menuId of video.featuredMenuIds) {
+      assert.ok(
+        MENU_ITEMS.some((m) => m.id === menuId),
+        `Featured menu ID missing: ${menuId}`
+      );
+    }
   }
 });
 

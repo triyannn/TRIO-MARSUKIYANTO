@@ -796,6 +796,7 @@ export default function App() {
               >
                 <GaleriPromoSection
                   onAddBundle={handleAddToCart}
+                  onSelectDish={(item) => setCustomizingItem(item)}
                   onGoToMenu={() => navigateTo('menu', 'all')}
                 />
               </motion.div>

@@ -9,7 +9,8 @@ import {
   Package,
   ShoppingBag,
 } from 'lucide-react';
-import { OUTLETS } from '../data/menuData';
+import { OUTLETS, type MenuItem } from '../data/menuData';
+import { GALERI_SHOWCASE_VIDEO } from '../data/videoData';
 import { formatRupiah, type CartItem } from '../utils/orderLogic';
 import {
   buildNasiBoxWhatsAppUrl,
@@ -23,14 +24,17 @@ import {
   type NasiBoxDrinkOption,
   type NasiBoxPackage,
 } from '../utils/promoLogic';
+import { VideoShowcaseSection } from './VideoShowcaseSection';
 
 interface GaleriPromoSectionProps {
   onAddBundle: (item: CartItem) => void;
+  onSelectDish: (item: MenuItem) => void;
   onGoToMenu: () => void;
 }
 
 export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
   onAddBundle,
+  onSelectDish,
   onGoToMenu,
 }) => {
   const [selectedPkgId, setSelectedPkgId] =
@@ -140,6 +144,14 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
               </motion.article>
             ))}
           </div>
+
+          <VideoShowcaseSection
+            embedded
+            sectionId="video-galeri-sajian"
+            videoAsset={GALERI_SHOWCASE_VIDEO}
+            onSelectDish={onSelectDish}
+            onGoToMenu={onGoToMenu}
+          />
         </div>
       </section>
 
