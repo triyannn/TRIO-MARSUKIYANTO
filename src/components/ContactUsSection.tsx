@@ -12,10 +12,12 @@ import { OUTLETS, PLATFORM_LINKS } from '../data/menuData';
 import {
   buildCustomerServiceWaUrl,
   generateCsTicketCode,
-  SERVICE_ISSUE_OPTIONS,
+  resolveSelectedComplaints,
+  SERVICE_COMPLAINT_GROUPS,
   validateFeedbackPayload,
   type FeedbackCategory,
   type FeedbackSubmissionRecord,
+  type ServiceComplaintGroup,
 } from '../utils/feedbackLogic';
 
 const TOPIC_TABS: { value: FeedbackCategory; label: string }[] = [
@@ -28,7 +30,7 @@ const TOPIC_TABS: { value: FeedbackCategory; label: string }[] = [
 const FAQ_ITEMS = [
   {
     q: 'Bagaimana tindak lanjut komplain pelayanan kasir atau kualitas ayam?',
-    a: 'Pilih topik "Komplain Resto" lalu tentukan kendalanya (misal kasir kurang ramah atau ayam tidak layak konsumsi). Tiket langsung diteruskan ke Manager Cabang untuk penggantian menu atau evaluasi staf maksimal 1×24 jam.',
+    a: 'Pilih topik "Komplain Resto", pilih area servis lalu centang kendala yang dialami (bisa lebih dari satu). Tiket diteruskan ke Manager Cabang untuk penggantian menu atau evaluasi staf maksimal 1×24 jam.',
   },
   {
     q: 'Apakah tersedia menu yang aman dan tidak pedas untuk anak-anak?',
@@ -46,9 +48,9 @@ const FAQ_ITEMS = [
 
 export const ContactUsSection: React.FC = () => {
   const [category, setCategory] = useState<FeedbackCategory>('Kritik & Keluhan');
-  const [serviceIssue, setServiceIssue] = useState<string>(
-    SERVICE_ISSUE_OPTIONS[0].label
-  );
+  const [activeServiceId, setActiveServiceId] =
+    useState<ServiceComplaintGroup['id']>('kasir');
+  const [selectedComplaints, setSelectedComplaints] = useState<string[]>([]);
   const [outletName, setOutletName] = useState<string>(OUTLETS[0].name);
   const [rating, setRating] = useState<number>(5);
   const [customerName, setCustomerName] = useState('');
@@ -59,15 +61,24 @@ export const ContactUsSection: React.FC = () => {
     useState<FeedbackSubmissionRecord | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  const selectedIssueObj =
-    SERVICE_ISSUE_OPTIONS.find((opt) => opt.label === serviceIssue) ??
-    SERVICE_ISSUE_OPTIONS[0];
+  const activeServiceGroup =
+    SERVICE_COMPLAINT_GROUPS.find((g) => g.id === activeServiceId) ??
+    SERVICE_COMPLAINT_GROUPS[0];
+
+  const toggleComplaint = (label: string) => {
+    setSelectedComplaints((prev) =>
+      prev.includes(label)
+        ? prev.filter((item) => item !== label)
+        : [...prev, label]
+    );
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const payload = {
       category,
-      serviceIssue: category === 'Kritik & Keluhan' ? serviceIssue : undefined,
+      serviceIssues:
+        category === 'Kritik & Keluhan' ? selectedComplaints : undefined,
       outletName,
       rating,
       customerName,
@@ -92,7 +103,14 @@ export const ContactUsSection: React.FC = () => {
     setErrorMsg('');
     setSubmittedRecord(record);
     setMessage('');
+    if (category === 'Kritik & Keluhan') {
+      setSelectedComplaints([]);
+    }
   };
+
+  const submittedComplaints = submittedRecord
+    ? resolveSelectedComplaints(submittedRecord)
+    : [];
 
   return (
     <section
@@ -116,7 +134,7 @@ export const ContactUsSection: React.FC = () => {
             </span>
           </h1>
           <p className="text-sm sm:text-base text-[#5B5149] leading-relaxed">
-            Ajukan komplain layanan kasir atau kualitas hidangan, tanyakan menu, hingga pesan nasi kotak acara langsung kepada pengelola cabang.
+            Ajukan komplain layanan kasir atau kualitas hidangan dengan daftar centang per servis, tanyakan menu, hingga pesan nasi kotak acara langsung kepada pengelola cabang.
           </p>
         </div>
 
@@ -149,13 +167,13 @@ export const ContactUsSection: React.FC = () => {
                       Terima kasih, {submittedRecord.customerName}. Tiket Anda tercatat ({submittedRecord.ticketCode}).
                     </p>
                     <p className="text-[#14532D]">
-                      {submittedRecord.category}
-                      {submittedRecord.serviceIssue
-                        ? ` · ${submittedRecord.serviceIssue}`
-                        : ''}
-                      {' · '}
-                      {submittedRecord.outletName} · {submittedRecord.rating}/5 Bintang
+                      {submittedRecord.category} · {submittedRecord.outletName} · {submittedRecord.rating}/5 Bintang
                     </p>
+                    {submittedComplaints.length > 0 && (
+                      <p className="text-xs text-[#14532D]">
+                        Poin dikeluhkan: {submittedComplaints.join('; ')}
+                      </p>
+                    )}
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
@@ -219,35 +237,100 @@ export const ContactUsSection: React.FC = () => {
                 </div>
               </fieldset>
 
-              {/* Restaurant Service & Food Quality Complaint Selector */}
+              {/* Multi-Service Complaint Checklists */}
               {category === 'Kritik & Keluhan' && (
-                <fieldset className="space-y-2.5 pt-1">
-                  <legend className="text-xs font-semibold text-[#1E1915]">
-                    Aspek Servis atau Kualitas yang Dikeluhkan
-                  </legend>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {SERVICE_ISSUE_OPTIONS.map((opt) => {
-                      const active = serviceIssue === opt.label;
+                <fieldset
+                  data-testid="cs-complaint-checklist"
+                  className="space-y-3 pt-1"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <legend className="text-xs font-semibold text-[#1E1915]">
+                      Centang Keluhan Berdasarkan Bagian Servis (Boleh Lebih dari Satu)
+                    </legend>
+                    {selectedComplaints.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedComplaints([])}
+                        className="text-xs font-semibold text-[#C81E1E] hover:underline cursor-pointer whitespace-nowrap"
+                      >
+                        Reset Centang ({selectedComplaints.length})
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Service Area Switch Tabs */}
+                  <div
+                    role="tablist"
+                    aria-label="Kategori servis komplain resto"
+                    className="flex flex-wrap gap-2"
+                  >
+                    {SERVICE_COMPLAINT_GROUPS.map((group) => {
+                      const active = group.id === activeServiceId;
+                      const groupCount = group.items.filter((it) =>
+                        selectedComplaints.includes(it.label)
+                      ).length;
                       return (
                         <button
-                          key={opt.id}
+                          key={group.id}
                           type="button"
-                          onClick={() => setServiceIssue(opt.label)}
-                          aria-pressed={active}
-                          className={`px-3.5 py-2.5 rounded-xl border text-left text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap truncate ${
+                          role="tab"
+                          aria-selected={active}
+                          onClick={() => setActiveServiceId(group.id)}
+                          className={`px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                             active
                               ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#C81E1E]'
-                              : 'border-[#E8DFD1] bg-[#FAF7F2] text-[#5B5149] hover:border-[#D8CBB8] hover:text-[#1E1915]'
+                              : 'border-[#E8DFD1] bg-[#FAF7F2] text-[#5B5149] hover:border-[#1E1915] hover:text-[#1E1915]'
                           }`}
                         >
-                          {opt.label}
+                          {group.shortLabel}
+                          {groupCount > 0 ? ` (${groupCount})` : ''}
                         </button>
                       );
                     })}
                   </div>
-                  <p className="text-xs text-[#5B5149]">
-                    Detail: {selectedIssueObj.hint}
-                  </p>
+
+                  {/* Active Service Distinct Checkboxes */}
+                  <div className="space-y-2">
+                    <p className="text-xs text-[#5B5149]">
+                      <strong className="text-[#1E1915]">
+                        {activeServiceGroup.serviceName}:
+                      </strong>{' '}
+                      {activeServiceGroup.description}
+                    </p>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {activeServiceGroup.items.map((item) => {
+                        const checked = selectedComplaints.includes(item.label);
+                        return (
+                          <label
+                            key={item.id}
+                            className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs leading-snug transition-colors cursor-pointer ${
+                              checked
+                                ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#1E1915] font-semibold'
+                                : 'border-[#E8DFD1] bg-[#FAF7F2] text-[#5B5149] hover:border-[#D8CBB8] hover:text-[#1E1915]'
+                            }`}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleComplaint(item.label)}
+                              className="mt-0.5 w-4 h-4 accent-[#C81E1E] rounded shrink-0 cursor-pointer"
+                            />
+                            <span>{item.label}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {selectedComplaints.length > 0 && (
+                    <p
+                      data-testid="cs-selected-summary"
+                      className="text-xs text-[#166534] font-medium pt-1"
+                    >
+                      Poin tercentang ({selectedComplaints.length}):{' '}
+                      {selectedComplaints.join(' · ')}
+                    </p>
+                  )}
                 </fieldset>
               )}
 
@@ -358,7 +441,7 @@ export const ContactUsSection: React.FC = () => {
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={
                     category === 'Kritik & Keluhan'
-                      ? 'Contoh: Tadi siang sekitar jam 13.00 pelayanan kasir kurang ramah / ayam yang diterima kurang matang...'
+                      ? 'Contoh: Tadi siang sekitar jam 13.00 kasir kurang sopan dan pesanan sambal tertukar...'
                       : 'Tuliskan pertanyaan menu, masukan fasilitas, atau detail pesanan rombongan...'
                   }
                   className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
@@ -379,7 +462,7 @@ export const ContactUsSection: React.FC = () => {
             </form>
           </div>
 
-          {/* Right: Single Calm Contact & Assurance Rail (No Stacked Cards or Nested Boxes) */}
+          {/* Right: Single Calm Contact & Assurance Rail */}
           <aside className="lg:col-span-5 bg-white border border-[#E8DFD1] rounded-2xl p-6 sm:p-7 space-y-6">
             <div className="space-y-1">
               <p className="text-xs font-semibold text-[#EA580C]">
@@ -450,7 +533,7 @@ export const ContactUsSection: React.FC = () => {
                 Garansi Kualitas &amp; Pelayanan
               </p>
               <p className="text-xs text-[#5B5149] leading-relaxed">
-                Laporan sikap kasir kurang ramah atau makanan tidak layak konsumsi langsung diprioritaskan oleh Manager Cabang untuk penggantian menu atau solusi terbaik maksimal 1×24 jam.
+                Laporan sikap kasir tidak sopan atau makanan tidak layak konsumsi langsung diprioritaskan Manager Cabang untuk penggantian menu atau solusi terbaik maksimal 1×24 jam.
               </p>
             </div>
 

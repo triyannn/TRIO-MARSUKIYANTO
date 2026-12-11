@@ -257,11 +257,33 @@ main>section{animation:fadeRise .35s cubic-bezier(.16,1,.3,1) both}
               <option value="Pesan Nasi Kotak / Acara">Pesan Nasi Kotak / Acara</option>
             </select>
           </div>
-          <div id="ga-cs-issue-wrap">
-            <label class="field-label" for="ga-cs-issue">Aspek Servis atau Kualitas yang Dikeluhkan</label>
-            <select id="ga-cs-issue" class="input">
-              <option value="Kasir / Staf Kurang Ramah">Kasir / Staf Kurang Ramah — Pelayanan kasir atau pramusaji galak, ketus, atau kurang sopan.</option><option value="Ayam Tidak Layak Konsumsi">Ayam Tidak Layak Konsumsi — Ayam kurang matang, bau, dingin, atau bahan tidak layak dimakan.</option><option value="Pesanan Salah / Kurang">Pesanan Salah / Kurang — Menu tertukar, level pedas keliru, atau item pesanan kurang.</option><option value="Penyajian Terlalu Lama">Penyajian Terlalu Lama — Waktu tunggu antrean atau penyajian melebihi estimasi normal.</option><option value="Kebersihan Outlet Kurang">Kebersihan Outlet Kurang — Meja makan, kursi anak, musholla, atau area toilet kurang bersih.</option><option value="Kendala Lainnya">Kendala Lainnya — Masalah pembayaran QRIS, kembalian kasir, atau keluhan lain.</option>
-            </select>
+          <div id="ga-cs-issue-wrap" style="display:flex;flex-direction:column;gap:10px;">
+            <span class="field-label" style="margin-bottom:0;">Centang Keluhan Berdasarkan Bagian Servis</span>
+            
+              <div style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--bg);">
+                <strong style="display:block;font-size:.78rem;color:var(--red);margin-bottom:6px;">Servis Kasir &amp; Pramusaji</strong>
+                <div style="display:grid;grid-template-columns:1fr;gap:6px;">
+                  <label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Kasir tidak sopan / nada bicara ketus" style="margin-top:2px;accent-color:#C81E1E;" /><span>Kasir tidak sopan / nada bicara ketus</span></label><label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Kasir salah hitung kembalian atau lupa memberi struk" style="margin-top:2px;accent-color:#C81E1E;" /><span>Kasir salah hitung kembalian atau lupa memberi struk</span></label><label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Pramusaji kurang sigap &amp; kurang ramah melayani" style="margin-top:2px;accent-color:#C81E1E;" /><span>Pramusaji kurang sigap &amp; kurang ramah melayani</span></label><label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Permintaan tisu, sendok, atau kursi anak lambat dibantu" style="margin-top:2px;accent-color:#C81E1E;" /><span>Permintaan tisu, sendok, atau kursi anak lambat dibantu</span></label>
+                </div>
+              </div>
+              <div style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--bg);">
+                <strong style="display:block;font-size:.78rem;color:var(--red);margin-bottom:6px;">Kualitas Ayam, Sambal &amp; Minuman</strong>
+                <div style="display:grid;grid-template-columns:1fr;gap:6px;">
+                  <label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Ayam tidak layak konsumsi (berbau, basi, atau kurang matang)" style="margin-top:2px;accent-color:#C81E1E;" /><span>Ayam tidak layak konsumsi (berbau, basi, atau kurang matang)</span></label><label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Daging ayam keras, dingin, atau tepung kurang renyah" style="margin-top:2px;accent-color:#C81E1E;" /><span>Daging ayam keras, dingin, atau tepung kurang renyah</span></label><label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Level pedas sambal keliru atau rasa sambal kurang segar" style="margin-top:2px;accent-color:#C81E1E;" /><span>Level pedas sambal keliru atau rasa sambal kurang segar</span></label><label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Minuman hambar, terlalu manis, atau es kurang dingin" style="margin-top:2px;accent-color:#C81E1E;" /><span>Minuman hambar, terlalu manis, atau es kurang dingin</span></label>
+                </div>
+              </div>
+              <div style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--bg);">
+                <strong style="display:block;font-size:.78rem;color:var(--red);margin-bottom:6px;">Ketepatan &amp; Kecepatan Pesanan</strong>
+                <div style="display:grid;grid-template-columns:1fr;gap:6px;">
+                  <label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Menu pesanan tertukar atau ada item yang kurang" style="margin-top:2px;accent-color:#C81E1E;" /><span>Menu pesanan tertukar atau ada item yang kurang</span></label><label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Waktu penyajian terlalu lama melebihi estimasi normal" style="margin-top:2px;accent-color:#C81E1E;" /><span>Waktu penyajian terlalu lama melebihi estimasi normal</span></label><label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Kemasan kotak atau cup sambal bocor saat dibawa pulang" style="margin-top:2px;accent-color:#C81E1E;" /><span>Kemasan kotak atau cup sambal bocor saat dibawa pulang</span></label><label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Catatan khusus (sambal dipisah / tanpa timun) terlewat dapur" style="margin-top:2px;accent-color:#C81E1E;" /><span>Catatan khusus (sambal dipisah / tanpa timun) terlewat dapur</span></label>
+                </div>
+              </div>
+              <div style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--bg);">
+                <strong style="display:block;font-size:.78rem;color:var(--red);margin-bottom:6px;">Kebersihan Outlet, Fasilitas &amp; Pembayaran</strong>
+                <div style="display:grid;grid-template-columns:1fr;gap:6px;">
+                  <label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Meja makan masih kotor atau lengket sisa pelanggan" style="margin-top:2px;accent-color:#C81E1E;" /><span>Meja makan masih kotor atau lengket sisa pelanggan</span></label><label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Kursi makan anak (high chair) atau area keluarga kurang bersih" style="margin-top:2px;accent-color:#C81E1E;" /><span>Kursi makan anak (high chair) atau area keluarga kurang bersih</span></label><label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Musholla atau toilet berbau / kurang terawat" style="margin-top:2px;accent-color:#C81E1E;" /><span>Musholla atau toilet berbau / kurang terawat</span></label><label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="Kendala verifikasi QRIS atau transfer Virtual Account" style="margin-top:2px;accent-color:#C81E1E;" /><span>Kendala verifikasi QRIS atau transfer Virtual Account</span></label>
+                </div>
+              </div>
           </div>
           <div class="grid-2" style="gap:12px;">
             <div><label class="field-label" for="ga-cs-name">Nama Lengkap</label><input id="ga-cs-name" class="input" placeholder="cth: Siti Rahmawati" /></div>
@@ -836,13 +858,16 @@ main>section{animation:fadeRise .35s cubic-bezier(.16,1,.3,1) both}
       var msg=(document.getElementById('ga-cs-msg').value||'').trim();
       var errEl=document.getElementById('ga-cs-error');
       var okEl=document.getElementById('ga-cs-success');
+      var cat=csCat?csCat.value:'Kritik & Keluhan';
+      var checkedIssues=[];
+      if(cat==='Kritik & Keluhan'){
+        csForm.querySelectorAll('.ga-cs-check:checked').forEach(function(cb){checkedIssues.push(cb.value);});
+        if(checkedIssues.length===0){errEl.textContent='Mohon centang minimal satu poin keluhan servis.';errEl.hidden=false;return;}
+      }
       if(!name){errEl.textContent='Mohon isi nama lengkap Anda.';errEl.hidden=false;return;}
       if(phone.replace(/\D/g,'').length<9){errEl.textContent='Nomor WhatsApp minimal 9 digit.';errEl.hidden=false;return;}
       if(msg.length<8){errEl.textContent='Pesan minimal 8 karakter.';errEl.hidden=false;return;}
       errEl.hidden=true;
-      var cat=csCat?csCat.value:'Kritik & Keluhan';
-      var issueEl=document.getElementById('ga-cs-issue');
-      var issue=(cat==='Kritik & Keluhan'&&issueEl)?issueEl.value:'';
       var out=document.getElementById('ga-cs-outlet').value;
       var rat=document.getElementById('ga-cs-rating').value;
       var now=new Date();
@@ -851,14 +876,17 @@ main>section{animation:fadeRise .35s cubic-bezier(.16,1,.3,1) both}
         'Halo Customer Service Geprek Aja Wonogiri! ('+ticket+')',
         'Kategori: '+cat
       ];
-      if(issue){waLines.push('Keluhan Servis / Kualitas: '+issue);}
+      if(checkedIssues.length){
+        waLines.push('Keluhan Servis / Kualitas ('+checkedIssues.length+' poin):');
+        checkedIssues.forEach(function(it){waLines.push('- '+it);});
+      }
       waLines.push('Outlet: '+out,'Nama: '+name+' ('+phone+')','Penilaian: '+rat+'/5 Bintang','Pesan: '+msg);
       var wa=waLines.join('\n');
-      okEl.innerHTML='<strong>Tiket Tercatat: '+ticket+'</strong><p style="margin:6px 0 10px;font-size:.84rem;">Terima kasih '+name+'. '+(issue?'Laporan kendala <strong>'+issue+'</strong> tersimpan dan dapat langsung dikirim ke WhatsApp CS.':'Masukan Anda tersimpan dan dapat langsung dikirim ke WhatsApp CS.')+'</p><a class="btn btn-green btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/6283821846574?text='+encodeURIComponent(wa)+'">Kirim Tiket via WhatsApp CS ↗</a>';
+      okEl.innerHTML='<strong>Tiket Tercatat: '+ticket+'</strong><p style="margin:6px 0 10px;font-size:.84rem;">Terima kasih '+name+'. '+(checkedIssues.length?'Poin keluhan (<strong>'+checkedIssues.join('; ')+'</strong>) tersimpan dan dapat langsung dikirim ke WhatsApp CS.':'Masukan Anda tersimpan dan dapat langsung dikirim ke WhatsApp CS.')+'</p><a class="btn btn-green btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/6283821846574?text='+encodeURIComponent(wa)+'">Kirim Tiket via WhatsApp CS ↗</a>';
       okEl.hidden=false;
       try{
         var hist=JSON.parse(localStorage.getItem(CS_KEY)||'[]');
-        hist.unshift({ticket:ticket,cat:cat,issue:issue,name:name,msg:msg});
+        hist.unshift({ticket:ticket,cat:cat,issues:checkedIssues,name:name,msg:msg});
         localStorage.setItem(CS_KEY,JSON.stringify(hist.slice(0,5)));
       }catch(e){}
       csForm.reset();

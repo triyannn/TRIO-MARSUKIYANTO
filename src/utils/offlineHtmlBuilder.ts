@@ -15,7 +15,7 @@ import {
   PROMO_BUNDLES,
 } from './promoLogic';
 import { formatRupiah } from './orderLogic';
-import { SERVICE_ISSUE_OPTIONS } from './feedbackLogic';
+import { SERVICE_COMPLAINT_GROUPS } from './feedbackLogic';
 
 export type OfflinePageId = 'beranda' | 'menu' | 'promo' | 'reservasi' | 'lokasi' | 'contact';
 
@@ -872,13 +872,16 @@ ${buildFloatingDock(activePage, images)}
       var msg=(document.getElementById('ga-cs-msg').value||'').trim();
       var errEl=document.getElementById('ga-cs-error');
       var okEl=document.getElementById('ga-cs-success');
+      var cat=csCat?csCat.value:'Kritik & Keluhan';
+      var checkedIssues=[];
+      if(cat==='Kritik & Keluhan'){
+        csForm.querySelectorAll('.ga-cs-check:checked').forEach(function(cb){checkedIssues.push(cb.value);});
+        if(checkedIssues.length===0){errEl.textContent='Mohon centang minimal satu poin keluhan servis.';errEl.hidden=false;return;}
+      }
       if(!name){errEl.textContent='Mohon isi nama lengkap Anda.';errEl.hidden=false;return;}
       if(phone.replace(/\\D/g,'').length<9){errEl.textContent='Nomor WhatsApp minimal 9 digit.';errEl.hidden=false;return;}
       if(msg.length<8){errEl.textContent='Pesan minimal 8 karakter.';errEl.hidden=false;return;}
       errEl.hidden=true;
-      var cat=csCat?csCat.value:'Kritik & Keluhan';
-      var issueEl=document.getElementById('ga-cs-issue');
-      var issue=(cat==='Kritik & Keluhan'&&issueEl)?issueEl.value:'';
       var out=document.getElementById('ga-cs-outlet').value;
       var rat=document.getElementById('ga-cs-rating').value;
       var now=new Date();
@@ -887,14 +890,17 @@ ${buildFloatingDock(activePage, images)}
         'Halo Customer Service Geprek Aja Wonogiri! ('+ticket+')',
         'Kategori: '+cat
       ];
-      if(issue){waLines.push('Keluhan Servis / Kualitas: '+issue);}
+      if(checkedIssues.length){
+        waLines.push('Keluhan Servis / Kualitas ('+checkedIssues.length+' poin):');
+        checkedIssues.forEach(function(it){waLines.push('- '+it);});
+      }
       waLines.push('Outlet: '+out,'Nama: '+name+' ('+phone+')','Penilaian: '+rat+'/5 Bintang','Pesan: '+msg);
       var wa=waLines.join('\\n');
-      okEl.innerHTML='<strong>Tiket Tercatat: '+ticket+'</strong><p style="margin:6px 0 10px;font-size:.84rem;">Terima kasih '+name+'. '+(issue?'Laporan kendala <strong>'+issue+'</strong> tersimpan dan dapat langsung dikirim ke WhatsApp CS.':'Masukan Anda tersimpan dan dapat langsung dikirim ke WhatsApp CS.')+'</p><a class="btn btn-green btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/6283821846574?text='+encodeURIComponent(wa)+'">Kirim Tiket via WhatsApp CS ↗</a>';
+      okEl.innerHTML='<strong>Tiket Tercatat: '+ticket+'</strong><p style="margin:6px 0 10px;font-size:.84rem;">Terima kasih '+name+'. '+(checkedIssues.length?'Poin keluhan (<strong>'+checkedIssues.join('; ')+'</strong>) tersimpan dan dapat langsung dikirim ke WhatsApp CS.':'Masukan Anda tersimpan dan dapat langsung dikirim ke WhatsApp CS.')+'</p><a class="btn btn-green btn-sm" target="_blank" rel="noopener noreferrer" href="https://wa.me/6283821846574?text='+encodeURIComponent(wa)+'">Kirim Tiket via WhatsApp CS ↗</a>';
       okEl.hidden=false;
       try{
         var hist=JSON.parse(localStorage.getItem(CS_KEY)||'[]');
-        hist.unshift({ticket:ticket,cat:cat,issue:issue,name:name,msg:msg});
+        hist.unshift({ticket:ticket,cat:cat,issues:checkedIssues,name:name,msg:msg});
         localStorage.setItem(CS_KEY,JSON.stringify(hist.slice(0,5)));
       }catch(e){}
       csForm.reset();
@@ -1527,11 +1533,21 @@ ${buildHeader('contact', images)}
               <option value="Pesan Nasi Kotak / Acara">Pesan Nasi Kotak / Acara</option>
             </select>
           </div>
-          <div id="ga-cs-issue-wrap">
-            <label class="field-label" for="ga-cs-issue">Aspek Servis atau Kualitas yang Dikeluhkan</label>
-            <select id="ga-cs-issue" class="input">
-              ${SERVICE_ISSUE_OPTIONS.map((opt) => `<option value="${esc(opt.label)}">${esc(opt.label)} — ${esc(opt.hint)}</option>`).join('')}
-            </select>
+          <div id="ga-cs-issue-wrap" style="display:flex;flex-direction:column;gap:10px;">
+            <span class="field-label" style="margin-bottom:0;">Centang Keluhan Berdasarkan Bagian Servis</span>
+            ${SERVICE_COMPLAINT_GROUPS.map(
+              (grp) => `
+              <div style="border:1px solid var(--border);border-radius:12px;padding:10px 12px;background:var(--bg);">
+                <strong style="display:block;font-size:.78rem;color:var(--red);margin-bottom:6px;">${esc(grp.serviceName)}</strong>
+                <div style="display:grid;grid-template-columns:1fr;gap:6px;">
+                  ${grp.items
+                    .map(
+                      (it) => `<label style="display:flex;align-items:flex-start;gap:8px;font-size:.78rem;color:var(--ink);cursor:pointer;"><input type="checkbox" class="ga-cs-check" value="${esc(it.label)}" style="margin-top:2px;accent-color:#C81E1E;" /><span>${esc(it.label)}</span></label>`
+                    )
+                    .join('')}
+                </div>
+              </div>`
+            ).join('')}
           </div>
           <div class="grid-2" style="gap:12px;">
             <div><label class="field-label" for="ga-cs-name">Nama Lengkap</label><input id="ga-cs-name" class="input" placeholder="cth: Siti Rahmawati" /></div>

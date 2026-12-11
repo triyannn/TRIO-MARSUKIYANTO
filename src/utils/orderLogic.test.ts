@@ -23,6 +23,7 @@ import {
 import {
   buildCustomerServiceWaUrl,
   generateCsTicketCode,
+  SERVICE_COMPLAINT_GROUPS,
   SERVICE_ISSUE_OPTIONS,
   validateFeedbackPayload,
 } from './feedbackLogic';
@@ -334,16 +335,18 @@ test('OUTLET_FACILITIES includes kids dining area and 3 curated unique facility 
   }
 });
 
-test('feedbackLogic validates Contact Us submissions and builds WhatsApp CS URLs cleanly', () => {
-  assert.ok(SERVICE_ISSUE_OPTIONS.length >= 5);
-  assert.ok(
-    SERVICE_ISSUE_OPTIONS.some((o) => /Kasir/i.test(o.label)) &&
-      SERVICE_ISSUE_OPTIONS.some((o) => /Ayam Tidak Layak/i.test(o.label))
+test('feedbackLogic validates multi-service Contact Us complaint checkboxes and builds WhatsApp CS URLs cleanly', () => {
+  assert.equal(SERVICE_COMPLAINT_GROUPS.length, 4);
+  const allComplaintLabels = SERVICE_COMPLAINT_GROUPS.flatMap((g) =>
+    g.items.map((i) => i.label)
   );
+  assert.ok(allComplaintLabels.some((l) => /Kasir tidak sopan/i.test(l)));
+  assert.ok(allComplaintLabels.some((l) => /Ayam tidak layak konsumsi/i.test(l)));
+  assert.ok(SERVICE_ISSUE_OPTIONS.length >= 5);
 
   const errShortMsg = validateFeedbackPayload({
     category: 'Kritik & Keluhan',
-    serviceIssue: 'Kasir / Staf Kurang Ramah',
+    serviceIssues: ['Kasir tidak sopan / nada bicara ketus'],
     outletName: 'Outlet Wonogiri Kota (Pusat)',
     rating: 4,
     customerName: 'Rina',
@@ -354,27 +357,33 @@ test('feedbackLogic validates Contact Us submissions and builds WhatsApp CS URLs
 
   const errMissingIssue = validateFeedbackPayload({
     category: 'Kritik & Keluhan',
-    serviceIssue: '   ',
+    serviceIssues: [],
     outletName: 'Outlet Wonogiri Kota (Pusat)',
     rating: 2,
     customerName: 'Rina',
     customerPhone: '081234567890',
     message: 'Ayam yang diterima dingin dan berbau.',
   });
-  assert.ok(errMissingIssue && errMissingIssue.includes('aspek servis'));
+  assert.ok(errMissingIssue && errMissingIssue.includes('centang'));
 
   const complaintWaUrl = buildCustomerServiceWaUrl(PLATFORM_LINKS.whatsappMain, {
     category: 'Kritik & Keluhan',
-    serviceIssue: 'Ayam Tidak Layak Konsumsi',
+    serviceIssues: [
+      'Kasir tidak sopan / nada bicara ketus',
+      'Ayam tidak layak konsumsi (berbau, basi, atau kurang matang)',
+    ],
     outletName: 'Outlet Wonogiri Kota (Pusat)',
     rating: 2,
     customerName: 'Budi',
     customerPhone: '081234567890',
-    message: 'Ayam goreng bagian paha masih kurang matang.',
+    message: 'Kasir bicara ketus dan ayam goreng bagian paha masih kurang matang.',
     ticketCode: 'CS-1209-0011',
     submittedAt: '2026-12-09T10:00:00.000Z',
   });
-  assert.match(decodeURIComponent(complaintWaUrl), /Ayam Tidak Layak Konsumsi/);
+  const decodedComplaint = decodeURIComponent(complaintWaUrl);
+  assert.match(decodedComplaint, /2 poin/);
+  assert.match(decodedComplaint, /Kasir tidak sopan/);
+  assert.match(decodedComplaint, /Ayam tidak layak konsumsi/);
 
   const validPayload = {
     category: 'Saran & Masukan' as const,
@@ -532,9 +541,9 @@ test('buildOfflinePages produces 6 self-contained offline index.html pages with 
 
   const contactPage = pages.find((p) => p.pageId === 'contact')!;
   assert.ok(contactPage.html.includes('id="ga-cs-form"'));
-  assert.ok(contactPage.html.includes('id="ga-cs-issue"'));
-  assert.ok(contactPage.html.includes('Kasir / Staf Kurang Ramah'));
-  assert.ok(contactPage.html.includes('Ayam Tidak Layak Konsumsi'));
+  assert.ok(contactPage.html.includes('class="ga-cs-check"'));
+  assert.ok(contactPage.html.includes('Kasir tidak sopan / nada bicara ketus'));
+  assert.ok(contactPage.html.includes('Ayam tidak layak konsumsi'));
   assert.ok(contactPage.html.includes('@geprek_aja.id'));
   assert.ok(contactPage.html.includes('@geprek_aja'));
 });
@@ -584,36 +593,57 @@ test('reservationLogic validates table bookings and builds WhatsApp URL cleanly'
   assert.match(decoded, /6 orang/);
 });
 
-test('manualBookBuilder includes author attribution, university, chapters, and all 10 book pages', () => {
+test('manualBookBuilder includes author attribution, university, 15 chapters, unique images per page, Salam Penutup, and 16 book pages', () => {
   assert.equal(MANUAL_BOOK_AUTHOR.name, 'TRIO MARSIUKIYANTO');
   assert.equal(MANUAL_BOOK_AUTHOR.nim, '062502035');
   assert.equal(MANUAL_BOOK_AUTHOR.university, 'UNIVERSITAS SUGENG HARTONO');
-  assert.equal(MANUAL_BOOK_CHAPTERS.length, 9);
+  assert.equal(MANUAL_BOOK_CHAPTERS.length, 15);
 
   const html = buildManualBookHtml({
-    logoDataUri: 'data:image/png;base64,AAA',
-    outletPhotoDataUri: 'data:image/jpeg;base64,BBB',
-    packWadahDataUri: 'data:image/jpeg;base64,CCC',
-    packMenuDataUri: 'data:image/jpeg;base64,DDD',
-    shotBerandaDataUri: 'data:image/png;base64,EEE',
-    shotMenuDataUri: 'data:image/png;base64,FFF',
-    shotCheckoutQrisDataUri: 'data:image/png;base64,GGG',
-    shotPromoNasiBoxDataUri: 'data:image/png;base64,HHH',
-    shotReservasiDataUri: 'data:image/png;base64,III',
-    shotLokasiDataUri: 'data:image/png;base64,JJJ',
-    shotContactDataUri: 'data:image/png;base64,KKK',
+    logoDataUri: 'data:image/png;base64,LOGO_01',
+    coverCulinaryDataUri: 'data:image/jpeg;base64,COVER_02',
+    dishBakarMaduDataUri: 'data:image/jpeg;base64,DISH_03',
+    dishPaketPelajarDataUri: 'data:image/jpeg;base64,DISH_04',
+    dishPaketDowerDataUri: 'data:image/jpeg;base64,DISH_05',
+    dishChickenKatsuDataUri: 'data:image/jpeg;base64,DISH_06',
+    dishTelurDadarDataUri: 'data:image/jpeg;base64,DISH_07',
+    dishEsSegerDataUri: 'data:image/jpeg;base64,DISH_08',
+    ricePutihDataUri: 'data:image/jpeg;base64,RICE_09',
+    riceDaunJerukDataUri: 'data:image/jpeg;base64,RICE_10',
+    facKidsAreaDataUri: 'data:image/jpeg;base64,FAC_11',
+    facIndoorAcDataUri: 'data:image/jpeg;base64,FAC_12',
+    facMushollaDataUri: 'data:image/jpeg;base64,FAC_13',
+    facOpenKitchenDataUri: 'data:image/jpeg;base64,FAC_14',
+    closingDapurKrispiDataUri: 'data:image/jpeg;base64,CLOSING_15',
+    shotBerandaDataUri: 'data:image/png;base64,SHOT_16',
+    shotMenuDataUri: 'data:image/png;base64,SHOT_17',
+    shotCheckoutQrisDataUri: 'data:image/png;base64,SHOT_18',
+    shotPromoGaleriDataUri: 'data:image/png;base64,SHOT_19',
+    shotNasiBoxDataUri: 'data:image/png;base64,SHOT_20',
+    shotReservasiDataUri: 'data:image/png;base64,SHOT_21',
+    shotLokasiDataUri: 'data:image/png;base64,SHOT_22',
+    shotContactDataUri: 'data:image/png;base64,SHOT_23',
   });
 
   assert.match(html, /TRIO MARSIUKIYANTO/);
   assert.match(html, /062502035/);
   assert.match(html, /UNIVERSITAS SUGENG HARTONO/);
+  assert.match(html, /Salam.*Penutup/i);
+  assert.match(html, /Etalase/);
+  assert.match(html, /Fasilitas/);
+  assert.match(html, /Arsitektur/);
   assert.match(html, /Playfair Display/);
   assert.match(html, /Bricolage Grotesque/);
   assert.match(html, /083821846574/);
   assert.match(html, /@geprek_aja\.id/);
   assert.match(html, /@geprek_aja/);
   const pageMatches = html.match(/class="book-page/g) ?? [];
-  assert.equal(pageMatches.length, 10);
+  assert.equal(pageMatches.length, 16);
+
+  // Verify every embedded image URI appears only ONCE in the HTML (zero repeated images)
+  const imgSrcMatches = [...html.matchAll(/<img src="(data:[^"]+)"/g)].map((m) => m[1]);
+  assert.equal(imgSrcMatches.length, 23);
+  assert.equal(new Set(imgSrcMatches).size, 23);
 });
 
 test('HD_SHOWCASE_VIDEO and GALERI_SHOWCASE_VIDEO provide two distinct 1280x720 HD MP4 videos with unique posters and valid menu dishes', () => {
