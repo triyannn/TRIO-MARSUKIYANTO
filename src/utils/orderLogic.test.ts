@@ -593,11 +593,11 @@ test('reservationLogic validates table bookings and builds WhatsApp URL cleanly'
   assert.match(decoded, /6 orang/);
 });
 
-test('manualBookBuilder includes author attribution, university, 15 chapters, 42 unique images across 16 pages, and Salam Penutup', () => {
+test('manualBookBuilder includes author attribution, university, 11 chapters, 34 unique images across 12 pages, and Salam Penutup', () => {
   assert.equal(MANUAL_BOOK_AUTHOR.name, 'TRIO MARSIUKIYANTO');
   assert.equal(MANUAL_BOOK_AUTHOR.nim, '062502035');
   assert.equal(MANUAL_BOOK_AUTHOR.university, 'UNIVERSITAS SUGENG HARTONO');
-  assert.equal(MANUAL_BOOK_CHAPTERS.length, 15);
+  assert.equal(MANUAL_BOOK_CHAPTERS.length, 11);
 
   const html = buildManualBookHtml({
     logoDataUri: 'data:image/png;base64,ASSET_01',
@@ -613,43 +613,33 @@ test('manualBookBuilder includes author attribution, university, 15 chapters, 42
     shotMenuDataUri: 'data:image/png;base64,ASSET_11',
     dishBakarMaduDataUri: 'data:image/jpeg;base64,ASSET_12',
     dishPaketPelajarDataUri: 'data:image/jpeg;base64,ASSET_13',
-    dishPaketDowerDataUri: 'data:image/jpeg;base64,ASSET_14',
-    dishChickenKatsuDataUri: 'data:image/jpeg;base64,ASSET_15',
-    dishTelurDadarDataUri: 'data:image/jpeg;base64,ASSET_16',
-    dishEsSegerDataUri: 'data:image/jpeg;base64,ASSET_17',
-    shotCheckoutQrisDataUri: 'data:image/png;base64,ASSET_18',
-    ricePutihDataUri: 'data:image/jpeg;base64,ASSET_19',
-    riceDaunJerukDataUri: 'data:image/jpeg;base64,ASSET_20',
-    shotPromoVideoDataUri: 'data:image/png;base64,ASSET_21',
-    promoMatahDataUri: 'data:image/jpeg;base64,ASSET_22',
-    promoKejuDataUri: 'data:image/jpeg;base64,ASSET_23',
-    promoKorekDataUri: 'data:image/jpeg;base64,ASSET_24',
-    shotNasiBoxDataUri: 'data:image/png;base64,ASSET_25',
-    boxWadahDataUri: 'data:image/jpeg;base64,ASSET_26',
-    boxAcaraDataUri: 'data:image/jpeg;base64,ASSET_27',
-    shotReservasiDataUri: 'data:image/png;base64,ASSET_28',
-    facKidsAreaDataUri: 'data:image/jpeg;base64,ASSET_29',
-    facIndoorAcDataUri: 'data:image/jpeg;base64,ASSET_30',
-    facMushollaDataUri: 'data:image/jpeg;base64,ASSET_31',
-    facOpenKitchenDataUri: 'data:image/jpeg;base64,ASSET_32',
-    shotLokasiDataUri: 'data:image/png;base64,ASSET_33',
-    shotContactDataUri: 'data:image/png;base64,ASSET_34',
-    offlinePackagingMenuDataUri: 'data:image/jpeg;base64,ASSET_35',
-    offlinePaketSpesialDataUri: 'data:image/jpeg;base64,ASSET_36',
-    techKarageDataUri: 'data:image/jpeg;base64,ASSET_37',
-    techDimsumDataUri: 'data:image/jpeg;base64,ASSET_38',
-    techKopiSusuDataUri: 'data:image/jpeg;base64,ASSET_39',
-    closingDapurKrispiDataUri: 'data:image/jpeg;base64,ASSET_40',
-    closingMieGeprekDataUri: 'data:image/jpeg;base64,ASSET_41',
-    closingTehTarikDataUri: 'data:image/jpeg;base64,ASSET_42',
+    dishEsSegerDataUri: 'data:image/jpeg;base64,ASSET_14',
+    shotCheckoutQrisDataUri: 'data:image/png;base64,ASSET_15',
+    ricePutihDataUri: 'data:image/jpeg;base64,ASSET_16',
+    riceDaunJerukDataUri: 'data:image/jpeg;base64,ASSET_17',
+    shotPromoVideoDataUri: 'data:image/png;base64,ASSET_18',
+    promoKatsuDataUri: 'data:image/jpeg;base64,ASSET_19',
+    promoKarageDataUri: 'data:image/jpeg;base64,ASSET_20',
+    promoDimsumDataUri: 'data:image/jpeg;base64,ASSET_21',
+    shotNasiBoxDataUri: 'data:image/png;base64,ASSET_22',
+    boxWadahDataUri: 'data:image/jpeg;base64,ASSET_23',
+    boxAcaraDataUri: 'data:image/jpeg;base64,ASSET_24',
+    shotReservasiDataUri: 'data:image/png;base64,ASSET_25',
+    facKidsAreaDataUri: 'data:image/jpeg;base64,ASSET_26',
+    facIndoorAcDataUri: 'data:image/jpeg;base64,ASSET_27',
+    shotLokasiDataUri: 'data:image/png;base64,ASSET_28',
+    facMushollaDataUri: 'data:image/jpeg;base64,ASSET_29',
+    facOpenKitchenDataUri: 'data:image/jpeg;base64,ASSET_30',
+    shotContactDataUri: 'data:image/png;base64,ASSET_31',
+    closingDapurKrispiDataUri: 'data:image/jpeg;base64,ASSET_32',
+    closingMieGeprekDataUri: 'data:image/jpeg;base64,ASSET_33',
+    closingTehTarikDataUri: 'data:image/jpeg;base64,ASSET_34',
   });
 
   assert.match(html, /TRIO MARSIUKIYANTO/);
   assert.match(html, /062502035/);
   assert.match(html, /UNIVERSITAS SUGENG HARTONO/);
   assert.match(html, /Salam.*Penutup/i);
-  assert.match(html, /Etalase/);
-  assert.match(html, /Fasilitas/);
   assert.match(html, /Arsitektur/);
   assert.match(html, /Playfair Display/);
   assert.match(html, /Bricolage Grotesque/);
@@ -657,12 +647,12 @@ test('manualBookBuilder includes author attribution, university, 15 chapters, 42
   assert.match(html, /@geprek_aja\.id/);
   assert.match(html, /@geprek_aja/);
   const pageMatches = html.match(/class="book-page/g) ?? [];
-  assert.equal(pageMatches.length, 16);
+  assert.equal(pageMatches.length, 12);
 
   // Verify every embedded image URI appears only ONCE in the HTML (zero repeated images)
   const imgSrcMatches = [...html.matchAll(/<img src="(data:[^"]+)"/g)].map((m) => m[1]);
-  assert.equal(imgSrcMatches.length, 42);
-  assert.equal(new Set(imgSrcMatches).size, 42);
+  assert.equal(imgSrcMatches.length, 34);
+  assert.equal(new Set(imgSrcMatches).size, 34);
 });
 
 test('HD_SHOWCASE_VIDEO and GALERI_SHOWCASE_VIDEO provide two distinct 1280x720 HD MP4 videos with unique posters and valid menu dishes', () => {
