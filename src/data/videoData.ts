@@ -15,29 +15,29 @@ export interface ShowcaseVideoAsset {
 export const HD_SHOWCASE_VIDEO: ShowcaseVideoAsset = {
   id: 'geprek-aja-hd-showcase',
   kicker: 'Cuplikan Dapur Geprek Aja · Kualitas HD Jernih',
-  headingLead: 'Saksikan Renyahnya Ayam Geprek &',
-  headingHighlight: 'Lelehan Mozza',
-  title: 'Sajian Ayam Geprek Mozza & Lombok Ijo',
+  headingLead: 'Saksikan Kelezatan Ayam Geprek &',
+  headingHighlight: 'Varian Sambal Pilihan',
+  title: 'Sajian Ayam Geprek Mozza, Sambal Matah & Bakar Madu',
   subtitle:
-    'Keju mozzarella yang di-torch hingga meleleh berpadu dengan siraman sambal lombok ijo segar di atas ayam geprek krispi.',
-  videoSrc: '/assets/aistudio/gemini_generated_video_26e4951d_12a1cf8c.mp4',
+    'Dari lelehan keju mozzarella yang di-torch, siraman saus keju lumer, segarnya sambal matah, lombok ijo & korek, hingga glaze bakar madu karamel.',
+  videoSrc: '/assets/aistudio/gemini_generated_video_06863728_84d746f5.mp4',
   posterSrc: '/assets/videos/geprek-sajian-hd-poster.jpg',
   width: 1280,
   height: 720,
-  featuredMenuIds: ['geprek-mozza', 'geprek-lombok-ijo'],
+  featuredMenuIds: ['geprek-mozza', 'geprek-sambal-matah', 'geprek-bakar-madu'],
 };
 
 export const GALERI_SHOWCASE_VIDEO: ShowcaseVideoAsset = {
   id: 'geprek-aja-galeri-hd',
-  kicker: 'Video Pilihan Menu Dapur · Kualitas HD Jernih',
-  headingLead: 'Kelezatan Sambal Matah, Korek &',
-  headingHighlight: 'Saus Keju',
-  title: 'Geprek Sambal Matah, Saus Keju & Sambal Korek',
+  kicker: 'Video Sajian Olahan & Pelengkap · Kualitas HD Jernih',
+  headingLead: 'Nikmati Ayam Keju Bites, Katsu &',
+  headingHighlight: 'Dimsum Hangat',
+  title: 'Ragam Olahan Katsu, Karage, Dimsum & Pelengkap Geprek',
   subtitle:
-    'Dari irisan segar sambal matah, pedas gurih sambal korek bawang putih goreng, hingga lelehan saus keju creamy yang melimpah.',
-  videoSrc: '/assets/aistudio/gemini_generated_video_3df72765_2c78a6d2.mp4',
+    'Ayam Keju Bites bersaus lumer, Kulit & Tahu Krispi, Telur Dadar Geprek, Ayam Karage, Chicken Katsu Panko, hingga Dimsum Kukus hangat di satu meja.',
+  videoSrc: '/assets/aistudio/gemini_generated_video_6ef446c1_0310892f.mp4',
   posterSrc: '/assets/videos/geprek-galeri-hd-poster.jpg',
   width: 1280,
   height: 720,
-  featuredMenuIds: ['geprek-sambal-matah', 'geprek-ayam-keju', 'geprek-sambal-korek'],
+  featuredMenuIds: ['chicken-katsu-geprek', 'ayam-karage', 'dimsum-ayam'],
 };

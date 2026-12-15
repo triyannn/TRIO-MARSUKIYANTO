@@ -24,8 +24,8 @@ export const DishIllustration: React.FC<DishIllustrationProps> = ({
     <img
       src={resolvedSrc}
       alt={alt}
-      loading="lazy"
-      decoding="async"
+      loading="eager"
+      decoding="sync"
       referrerPolicy="no-referrer"
       onError={() => {
         if (!photoFailed) {

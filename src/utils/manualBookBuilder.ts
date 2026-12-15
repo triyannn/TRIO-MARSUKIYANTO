@@ -22,119 +22,138 @@ export const MANUAL_BOOK_CHAPTERS: ManualBookChapter[] = [
   {
     number: 'PRA',
     title: 'Kata Pengantar, Identitas & Sistem Desain',
-    subtitle: 'Prakata penyusun, data akademik, palet warna, dan pasangan tipografi',
+    subtitle: 'Prakata penyusun, foto maskot, data akademik, palet warna & tipografi',
     page: 2,
   },
   {
     number: 'TOC',
-    title: 'Daftar Isi & Panduan Membaca Buku',
-    subtitle: 'Peta terstruktur 16 halaman tanpa pengulangan konten maupun visual',
+    title: 'Daftar Isi & Peta Alur Penggunaan',
+    subtitle: 'Navigasi 16 halaman berilustrasi penuh tanpa pengulangan gambar maupun teks',
     page: 3,
   },
   {
     number: '01',
     title: 'Halaman Beranda (#/beranda)',
-    subtitle: 'Hero interaktif, maskot sapaan, video HD Mozza, ulasan & plugin outlet',
+    subtitle: 'Hero interaktif, maskot sapaan, pratinjau Video HD Mozza & cerita brand',
     page: 4,
   },
   {
     number: '02',
     title: 'Halaman Menu & Kustomisasi (#/menu)',
-    subtitle: '4 kategori hidangan, tabel resmi Level 0–5, dan alur pilih varian',
+    subtitle: '4 kategori hidangan, meteran Level 0–5, dan alur pilih varian',
     page: 5,
   },
   {
     number: '03',
     title: 'Etalase Visual Hidangan & Paket Spesial',
-    subtitle: 'Galeri menu populer, paket pelajar, olahan pendamping & minuman khas',
+    subtitle: '6 foto menu unggulan, paket pelajar, olahan fillet & minuman khas',
     page: 6,
   },
   {
     number: '04',
     title: 'Keranjang, Pilihan Nasi & Pembayaran Digital',
-    subtitle: 'Opsi Nasi Putih vs Daun Jeruk, QRIS resmi, E-Wallet & Virtual Account',
+    subtitle: 'Modal QRIS Nasional aktif, Nasi Putih vs Daun Jeruk, E-Wallet & VA',
     page: 7,
   },
   {
     number: '05',
-    title: 'Halaman Galeri Foto, Video HD & Promo (#/promo)',
-    subtitle: 'Video sajian Sambal Matah–Keju, paket bundling hemat & galeri dapur',
+    title: 'Halaman Galeri Foto, Video HD Kedua & Promo (#/promo)',
+    subtitle: 'Pemutar Video HD Olahan Katsu–Karage–Dimsum, galeri sajian & bundling hemat',
     page: 8,
   },
   {
     number: '06',
     title: 'Layanan Nasi Kotak Rombongan & Kalkulator Acara',
-    subtitle: 'Etalase wadah kemasan food-grade, harga per box & skema diskon bertingkat',
+    subtitle: 'Foto wadah food-grade, isi nasi box acara & skema diskon bertingkat',
     page: 9,
   },
   {
     number: '07',
     title: 'Halaman Reservasi Meja Keluarga (#/reservasi)',
-    subtitle: 'Formulir booking cabang, pemilihan area tempat duduk & kode RSV',
+    subtitle: 'Formulir booking cabang, 4 zona tempat duduk & kode RSV-MMDD-XXXX',
     page: 10,
   },
   {
     number: '08',
     title: 'Pengalaman Dine-In & Fasilitas Outlet Keluarga',
-    subtitle: 'Area makan anak, ruang indoor AC, musholla bersih & dapur higienis',
+    subtitle: 'Area makan anak, ruang indoor AC, musholla bersih & dapur kaca higienis',
     page: 11,
   },
   {
     number: '09',
     title: 'Halaman Lokasi 3 Cabang Wonogiri (#/lokasi)',
-    subtitle: 'Peta satelit interaktif dan direktori lengkap seluruh cabang resmi',
+    subtitle: 'Peta satelit Google Maps interaktif dan direktori seluruh cabang resmi',
     page: 12,
   },
   {
     number: '10',
     title: 'Contact Us, Komplain Servis & Customer Service (#/contact)',
-    subtitle: 'Daftar centang komplain per servis, tiket CS, FAQ & kanal media sosial',
+    subtitle: 'Daftar centang komplain per servis, alur tiket 1×24 jam & media sosial',
     page: 13,
   },
   {
     number: '11',
     title: 'Mode Offline HTML, SOP Kasir & Troubleshooting',
-    subtitle: 'Struktur berkas luring mandiri, verifikasi kasir & solusi kendala umum',
+    subtitle: 'Foto kemasan operasional, diagram verifikasi kasir & panduan luring mandiri',
     page: 14,
   },
   {
     number: '12',
-    title: 'Arsitektur Teknis, Keamanan & Fitur Interaktif Sistem',
-    subtitle: 'Spesifikasi teknis QRIS EMVCo, Barcode Code-39, Peta & privasi sistem',
+    title: 'Arsitektur Teknis, Keamanan & Modul Sistem',
+    subtitle: 'Blueprint arsitektur sistem, matriks modul teruji & ragam katalog modern',
     page: 15,
   },
   {
     number: 'END',
-    title: 'Salam Penutup, Ucapan Terima Kasih & Kolofon Resmi',
-    subtitle: 'Pesan penutup penyusun dan pengesahan dokumentasi resmi',
+    title: 'Salam Penutup, Mozaik Sajian & Kolofon Resmi',
+    subtitle: 'Pesan apresiasi penutup, galeri penutup hangat & pengesahan dokumen',
     page: 16,
   },
 ];
 
 export interface ManualBookAssets {
   logoDataUri: string;
-  coverCulinaryDataUri: string;
+  coverOutletDataUri: string;
+  coverPaketHematDataUri: string;
+  coverMozzaDataUri: string;
+  prefaceMascotDataUri: string;
+  tocLombokIjoDataUri: string;
+  tocPedasNagihDataUri: string;
+  tocPaketDuoDataUri: string;
+  shotBerandaHeroDataUri: string;
+  shotBerandaVideoDataUri: string;
+  shotMenuDataUri: string;
   dishBakarMaduDataUri: string;
   dishPaketPelajarDataUri: string;
   dishPaketDowerDataUri: string;
   dishChickenKatsuDataUri: string;
   dishTelurDadarDataUri: string;
   dishEsSegerDataUri: string;
+  shotCheckoutQrisDataUri: string;
   ricePutihDataUri: string;
   riceDaunJerukDataUri: string;
+  shotPromoVideoDataUri: string;
+  promoMatahDataUri: string;
+  promoKejuDataUri: string;
+  promoKorekDataUri: string;
+  shotNasiBoxDataUri: string;
+  boxWadahDataUri: string;
+  boxAcaraDataUri: string;
+  shotReservasiDataUri: string;
   facKidsAreaDataUri: string;
   facIndoorAcDataUri: string;
   facMushollaDataUri: string;
   facOpenKitchenDataUri: string;
-  closingDapurKrispiDataUri: string;
-  shotBerandaDataUri: string;
-  shotMenuDataUri: string;
-  shotCheckoutQrisDataUri: string;
-  shotPromoGaleriDataUri: string;
-  shotNasiBoxDataUri: string;
-  shotReservasiDataUri: string;
   shotLokasiDataUri: string;
   shotContactDataUri: string;
+  offlinePackagingMenuDataUri: string;
+  offlinePaketSpesialDataUri: string;
+  techKarageDataUri: string;
+  techDimsumDataUri: string;
+  techKopiSusuDataUri: string;
+  closingDapurKrispiDataUri: string;
+  closingMieGeprekDataUri: string;
+  closingTehTarikDataUri: string;
 }
 
 function escapeHtml(text: string): string {
@@ -151,7 +170,9 @@ function renderRunningHeader(chapterLabel: string, pageNum: number, totalPages: 
   return `
   <header class="running-header">
     <div class="rh-left">
-      <span class="rh-dot"></span>
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#C81E1E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+      </svg>
       <span>GEPREK AJA · MANUAL PENGGUNA</span>
     </div>
     <div class="rh-center">${escapeHtml(chapterLabel)}</div>
@@ -172,7 +193,7 @@ function renderBrowserShot(
   urlText: string,
   figNumber: string,
   caption: string,
-  heightMm = 104
+  heightMm = 100
 ): string {
   const imgTag = dataUri
     ? `<img src="${dataUri}" alt="${escapeHtml(caption)}" />`
@@ -296,11 +317,11 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   }
   :root {
     --paper: #FAF7F2;
-    --paper-soft: #F5EFE6;
+    --paper-soft: #F4EDE2;
     --card: #FFFFFF;
     --ink: #1E1915;
     --muted: #5B5149;
-    --border: #E5D9C8;
+    --border: #E2D5C2;
     --crimson: #C81E1E;
     --crimson-deep: #991B1B;
     --ember: #EA580C;
@@ -313,15 +334,15 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     background: #E9E2D8;
     color: var(--ink);
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    font-size: 9.4pt;
-    line-height: 1.5;
+    font-size: 9.2pt;
+    line-height: 1.48;
   }
   .book-page {
     width: 210mm;
     height: 297mm;
     background:
-      radial-gradient(circle at 92% 8%, rgba(217, 119, 6, 0.045) 0%, transparent 36%),
-      radial-gradient(circle at 12% 94%, rgba(200, 30, 30, 0.035) 0%, transparent 38%),
+      radial-gradient(circle at 92% 8%, rgba(217, 119, 6, 0.05) 0%, transparent 36%),
+      radial-gradient(circle at 12% 94%, rgba(200, 30, 30, 0.04) 0%, transparent 38%),
       var(--paper);
     position: relative;
     overflow: hidden;
@@ -337,6 +358,7 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     break-after: auto;
   }
 
+  /* Spine gradient ribbon */
   .book-page::before {
     content: '';
     position: absolute;
@@ -354,7 +376,7 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     right: 9mm;
     bottom: 8.5mm;
     left: 12mm;
-    border: 0.8pt solid #E2D4C0;
+    border: 0.8pt solid #DFD0BC;
     border-radius: 3mm;
     pointer-events: none;
     z-index: 1;
@@ -362,16 +384,16 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   .page-frame::after {
     content: '';
     position: absolute;
-    inset: 1.4mm;
-    border: 0.45pt dashed rgba(217, 119, 6, 0.36);
+    inset: 1.3mm;
+    border: 0.45pt dashed rgba(217, 119, 6, 0.35);
     border-radius: 2mm;
   }
 
   .running-header {
     position: relative;
     z-index: 3;
-    margin: 11mm 14mm 0 17mm;
-    padding-bottom: 2.1mm;
+    margin: 10.8mm 14mm 0 17mm;
+    padding-bottom: 1.9mm;
     border-bottom: 1pt solid var(--border);
     display: flex;
     align-items: center;
@@ -389,14 +411,6 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     font-weight: 700;
     color: var(--crimson);
   }
-  .rh-dot {
-    width: 5px;
-    height: 5px;
-    border-radius: 99px;
-    background: var(--ember);
-    display: inline-block;
-    flex-shrink: 0;
-  }
   .rh-center {
     font-family: 'Playfair Display', serif;
     font-style: italic;
@@ -411,24 +425,22 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     background: var(--card);
     border: 0.6pt solid var(--border);
     padding: 0.8px 7px;
-    border-radius: 99px;
+    border-radius: 1.4mm;
   }
 
   .running-footer {
     position: relative;
     z-index: 3;
-    margin: 0 14mm 10.5mm 17mm;
-    padding-top: 2.2mm;
+    margin: 0 14mm 10.2mm 17mm;
+    padding-top: 2mm;
     border-top: 1pt solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 7.2pt;
+    font-size: 7.1pt;
     color: var(--muted);
   }
-  .rf-left {
-    font-weight: 500;
-  }
+  .rf-left { font-weight: 500; }
   .rf-right {
     font-family: 'JetBrains Mono', monospace;
     font-size: 6.9pt;
@@ -440,36 +452,36 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     position: relative;
     z-index: 3;
     flex: 1;
-    padding: 3.8mm 14mm 3mm 17mm;
+    padding: 3.4mm 14mm 2.8mm 17mm;
     display: flex;
     flex-direction: column;
-    gap: 3.3mm;
+    gap: 3mm;
   }
 
   .font-display { font-family: 'Bricolage Grotesque', sans-serif; }
   .font-editorial { font-family: 'Playfair Display', Georgia, serif; font-style: italic; }
-  .font-mono { font-family: 'JetBrains Mono', monospace; }
+  .font-mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
 
   .chapter-head {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: 10px;
-    border-bottom: 1.5pt solid var(--ink);
-    padding-bottom: 2.4mm;
+    border-bottom: 1.4pt solid var(--ink);
+    padding-bottom: 2.1mm;
   }
   .chapter-kicker {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 7.3pt;
+    font-size: 7.1pt;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.08em;
     color: var(--leaf);
-    margin: 0 0 1mm;
+    margin: 0 0 0.8mm;
   }
   .chapter-title {
     font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 17pt;
+    font-size: 16.5pt;
     font-weight: 800;
     line-height: 1.12;
     margin: 0;
@@ -485,9 +497,9 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     font-family: 'Playfair Display', serif;
     font-style: italic;
     font-weight: 700;
-    font-size: 24pt;
-    line-height: 0.9;
-    color: rgba(200, 30, 30, 0.22);
+    font-size: 23pt;
+    line-height: 0.88;
+    color: rgba(200, 30, 30, 0.24);
     flex-shrink: 0;
   }
 
@@ -506,39 +518,39 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
 
   .card {
     background: var(--card);
-    border: 0.85pt solid var(--border);
-    border-radius: 3mm;
-    padding: 3.4mm 4mm;
+    border: 0.8pt solid var(--border);
+    border-radius: 2.8mm;
+    padding: 3.1mm 3.8mm;
   }
   .card-warm {
     background: var(--paper-soft);
-    border: 0.85pt solid var(--border);
-    border-radius: 3mm;
-    padding: 3.4mm 4mm;
+    border: 0.8pt solid var(--border);
+    border-radius: 2.8mm;
+    padding: 3.1mm 3.8mm;
   }
 
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3.4mm; }
-  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
-  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.6mm; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3.2mm; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.8mm; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.4mm; }
 
   .browser-frame {
     background: #FFFFFF;
-    border: 1pt solid #D9C9B3;
-    border-radius: 3.2mm;
+    border: 0.9pt solid #D9C9B3;
+    border-radius: 3mm;
     overflow: hidden;
     margin: 0;
-    box-shadow: 0 3px 10px rgba(30, 25, 21, 0.06);
+    box-shadow: 0 3px 10px rgba(30, 25, 21, 0.055);
   }
   .bf-chrome {
     background: #F4EDE2;
-    border-bottom: 0.8pt solid #E2D5C2;
-    padding: 2mm 3.4mm;
+    border-bottom: 0.75pt solid #E2D5C2;
+    padding: 1.7mm 3.2mm;
     display: flex;
     align-items: center;
-    gap: 3mm;
+    gap: 2.8mm;
   }
-  .bf-dots { display: flex; gap: 1.4mm; }
-  .bf-dots span { width: 2.2mm; height: 2.2mm; border-radius: 99px; display: inline-block; }
+  .bf-dots { display: flex; gap: 1.3mm; }
+  .bf-dots span { width: 2mm; height: 2mm; border-radius: 99px; display: inline-block; }
   .bf-dots .d-red { background: #EF4444; }
   .bf-dots .d-amber { background: #F59E0B; }
   .bf-dots .d-green { background: #22C55E; }
@@ -546,10 +558,10 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     flex: 1;
     background: #FFFFFF;
     border: 0.6pt solid #E2D5C2;
-    border-radius: 1.4mm;
-    padding: 0.6mm 2.8mm;
+    border-radius: 1.3mm;
+    padding: 0.45mm 2.5mm;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 7.2pt;
+    font-size: 7pt;
     color: #5B5149;
   }
   .bf-screen {
@@ -576,37 +588,37 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   }
   .bf-caption {
     background: #FCF9F4;
-    border-top: 0.75pt solid #E8DCCB;
-    padding: 1.8mm 3.4mm;
+    border-top: 0.7pt solid #E8DCCB;
+    padding: 1.6mm 3.2mm;
     display: flex;
     align-items: center;
-    gap: 2.4mm;
-    font-size: 7.9pt;
+    gap: 2.2mm;
+    font-size: 7.7pt;
     color: var(--ink);
   }
   .fig-badge {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 6.9pt;
+    font-size: 6.7pt;
     font-weight: 700;
     background: var(--crimson);
     color: #fff;
-    padding: 0.5mm 2.1mm;
-    border-radius: 1.3mm;
+    padding: 0.45mm 1.9mm;
+    border-radius: 1.2mm;
     letter-spacing: 0.04em;
     flex-shrink: 0;
   }
 
-  .step-item { display: flex; gap: 2.6mm; align-items: flex-start; }
+  .step-item { display: flex; gap: 2.4mm; align-items: flex-start; }
   .step-num {
     flex-shrink: 0;
-    width: 5.8mm;
-    height: 5.8mm;
+    width: 5.5mm;
+    height: 5.5mm;
     border-radius: 99px;
     background: var(--crimson);
     color: #fff;
     font-family: 'Bricolage Grotesque', sans-serif;
     font-weight: 800;
-    font-size: 8.2pt;
+    font-size: 7.8pt;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -618,7 +630,7 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   table.book-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 7.9pt;
+    font-size: 7.7pt;
     background: #fff;
     border: 0.8pt solid var(--border);
     border-radius: 2mm;
@@ -630,53 +642,61 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     text-align: left;
     font-family: 'Bricolage Grotesque', sans-serif;
     font-weight: 700;
-    padding: 1.8mm 2.5mm;
-    font-size: 7.7pt;
+    padding: 1.5mm 2.3mm;
+    font-size: 7.5pt;
   }
   table.book-table td {
-    padding: 1.7mm 2.5mm;
+    padding: 1.45mm 2.3mm;
     border-bottom: 0.6pt solid #EDE4D8;
     vertical-align: top;
   }
   table.book-table tr:last-child td { border-bottom: none; }
   table.book-table tr:nth-child(even) td { background: #FDFBF8; }
 
-  .callout {
-    border-left: 3pt solid var(--ember);
-    background: linear-gradient(90deg, #FFF7ED 0%, #FFFFFF 100%);
-    border-top: 0.75pt solid #FED7AA;
-    border-right: 0.75pt solid #FED7AA;
-    border-bottom: 0.75pt solid #FED7AA;
-    border-radius: 0 2.5mm 2.5mm 0;
-    padding: 2.7mm 3.6mm;
-    font-size: 8.3pt;
+  /* Editorial Boxed Callout (All-around hairline frame + SVG badge, zero thick left stripe) */
+  .editorial-note {
+    background: linear-gradient(135deg, #FFFDF9 0%, #FFF7ED 100%);
+    border: 0.85pt solid #F3D1AE;
+    border-radius: 2.6mm;
+    padding: 2.5mm 3.4mm;
+    display: flex;
+    gap: 2.8mm;
+    align-items: flex-start;
+    font-size: 8.1pt;
   }
-  .callout-green {
-    border-left: 3pt solid var(--leaf);
-    background: linear-gradient(90deg, #ECFDF5 0%, #FFFFFF 100%);
-    border-top: 0.75pt solid #BBF7D0;
-    border-right: 0.75pt solid #BBF7D0;
-    border-bottom: 0.75pt solid #BBF7D0;
-    border-radius: 0 2.5mm 2.5mm 0;
-    padding: 2.7mm 3.6mm;
-    font-size: 8.3pt;
+  .editorial-note.green {
+    background: linear-gradient(135deg, #F9FEFB 0%, #ECFDF5 100%);
+    border-color: #B7E4C7;
   }
-  .callout-title {
+  .en-icon {
+    width: 6.8mm;
+    height: 6.8mm;
+    border-radius: 1.8mm;
+    background: var(--ember);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.3mm;
+  }
+  .editorial-note.green .en-icon { background: var(--leaf); }
+  .en-title {
     font-family: 'Bricolage Grotesque', sans-serif;
     font-weight: 800;
-    font-size: 8.9pt;
-    margin-bottom: 0.7mm;
-    display: block;
+    font-size: 8.7pt;
     color: var(--ink);
+    display: block;
+    margin-bottom: 0.5mm;
   }
 
   .ornament-rule {
     display: flex;
     align-items: center;
     gap: 3mm;
-    margin: 0.8mm 0;
+    margin: 0.6mm 0;
     color: var(--gold);
-    font-size: 8.8pt;
+    font-size: 8.5pt;
   }
   .ornament-rule::before,
   .ornament-rule::after {
@@ -689,91 +709,85 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   /* Cover Page */
   .cover-page {
     background:
-      radial-gradient(circle at 86% 14%, rgba(234, 88, 12, 0.085) 0%, transparent 40%),
-      radial-gradient(circle at 14% 86%, rgba(22, 101, 52, 0.07) 0%, transparent 42%),
+      radial-gradient(circle at 86% 14%, rgba(234, 88, 12, 0.09) 0%, transparent 40%),
+      radial-gradient(circle at 14% 86%, rgba(22, 101, 52, 0.08) 0%, transparent 42%),
       linear-gradient(165deg, #FFFDF9 0%, #FAF7F2 60%, #F4ECE0 100%);
   }
   .cover-inner {
     position: relative;
     z-index: 3;
     flex: 1;
-    margin: 10mm 12mm 10mm 15mm;
+    margin: 9.5mm 11.5mm 9.5mm 14.5mm;
     border: 1.4pt solid var(--ink);
     border-radius: 4mm;
-    padding: 9mm 10mm;
+    padding: 7.5mm 9mm;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    background: rgba(255, 255, 255, 0.62);
+    background: rgba(255, 255, 255, 0.68);
   }
   .cover-inner::before {
     content: '';
     position: absolute;
-    inset: 2.2mm;
+    inset: 2mm;
     border: 0.6pt solid #D97706;
     border-radius: 2.5mm;
     pointer-events: none;
   }
   .cover-corner {
     position: absolute;
-    width: 7mm;
-    height: 7mm;
+    width: 6.5mm;
+    height: 6.5mm;
     border-color: var(--crimson);
     border-style: solid;
     pointer-events: none;
   }
-  .cc-tl { top: 4.5mm; left: 4.5mm; border-width: 1.8pt 0 0 1.8pt; }
-  .cc-tr { top: 4.5mm; right: 4.5mm; border-width: 1.8pt 1.8pt 0 0; }
-  .cc-bl { bottom: 4.5mm; left: 4.5mm; border-width: 0 0 1.8pt 1.8pt; }
-  .cc-br { bottom: 4.5mm; right: 4.5mm; border-width: 0 1.8pt 1.8pt 0; }
+  .cc-tl { top: 4mm; left: 4mm; border-width: 1.7pt 0 0 1.7pt; }
+  .cc-tr { top: 4mm; right: 4mm; border-width: 1.7pt 1.7pt 0 0; }
+  .cc-bl { bottom: 4mm; left: 4mm; border-width: 0 0 1.7pt 1.7pt; }
+  .cc-br { bottom: 4mm; right: 4mm; border-width: 0 1.7pt 1.7pt 0; }
 
   .cover-top-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding-bottom: 4.5mm;
+    padding-bottom: 3.5mm;
     border-bottom: 1pt solid var(--border);
   }
-  .cover-brand {
-    display: flex;
-    align-items: center;
-    gap: 3.4mm;
-  }
+  .cover-brand { display: flex; align-items: center; gap: 3.2mm; }
   .cover-brand img {
-    width: 14mm;
-    height: 14mm;
+    width: 13mm;
+    height: 13mm;
     object-fit: contain;
-    border-radius: 2.8mm;
+    border-radius: 2.5mm;
     background: #fff;
     border: 0.8pt solid var(--border);
-    padding: 1.2mm;
+    padding: 1mm;
   }
   .cover-edition {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 7.4pt;
+    font-size: 7.2pt;
     font-weight: 700;
     color: var(--leaf);
     background: #ECFDF5;
-    border: 0.8pt solid #A7F3D0;
-    padding: 1.6mm 3.4mm;
-    border-radius: 99px;
+    border: 0.75pt solid #A7F3D0;
+    padding: 1.4mm 3mm;
+    border-radius: 1.5mm;
   }
-  .cover-title-block {
-    padding: 5.5mm 0 4.5mm;
-  }
+  .cover-title-block { padding: 4mm 0 3.2mm; }
   .cover-tag {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 8.2pt;
+    font-size: 7.8pt;
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.13em;
     color: var(--ember);
-    margin-bottom: 2.8mm;
+    margin-bottom: 2mm;
   }
   .cover-h1 {
     font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 32pt;
+    font-size: 30pt;
     font-weight: 800;
-    line-height: 1.05;
+    line-height: 1.04;
     margin: 0;
     color: var(--ink);
   }
@@ -784,43 +798,43 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     font-weight: 700;
   }
   .cover-subtitle {
-    margin-top: 3.4mm;
-    font-size: 10.2pt;
+    margin-top: 2.6mm;
+    font-size: 9.6pt;
     color: var(--muted);
     max-width: 152mm;
-    line-height: 1.56;
+    line-height: 1.5;
   }
-  .cover-hero-photo {
+
+  .cover-photo-card {
     position: relative;
-    border-radius: 3.5mm;
+    border-radius: 3mm;
     overflow: hidden;
-    border: 1pt solid var(--border);
-    height: 92mm;
+    border: 0.9pt solid var(--border);
     background: #1E1915;
   }
-  .cover-hero-photo img {
+  .cover-photo-card img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
   }
-  .cover-hero-caption {
+  .photo-scrim-caption {
     position: absolute;
-    left: 3.2mm;
-    bottom: 3.2mm;
-    background: rgba(30, 25, 21, 0.88);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(180deg, transparent 0%, rgba(20, 16, 12, 0.85) 100%);
     color: #fff;
-    padding: 1.5mm 3.4mm;
-    border-radius: 1.8mm;
-    font-size: 7.8pt;
+    padding: 4.5mm 3mm 2.2mm;
+    font-size: 7.5pt;
     font-weight: 600;
   }
 
   .author-plaque {
     background: var(--ink);
     color: #FAF7F2;
-    border-radius: 3.2mm;
-    padding: 5.2mm 6mm;
+    border-radius: 3mm;
+    padding: 4.5mm 5.5mm;
     border: 1.1pt solid #D97706;
     display: grid;
     grid-template-columns: 1.25fr 0.75fr;
@@ -829,23 +843,23 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   }
   .ap-label {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 7.2pt;
-    letter-spacing: 0.12em;
+    font-size: 7pt;
+    letter-spacing: 0.11em;
     color: #FDBA74;
     text-transform: uppercase;
-    margin-bottom: 1mm;
+    margin-bottom: 0.8mm;
   }
   .ap-name {
     font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 16pt;
+    font-size: 15.5pt;
     font-weight: 800;
     letter-spacing: 0.02em;
     color: #FFFFFF;
     margin: 0;
   }
   .ap-meta {
-    margin-top: 1.1mm;
-    font-size: 8.8pt;
+    margin-top: 1mm;
+    font-size: 8.5pt;
     color: #FDE68A;
     font-weight: 600;
   }
@@ -856,59 +870,58 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   }
   .ap-nim {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 13pt;
+    font-size: 12.6pt;
     font-weight: 700;
     color: #FFFFFF;
   }
   .ap-uni {
     font-family: 'Playfair Display', serif;
     font-style: italic;
-    font-size: 9.2pt;
+    font-size: 9pt;
     color: #FED7AA;
-    margin-top: 0.8mm;
+    margin-top: 0.6mm;
   }
 
   /* TOC Dotted Leaders */
-  .toc-list { display: flex; flex-direction: column; gap: 1.5mm; }
+  .toc-list { display: flex; flex-direction: column; gap: 1.15mm; }
   .toc-row {
     display: flex;
-    align-items: baseline;
-    gap: 2.3mm;
-    padding: 1.35mm 2.5mm;
+    align-items: center;
+    gap: 2.2mm;
+    padding: 1.05mm 2.3mm;
     background: var(--card);
-    border: 0.75pt solid var(--border);
-    border-radius: 2mm;
+    border: 0.7pt solid var(--border);
+    border-radius: 1.8mm;
   }
   .toc-num {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 7.2pt;
+    font-size: 6.9pt;
     font-weight: 700;
     color: #fff;
     background: var(--crimson);
-    padding: 0.55mm 1.8mm;
-    border-radius: 1.3mm;
-    min-width: 10mm;
+    padding: 0.45mm 1.6mm;
+    border-radius: 1.2mm;
+    min-width: 9.5mm;
     text-align: center;
   }
   .toc-num.intro { background: var(--leaf); }
   .toc-main { flex: 1; min-width: 0; }
-  .toc-title-line { display: flex; align-items: baseline; gap: 2mm; }
+  .toc-title-line { display: flex; align-items: baseline; gap: 1.8mm; }
   .toc-title {
     font-family: 'Bricolage Grotesque', sans-serif;
     font-weight: 700;
-    font-size: 8.7pt;
+    font-size: 8.3pt;
     color: var(--ink);
   }
-  .toc-dots { flex: 1; border-bottom: 1pt dotted #B8A996; margin: 0 1.4mm; }
+  .toc-dots { flex: 1; border-bottom: 0.9pt dotted #B8A996; margin: 0 1.2mm; }
   .toc-page {
     font-family: 'JetBrains Mono', monospace;
     font-weight: 700;
-    font-size: 8.2pt;
+    font-size: 7.8pt;
     color: var(--crimson);
   }
-  .toc-sub { font-size: 7.1pt; color: var(--muted); margin-top: 0.2mm; }
+  .toc-sub { font-size: 6.9pt; color: var(--muted); margin-top: 0.1mm; }
 
-  /* Swatch & Visual Cards */
   .swatch-box {
     border: 0.75pt solid var(--border);
     border-radius: 2.2mm;
@@ -916,23 +929,48 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     background: var(--card);
   }
   .swatch-color { height: 11mm; border-bottom: 0.6pt solid var(--border); }
-  .swatch-meta { padding: 1.5mm 2mm; font-size: 7.3pt; }
+  .swatch-meta { padding: 1.5mm 2mm; font-size: 7.2pt; }
   .swatch-name { font-weight: 700; color: var(--ink); display: block; }
-  .swatch-hex { font-family: 'JetBrains Mono', monospace; color: var(--muted); font-size: 6.9pt; }
+  .swatch-hex { font-family: 'JetBrains Mono', monospace; color: var(--muted); font-size: 6.8pt; }
 
-  .pill-tag {
-    display: inline-block;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 7pt;
-    font-weight: 700;
-    padding: 0.5mm 2mm;
-    border-radius: 1.3mm;
-    background: var(--paper-soft);
-    border: 0.6pt solid var(--border);
-    color: var(--ink);
+  .photo-tile {
+    position: relative;
+    border-radius: 2.4mm;
+    overflow: hidden;
+    border: 0.8pt solid var(--border);
+    background: #1E1915;
+  }
+  .photo-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
 
   .dish-card {
+    background: #FFFFFF;
+    border: 0.85pt solid var(--border);
+    border-radius: 2.6mm;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .dish-card img {
+    width: 100%;
+    height: 40mm;
+    object-fit: cover;
+    display: block;
+    border-bottom: 0.7pt solid var(--border);
+  }
+  .dish-card-body {
+    padding: 2.2mm 2.7mm;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9mm;
+    flex: 1;
+  }
+
+  .facility-card {
     background: #FFFFFF;
     border: 0.85pt solid var(--border);
     border-radius: 2.8mm;
@@ -940,48 +978,47 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     display: flex;
     flex-direction: column;
   }
-  .dish-card img {
-    width: 100%;
-    height: 41mm;
-    object-fit: cover;
-    display: block;
+  .facility-card-img-wrap {
+    position: relative;
+    height: 54mm;
+    overflow: hidden;
     border-bottom: 0.7pt solid var(--border);
   }
-  .dish-card-body {
-    padding: 2.3mm 2.8mm;
-    display: flex;
-    flex-direction: column;
-    gap: 1mm;
-    flex: 1;
+  .facility-card-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
   }
+  .facility-corner-num {
+    position: absolute;
+    top: 2.4mm;
+    left: 2.4mm;
+    background: rgba(30, 25, 21, 0.86);
+    color: #fff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 6.8pt;
+    font-weight: 700;
+    padding: 0.8mm 2.2mm;
+    border-radius: 1.4mm;
+  }
+  .facility-card-body { padding: 2.5mm 3mm; }
 
-  .facility-card {
+  .svg-diagram-box {
     background: #FFFFFF;
     border: 0.85pt solid var(--border);
-    border-radius: 3mm;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-  }
-  .facility-card img {
-    width: 100%;
-    height: 55mm;
-    object-fit: cover;
-    display: block;
-    border-bottom: 0.7pt solid var(--border);
-  }
-  .facility-card-body {
-    padding: 2.6mm 3.2mm;
+    border-radius: 2.8mm;
+    padding: 2.5mm 3.2mm;
   }
 
   ul.clean-list {
     margin: 0;
-    padding-left: 4.5mm;
+    padding-left: 4.2mm;
     display: flex;
     flex-direction: column;
-    gap: 1.1mm;
+    gap: 1mm;
   }
-  ul.clean-list li { font-size: 8.3pt; color: var(--muted); }
+  ul.clean-list li { font-size: 8pt; color: var(--muted); }
   ul.clean-list li strong { color: var(--ink); }
 
   @media print {
@@ -1008,7 +1045,7 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
             <div class="font-display" style="font-size:13.5pt;font-weight:800;color:#1E1915;line-height:1.1;">
               GEPREK <span style="color:#C81E1E;">AJA</span>
             </div>
-            <div style="font-size:8.2pt;color:#5B5149;font-weight:600;">
+            <div style="font-size:8.1pt;color:#5B5149;font-weight:600;">
               Kuliner Ayam Geprek &amp; Sambal Ulek Segar · Wonogiri
             </div>
           </div>
@@ -1023,15 +1060,42 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
           <span class="italic-serif">Website</span> Geprek Aja
         </h1>
         <p class="cover-subtitle">
-          Buku petunjuk visual yang membahas tuntas setiap halaman website, etalase sajian favorit, fasilitas keluarga, sistem transaksi digital, hingga layanan pengaduan pelanggan secara berurutan.
+          Buku petunjuk berilustrasi lengkap yang mengulas setiap halaman website, ragam hidangan, fasilitas outlet keluarga, transaksi digital QRIS, hingga layanan pengaduan pelanggan.
         </p>
       </div>
 
-      <div class="cover-hero-photo">
-        <img src="${assets.coverCulinaryDataUri}" alt="Sajian Ayam Geprek & Sambal Cobek Ulek Geprek Aja" />
-        <div class="cover-hero-caption">
-          Racikan Sambal Cobek Ulek Dadakan &amp; Ayam Geprek Krispi
+      <div style="display:flex;flex-direction:column;gap:3mm;">
+        <div class="cover-photo-card" style="height:75mm;">
+          <img src="${assets.coverOutletDataUri}" alt="Tampak depan dan suasana makan di outlet Geprek Aja Wonogiri" />
+          <div class="photo-scrim-caption">
+            Suasana Hangat Outlet Geprek Aja Kabupaten Wonogiri — Dine-In Keluarga &amp; Takeaway
+          </div>
         </div>
+        <div class="grid-2" style="gap:3mm;">
+          <div class="cover-photo-card" style="height:42mm;">
+            <img src="${assets.coverPaketHematDataUri}" alt="Paket Ayam Geprek dan Es Teh Manis di Meja Kayu Hangat" />
+            <div class="photo-scrim-caption">Paket Ayam Geprek Hangat &amp; Es Teh Manis</div>
+          </div>
+          <div class="cover-photo-card" style="height:42mm;">
+            <img src="${assets.coverMozzaDataUri}" alt="Ayam Geprek Mozza Keju Lumer" />
+            <div class="photo-scrim-caption">Ayam Geprek Mozza Keju Lumer Torch</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);background:#FFFDF9;border:0.8pt solid #E2D5C2;border-radius:2.6mm;padding:2.6mm 3mm;gap:2mm;text-align:center;">
+      <div style="border-right:0.6pt solid #E2D5C2;padding-right:2mm;">
+        <div class="font-mono" style="font-size:6.8pt;font-weight:700;color:#C81E1E;">CAKUPAN PANDUAN</div>
+        <div class="font-display" style="font-size:8.9pt;font-weight:800;color:#1E1915;margin-top:0.3mm;">16 Halaman Berilustrasi</div>
+      </div>
+      <div style="border-right:0.6pt solid #E2D5C2;padding-right:2mm;">
+        <div class="font-mono" style="font-size:6.8pt;font-weight:700;color:#EA580C;">KATALOG &amp; LAYANAN</div>
+        <div class="font-display" style="font-size:8.9pt;font-weight:800;color:#1E1915;margin-top:0.3mm;">27 Menu · 3 Cabang</div>
+      </div>
+      <div>
+        <div class="font-mono" style="font-size:6.8pt;font-weight:700;color:#166534;">TRANSAKSI &amp; MODE</div>
+        <div class="font-display" style="font-size:8.9pt;font-weight:800;color:#1E1915;margin-top:0.3mm;">QRIS, Reservasi &amp; Offline</div>
       </div>
     </div>
 
@@ -1042,7 +1106,7 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
         <div class="ap-meta">Pengembang &amp; Penulis Dokumentasi Sistem</div>
       </div>
       <div class="ap-right">
-        <div class="ap-label" style="margin-bottom:0.5mm;">NIM Mahasiswa</div>
+        <div class="ap-label" style="margin-bottom:0.4mm;">NIM Mahasiswa</div>
         <div class="ap-nim">${escapeHtml(MANUAL_BOOK_AUTHOR.nim)}</div>
         <div class="ap-uni">${escapeHtml(MANUAL_BOOK_AUTHOR.university)}</div>
       </div>
@@ -1057,22 +1121,38 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   <main class="page-body">
     <div class="chapter-head">
       <div>
-        <p class="chapter-kicker">Bagian Awal · Prakata &amp; Standar Visual</p>
+        <p class="chapter-kicker">Bagian Awal · Prakata, Maskot &amp; Standar Visual</p>
         <h2 class="chapter-title">Kata <span class="accent">Pengantar</span> &amp; Sistem Desain</h2>
       </div>
       <span class="chapter-numeral">i</span>
     </div>
 
-    <div class="card">
-      <p class="drop-cap" style="font-size:9.2pt;color:#2E2620;">
-        Puji syukur ke hadirat Tuhan Yang Maha Esa atas tersusunnya dokumen <strong>Manual Book Website Geprek Aja</strong>. Buku panduan edisi 16 halaman ini dirancang sebagai pegangan resmi bagi pengelola cabang, staf kasir, dan pelanggan agar setiap fitur website dapat dimanfaatkan secara optimal dan konsisten.
-      </p>
-      <p style="font-size:8.9pt;color:#5B5149;margin-top:2.2mm;">
-        Setiap bab disusun berurutan sesuai alur kunjungan nyata—dimulai dari etalase depan, pemilihan menu dan paket favorit, transaksi pembayaran digital, pemesanan nasi kotak acara, reservasi kursi keluarga, pencarian lokasi cabang, hingga penanganan komplain layanan.
-      </p>
-      <div style="margin-top:3mm;padding-top:2.4mm;border-top:0.6pt dashed #D6C7B2;display:flex;justify-content:space-between;align-items:center;font-size:8.3pt;">
-        <span class="font-editorial" style="font-size:9.8pt;color:#C81E1E;">“Kuliner hangat yang rapi di meja, jernih dan ramah di layar.”</span>
-        <span style="font-weight:700;color:#1E1915;">Wonogiri, 2026</span>
+    <div style="display:grid;grid-template-columns:1.35fr 0.65fr;gap:3.2mm;align-items:stretch;">
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <p class="drop-cap" style="font-size:8.9pt;color:#2E2620;">
+            Puji syukur ke hadirat Tuhan Yang Maha Esa atas tersusunnya dokumen <strong>Manual Book Website Geprek Aja</strong>. Edisi lengkap 16 halaman ini disusun sebagai panduan visual bagi pengelola cabang, staf kasir, serta pelanggan agar seluruh fitur layanan digital dimanfaatkan secara optimal.
+          </p>
+          <p style="font-size:8.5pt;color:#5B5149;margin-top:2mm;">
+            Setiap bab tersusun selaras dengan perjalanan kunjungan nyata—dari etalase depan, pemilihan menu dan level sambal, pembayaran digital QRIS, pemesanan nasi kotak acara, reservasi meja, pencarian lokasi satelit, hingga pengaduan layanan.
+          </p>
+        </div>
+        <div style="margin-top:2.4mm;padding-top:2mm;border-top:0.6pt dashed #D6C7B2;display:flex;justify-content:space-between;align-items:center;font-size:8pt;">
+          <span class="font-editorial" style="font-size:9.3pt;color:#C81E1E;">“Kuliner hangat yang rapi di meja, jernih di layar.”</span>
+          <span style="font-weight:700;color:#1E1915;">Wonogiri, 2026</span>
+        </div>
+      </div>
+
+      <div class="card-warm" style="padding:2.4mm;display:flex;flex-direction:column;justify-content:space-between;">
+        <div class="photo-tile" style="height:46mm;">
+          <img src="${assets.prefaceMascotDataUri}" alt="Maskot Resmi Ayam Ceria Geprek Aja" />
+          <div class="photo-scrim-caption" style="font-size:6.8pt;padding:3mm 2mm 1.5mm;">
+            Maskot Resmi Ayam Ceria
+          </div>
+        </div>
+        <div style="margin-top:1.8mm;font-size:7.3pt;color:#5B5149;line-height:1.35;">
+          <strong style="color:#1E1915;">Ikon Sambutan Interaktif:</strong> Menyapa tamu di Beranda serta pintasan promo mengambang.
+        </div>
       </div>
     </div>
 
@@ -1080,7 +1160,7 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
 
     <div class="grid-2">
       <div class="card-warm">
-        <h3 class="font-display" style="margin:0 0 2mm;font-size:10.2pt;color:#1E1915;">Identitas Penyusun &amp; Proyek</h3>
+        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.8pt;color:#1E1915;">Identitas Penyusun &amp; Proyek</h3>
         <table class="book-table">
           <tbody>
             <tr><td><strong>Nama Penyusun</strong></td><td class="font-mono">${escapeHtml(MANUAL_BOOK_AUTHOR.name)}</td></tr>
@@ -1088,32 +1168,32 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
             <tr><td><strong>Perguruan Tinggi</strong></td><td><strong>${escapeHtml(MANUAL_BOOK_AUTHOR.university)}</strong></td></tr>
             <tr><td><strong>Cakupan Layanan</strong></td><td>6 Halaman Web &amp; 6 Halaman Offline</td></tr>
             <tr><td><strong>Wilayah Outlet</strong></td><td>Kabupaten Wonogiri, Jawa Tengah</td></tr>
-            <tr><td><strong>Tahun Terbit</strong></td><td>Edisi Lengkap 2026 (16 Halaman A4)</td></tr>
+            <tr><td><strong>Edisi Dokumen</strong></td><td>Edisi Visual 2026 (16 Halaman A4)</td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="card">
-        <h3 class="font-display" style="margin:0 0 2mm;font-size:10.2pt;color:#1E1915;">Pasangan Tipografi Estetik</h3>
-        <div style="display:flex;flex-direction:column;gap:2mm;">
-          <div style="padding:1.8mm 2.5mm;background:#FAF7F2;border:0.6pt solid #E5D9C8;border-radius:1.8mm;">
-            <span class="pill-tag">Display · Judul Utama</span>
-            <div class="font-display" style="font-size:12pt;font-weight:800;margin-top:0.6mm;">Bricolage Grotesque</div>
+        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.8pt;color:#1E1915;">Pasangan Tipografi Estetik</h3>
+        <div style="display:flex;flex-direction:column;gap:1.8mm;">
+          <div style="padding:1.6mm 2.3mm;background:#FAF7F2;border:0.6pt solid #E2D5C2;border-radius:1.8mm;">
+            <span class="font-mono" style="font-size:6.6pt;color:#166534;font-weight:700;">DISPLAY · JUDUL UTAMA</span>
+            <div class="font-display" style="font-size:11.8pt;font-weight:800;margin-top:0.3mm;">Bricolage Grotesque</div>
           </div>
-          <div style="padding:1.8mm 2.5mm;background:#FAF7F2;border:0.6pt solid #E5D9C8;border-radius:1.8mm;">
-            <span class="pill-tag">Editorial · Aksen &amp; Kutipan</span>
-            <div class="font-editorial" style="font-size:12pt;color:#C81E1E;margin-top:0.6mm;">Playfair Display Italic</div>
+          <div style="padding:1.6mm 2.3mm;background:#FAF7F2;border:0.6pt solid #E2D5C2;border-radius:1.8mm;">
+            <span class="font-mono" style="font-size:6.6pt;color:#EA580C;font-weight:700;">EDITORIAL · AKSEN &amp; KUTIPAN</span>
+            <div class="font-editorial" style="font-size:11.8pt;color:#C81E1E;margin-top:0.3mm;">Playfair Display Italic</div>
           </div>
-          <div style="padding:1.8mm 2.5mm;background:#FAF7F2;border:0.6pt solid #E5D9C8;border-radius:1.8mm;">
-            <span class="pill-tag">Body &amp; Angka · Plus Jakarta &amp; JetBrains Mono</span>
-            <div style="font-size:8.1pt;color:#5B5149;margin-top:0.6mm;">Keterbacaan bersih berpadu angka tabular <span class="font-mono" style="color:#1E1915;">Rp 26.000</span></div>
+          <div style="padding:1.6mm 2.3mm;background:#FAF7F2;border:0.6pt solid #E2D5C2;border-radius:1.8mm;">
+            <span class="font-mono" style="font-size:6.6pt;color:#5B5149;font-weight:700;">BODY &amp; ANGKA · PLUS JAKARTA &amp; JETBRAINS MONO</span>
+            <div style="font-size:8pt;color:#5B5149;margin-top:0.3mm;">Keterbacaan bersih berpadu angka tabular <span class="font-mono" style="color:#1E1915;">Rp 26.000</span></div>
           </div>
         </div>
       </div>
     </div>
 
     <div>
-      <h3 class="font-display" style="margin:0 0 2mm;font-size:10pt;color:#1E1915;">Palet Warna Identitas Buku &amp; Website</h3>
+      <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.6pt;color:#1E1915;">Palet Warna Identitas Buku &amp; Website</h3>
       <div class="grid-4">
         <div class="swatch-box">
           <div class="swatch-color" style="background:#FAF7F2;"></div>
@@ -1134,20 +1214,35 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
       </div>
     </div>
   </main>
-  ${renderRunningFooter('Prakata & Identitas Penyusun')}
+  ${renderRunningFooter('Prakata, Maskot & Sistem Visual')}
 </section>
 
 <!-- ==================== HALAMAN 3: DAFTAR ISI & PANDUAN BACA ==================== -->
 <section class="book-page">
   <div class="page-frame"></div>
-  ${renderRunningHeader('Daftar Isi & Panduan Baca', 3, totalPages)}
+  ${renderRunningHeader('Daftar Isi & Peta Alur Penggunaan', 3, totalPages)}
   <main class="page-body">
     <div class="chapter-head">
       <div>
-        <p class="chapter-kicker">Navigasi Buku · Struktur 16 Lembar</p>
+        <p class="chapter-kicker">Navigasi Buku · Struktur 16 Lembar Berilustrasi</p>
         <h2 class="chapter-title">Daftar <span class="accent">Isi</span> &amp; Peta Panduan</h2>
       </div>
       <span class="chapter-numeral">ii</span>
+    </div>
+
+    <div class="grid-3" style="gap:2.5mm;">
+      <div class="photo-tile" style="height:21mm;">
+        <img src="${assets.tocLombokIjoDataUri}" alt="Geprek Lombok Ijo" />
+        <div class="photo-scrim-caption" style="font-size:6.8pt;padding:2.5mm 2mm 1.3mm;">Geprek Lombok Ijo</div>
+      </div>
+      <div class="photo-tile" style="height:21mm;">
+        <img src="${assets.tocPedasNagihDataUri}" alt="Geprek Pedas Nagih" />
+        <div class="photo-scrim-caption" style="font-size:6.8pt;padding:2.5mm 2mm 1.3mm;">Geprek Pedas Nagih</div>
+      </div>
+      <div class="photo-tile" style="height:21mm;">
+        <img src="${assets.tocPaketDuoDataUri}" alt="Paket Duo Hemat" />
+        <div class="photo-scrim-caption" style="font-size:6.8pt;padding:2.5mm 2mm 1.3mm;">Paket Duo Berdua</div>
+      </div>
     </div>
 
     <div class="toc-list">
@@ -1167,9 +1262,14 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
       ).join('')}
     </div>
 
-    <div class="callout-green">
-      <span class="callout-title">Cara Membaca Buku Panduan Ini</span>
-      Setiap halaman website mendapat <strong>satu lembar khusus</strong> disertai pratinjau layar berukuran besar, diselingi slide etalase hidangan, fasilitas outlet, arsitektur sistem, serta ditutup dengan Salam Penutup tanpa mengulang gambar atau kalimat yang sama.
+    <div class="editorial-note green">
+      <div class="en-icon">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      </div>
+      <div>
+        <span class="en-title">Cara Membaca Buku Panduan Ini</span>
+        Setiap halaman website memiliki satu lembar khusus disertai pratinjau layar nyata, diselingi slide foto hidangan, fasilitas outlet, diagram operasional, serta diakhiri dengan Salam Penutup tanpa pengulangan gambar maupun kalimat.
+      </div>
     </div>
   </main>
   ${renderRunningFooter('Navigasi Daftar Isi Lengkap')}
@@ -1183,46 +1283,53 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     <div class="chapter-head">
       <div>
         <p class="chapter-kicker">Lembar Khusus 01 · Halaman Utama (#/beranda)</p>
-        <h2 class="chapter-title">Halaman <span class="accent">Beranda</span> &amp; Sajian Pembuka</h2>
+        <h2 class="chapter-title">Halaman <span class="accent">Beranda</span> &amp; Video Pembuka</h2>
       </div>
       <span class="chapter-numeral">01</span>
     </div>
 
     ${renderBrowserShot(
-      assets.shotBerandaDataUri,
-      'geprek-aja.wonogiri/#/beranda',
+      assets.shotBerandaHeroDataUri,
+      'geprek-aja.wonogiri/#/beranda · Bagian Hero Atas',
       'GAMBAR 1.1',
-      'Tampilan awal Halaman Beranda dengan penguji Level 0–5 interaktif, Maskot Ayam Ceria, dan foto tampak depan outlet.',
-      112
+      'Hero Beranda dengan penguji Level 0–5 interaktif, Maskot Ayam Ceria, dan foto tampak depan outlet.',
+      84
     )}
 
-    <div class="grid-2">
-      <div class="card">
-        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.8pt;color:#C81E1E;">Blok Interaktif di Atas Lipatan</h3>
-        <div style="display:flex;flex-direction:column;gap:1.8mm;">
-          <div class="step-item">
-            <span class="step-num">1</span>
-            <div style="font-size:8.2pt;"><strong>Penguji Level Pedas (Lv.0–Lv.5):</strong> Pelanggan langsung mengklik tab level untuk membaca deskripsi pedas sebelum menekan tombol <em>Pesan Menu Sekarang</em>.</div>
-          </div>
-          <div class="step-item">
-            <span class="step-num ember">2</span>
-            <div style="font-size:8.2pt;"><strong>Maskot Interaktif:</strong> Klik tombol <em>Sapa Lagi</em> atau gambar maskot ayam untuk memutar kalimat sambutan ramah khas outlet.</div>
-          </div>
-          <div class="step-item">
-            <span class="step-num green">3</span>
-            <div style="font-size:8.2pt;"><strong>Tautan Cepat Mitra:</strong> Tersedia akses langsung menuju etalase ShopeeFood dan GrabFood selain pemesanan langsung web.</div>
+    <div class="grid-2" style="align-items:stretch;">
+      ${renderBrowserShot(
+        assets.shotBerandaVideoDataUri,
+        'geprek-aja.wonogiri/#/beranda · Seksi Video HD 1',
+        'GAMBAR 1.2',
+        'Pemutar Video HD Pertama (Geprek Mozza, Sambal Matah & Bakar Madu) lengkap kontrol Jeda, Suara & Layar Penuh.',
+        64
+      )}
+
+      <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <h3 class="font-display" style="margin:0 0 2mm;font-size:9.8pt;color:#C81E1E;">Elemen Penting Halaman Beranda</h3>
+          <div style="display:flex;flex-direction:column;gap:2mm;">
+            <div class="step-item">
+              <span class="step-num">1</span>
+              <div style="font-size:7.9pt;"><strong>Penguji Level Pedas:</strong> Tab Lv.0–Lv.5 interaktif untuk melihat deskripsi kepedasan sebelum memesan.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-num ember">2</span>
+              <div style="font-size:7.9pt;"><strong>Cerita &amp; 4 Langkah Pesan:</strong> Alur jelas dari marinasi rempah, cobek dadakan, hingga ambil di kasir.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-num green">3</span>
+              <div style="font-size:7.9pt;"><strong>Video HD &amp; Kartu Pesan Cepat:</strong> Video keju mozzarella di-torch disertai tombol pesan langsung.</div>
+            </div>
+            <div class="step-item">
+              <span class="step-num">4</span>
+              <div style="font-size:7.9pt;"><strong>Testimoni &amp; Plugin Cabang:</strong> Ulasan pelanggan nyata plus pintasan promo mengambang di pojok layar.</div>
+            </div>
           </div>
         </div>
-      </div>
-
-      <div class="card-warm">
-        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.8pt;color:#166534;">Bagian Lanjutan ke Bawah</h3>
-        <ul class="clean-list">
-          <li><strong>Cerita Brand &amp; Alur 4 Langkah:</strong> Menjelaskan marinasi rempah, sambal cobek ulek dadakan, hingga cara pengambilan pesanan di kasir.</li>
-          <li><strong>Cuplikan Video HD Pertama (720p):</strong> Menampilkan lelehan keju mozzarella yang di-torch di atas ayam geprek beserta tombol Jeda, Suara, dan Layar Penuh.</li>
-          <li><strong>Menu Favorit &amp; Testimoni Pelanggan:</strong> Memuat tiga kartu favorit serta ulasan nyata dari keluarga, mahasiswa, dan pekerja.</li>
-          <li><strong>Floating Promo Dock:</strong> Pintasan mengambang di pojok kanan bawah untuk melompat cepat ke promo maupun nasi kotak.</li>
-        </ul>
+        <div style="margin-top:2mm;padding-top:1.8mm;border-top:0.6pt dashed #E2D5C2;font-size:7.4pt;color:#5B5149;">
+          <strong>Mitra Pengantaran:</strong> Terhubung pula ke etalase resmi ShopeeFood dan GrabFood Wonogiri.
+        </div>
       </div>
     </div>
   </main>
@@ -1246,26 +1353,49 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
       assets.shotMenuDataUri,
       'geprek-aja.wonogiri/#/menu',
       'GAMBAR 2.1',
-      'Tampilan Halaman Menu menampilkan filter 4 kategori, panduan level pedas, bundling hemat, serta tombol pilih level & pesan.',
-      106
+      'Halaman Menu memuat filter 4 kategori, panduan level pedas, bundling hemat, serta tombol pilih level & pesan.',
+      98
     )}
+
+    <div class="svg-diagram-box" style="padding:2mm 3mm;">
+      <svg viewBox="0 0 700 44" width="100%" height="auto" role="img" aria-label="Diagram Alur Pemesanan Menu">
+        <rect x="2" y="4" width="154" height="36" rx="7" fill="#FFF7ED" stroke="#F59E0B" stroke-width="1.2"/>
+        <text x="16" y="19" font-family="JetBrains Mono" font-size="8.5" font-weight="700" fill="#EA580C">TAHAP 01</text>
+        <text x="16" y="32" font-family="Bricolage Grotesque" font-size="10.5" font-weight="800" fill="#1E1915">Filter 4 Kategori</text>
+        <path d="M162 22 H178 M173 17 L179 22 L173 27" stroke="#C81E1E" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+        <rect x="184" y="4" width="154" height="36" rx="7" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.2"/>
+        <text x="198" y="19" font-family="JetBrains Mono" font-size="8.5" font-weight="700" fill="#C81E1E">TAHAP 02</text>
+        <text x="198" y="32" font-family="Bricolage Grotesque" font-size="10.5" font-weight="800" fill="#1E1915">Pilih Level 0–5</text>
+        <path d="M344 22 H360 M355 17 L361 22 L355 27" stroke="#C81E1E" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+        <rect x="366" y="4" width="154" height="36" rx="7" fill="#F0FDF4" stroke="#22C55E" stroke-width="1.2"/>
+        <text x="380" y="19" font-family="JetBrains Mono" font-size="8.5" font-weight="700" fill="#166534">TAHAP 03</text>
+        <text x="380" y="32" font-family="Bricolage Grotesque" font-size="10.5" font-weight="800" fill="#1E1915">Atur Potongan &amp; Catatan</text>
+        <path d="M526 22 H542 M537 17 L543 22 L537 27" stroke="#C81E1E" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+        <rect x="548" y="4" width="150" height="36" rx="7" fill="#1E1915"/>
+        <text x="562" y="19" font-family="JetBrains Mono" font-size="8.5" font-weight="700" fill="#FDBA74">TAHAP 04</text>
+        <text x="562" y="32" font-family="Bricolage Grotesque" font-size="10.5" font-weight="800" fill="#FFFFFF">Masuk Keranjang</text>
+      </svg>
+    </div>
 
     <div class="grid-2">
       <div class="card">
-        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.8pt;color:#1E1915;">Pengelompokan ${MENU_ITEMS.length} Item Menu</h3>
+        <h3 class="font-display" style="margin:0 0 1.6mm;font-size:9.6pt;color:#1E1915;">Pengelompokan ${MENU_ITEMS.length} Item Menu</h3>
         <ul class="clean-list">
-          <li><strong>Ayam Geprek (${ayamCount} varian):</strong> Pilihan sambal khas mulai dari Mozza, Lombok Ijo, Pedas Nagih, Matah, Saus Keju, Korek, hingga Bakar Madu.</li>
-          <li><strong>Paket Duo &amp; Hemat (${paketCount} paket):</strong> Paket ekonomis berdua, Paket Spesial, Paket Dower, serta Paket Pelajar bersyarat kartu pelajar/KTM.</li>
-          <li><strong>Olahan &amp; Add-ons (${olahanCount} item):</strong> Tambahan katsu, karage, dimsum kukus, kulit-tahu, telur dadar geprek, dan mie goreng geprek.</li>
-          <li><strong>Minuman (${minumanCount} item):</strong> Es Teh, Le Minerale, Lemon Tea, Es Jeruk, Milo, Teh Tarik, Kopi Gula Aren, dan Es Seger Mbok Sri.</li>
+          <li><strong>Ayam Geprek (${ayamCount} varian):</strong> Mozza, Lombok Ijo, Pedas Nagih, Matah, Saus Keju, Korek, hingga Bakar Madu.</li>
+          <li><strong>Paket Duo &amp; Hemat (${paketCount} paket):</strong> Paket berdua, Paket Spesial, Paket Dower, serta Paket Pelajar bersyarat KTM.</li>
+          <li><strong>Olahan &amp; Add-ons (${olahanCount} item):</strong> Katsu, karage, dimsum kukus, kulit-tahu, telur dadar geprek, dan mie geprek.</li>
+          <li><strong>Minuman (${minumanCount} item):</strong> Es Teh, Le Minerale, Lemon Tea, Es Jeruk, Milo, Teh Tarik, Kopi Aren &amp; Es Mbok Sri.</li>
         </ul>
       </div>
 
       <div>
-        <h3 class="font-display" style="margin:0 0 1.5mm;font-size:9.8pt;color:#1E1915;">Skala Resmi Level Kepedasan (0–5)</h3>
+        <h3 class="font-display" style="margin:0 0 1.4mm;font-size:9.6pt;color:#1E1915;">Skala Resmi Level Kepedasan (0–5)</h3>
         <table class="book-table">
           <thead>
-            <tr><th>Kode</th><th>Tingkat</th><th>Karakteristik Sambal</th><th>Tambahan</th></tr>
+            <tr><th>Kode</th><th>Tingkat</th><th>Karakteristik Sambal</th><th>Biaya</th></tr>
           </thead>
           <tbody>
             ${SPICE_LEVELS.map(
@@ -1298,8 +1428,8 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
       <span class="chapter-numeral">03</span>
     </div>
 
-    <p style="font-size:8.6pt;color:#5B5149;">
-      Selain varian utama di halaman pembuka katalog, website juga menyediakan sajian panggang, paket hemat pelajar, olahan fillet tanpa tulang, pendamping ekonomis, serta minuman pereda pedas berikut ini.
+    <p style="font-size:8.4pt;color:#5B5149;">
+      Selain varian utama di halaman pembuka katalog, website menampilkan sajian panggang, paket hemat pelajar, olahan fillet tanpa tulang, pendamping ekonomis, serta minuman pereda pedas berikut ini.
     </p>
 
     <div class="grid-3">
@@ -1310,20 +1440,25 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
         <img src="${dish.img}" alt="${escapeHtml(dish.name)}" />
         <div class="dish-card-body">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">
-            <span class="font-mono" style="font-size:6.5pt;font-weight:700;color:#EA580C;">${escapeHtml(dish.tag)}</span>
-            <span class="font-mono" style="font-size:7.6pt;font-weight:700;color:#C81E1E;">${escapeHtml(dish.price)}</span>
+            <span class="font-mono" style="font-size:6.4pt;font-weight:700;color:#EA580C;">${escapeHtml(dish.tag)}</span>
+            <span class="font-mono" style="font-size:7.5pt;font-weight:700;color:#C81E1E;">${escapeHtml(dish.price)}</span>
           </div>
-          <div class="font-display" style="font-size:9.3pt;font-weight:800;color:#1E1915;line-height:1.18;">${escapeHtml(dish.name)}</div>
-          <p style="font-size:7.4pt;color:#5B5149;line-height:1.38;">${escapeHtml(dish.desc)}</p>
+          <div class="font-display" style="font-size:9.1pt;font-weight:800;color:#1E1915;line-height:1.18;">${escapeHtml(dish.name)}</div>
+          <p style="font-size:7.3pt;color:#5B5149;line-height:1.36;">${escapeHtml(dish.desc)}</p>
         </div>
       </article>`
         )
         .join('')}
     </div>
 
-    <div class="callout">
-      <span class="callout-title">Kustomisasi Porsi &amp; Potongan Ayam Saat Pemesanan</span>
-      Saat menekan tombol pesan pada setiap menu ayam, jendela kustomisasi mengizinkan pelanggan memilih bagian potongan (Dada / Paha Atas / Paha Bawah), ekstra keju parut atau telur, serta catatan dapur khusus tanpa cabai bagi anak-anak.
+    <div class="editorial-note">
+      <div class="en-icon">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </div>
+      <div>
+        <span class="en-title">Kustomisasi Porsi &amp; Potongan Ayam Saat Pemesanan</span>
+        Jendela kustomisasi mengizinkan pelanggan memilih bagian potongan ayam (Dada / Paha Atas / Paha Bawah), ekstra keju parut atau telur, serta catatan dapur khusus tanpa cabai bagi anak-anak.
+      </div>
     </div>
   </main>
   ${renderRunningFooter('Bab 3 · Etalase Foto Hidangan Asli')}
@@ -1344,32 +1479,32 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
 
     ${renderBrowserShot(
       assets.shotCheckoutQrisDataUri,
-      'geprek-aja.wonogiri/#/menu · Modal Pembayaran QRIS',
+      'geprek-aja.wonogiri/#/menu · Modal QRIS Resmi GEPREK AJA',
       'GAMBAR 4.1',
-      'Jendela pembayaran menampilkan QRIS Standar Nasional, batas waktu 15 menit, tombol unduh QRIS, dan konfirmasi bukti bayar.',
+      'Jendela pembayaran QRIS Standar Nasional (NMID ID1026565859703), batas waktu 15 menit, simpan QR, dan konfirmasi bukti.',
       102
     )}
 
     <div class="grid-2">
       <div class="card">
-        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.7pt;color:#166534;">Opsi Nasi Pendamping di Keranjang</h3>
+        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.6pt;color:#166534;">Opsi Nasi Pendamping di Keranjang</h3>
         <div class="grid-2" style="gap:2.5mm;margin-bottom:2mm;">
-          <div style="border:0.6pt solid #E5D9C8;border-radius:2mm;overflow:hidden;background:#FAF7F2;">
+          <div style="border:0.6pt solid #E2D5C2;border-radius:2mm;overflow:hidden;background:#FAF7F2;">
             <img src="${assets.ricePutihDataUri}" alt="Nasi Putih Pulen Hangat" style="width:100%;height:24mm;object-fit:cover;display:block;" />
-            <div style="padding:1.2mm 2mm;font-size:7.3pt;"><strong>Nasi Putih Pulen</strong> · <span style="color:#166534;font-weight:700;">Termasuk</span></div>
+            <div style="padding:1.2mm 2mm;font-size:7.2pt;"><strong>Nasi Putih Pulen</strong> · <span style="color:#166534;font-weight:700;">Termasuk</span></div>
           </div>
-          <div style="border:0.6pt solid #E5D9C8;border-radius:2mm;overflow:hidden;background:#FAF7F2;">
+          <div style="border:0.6pt solid #E2D5C2;border-radius:2mm;overflow:hidden;background:#FAF7F2;">
             <img src="${assets.riceDaunJerukDataUri}" alt="Nasi Daun Jeruk Wangi" style="width:100%;height:24mm;object-fit:cover;display:block;" />
-            <div style="padding:1.2mm 2mm;font-size:7.3pt;"><strong>Nasi Daun Jeruk</strong> · <span style="color:#EA580C;font-weight:700;">+Rp 3.000</span></div>
+            <div style="padding:1.2mm 2mm;font-size:7.2pt;"><strong>Nasi Daun Jeruk</strong> · <span style="color:#EA580C;font-weight:700;">+Rp 3.000</span></div>
           </div>
         </div>
-        <p style="font-size:7.9pt;color:#5B5149;">
+        <p style="font-size:7.8pt;color:#5B5149;">
           Tersedia tiga jenis layanan: <strong>Ambil Sendiri</strong> (Gratis), <strong>Makan di Sini</strong> (Gratis), atau <strong>Antar Kurir</strong> (+Rp 8.000 flat area sekitar outlet).
         </p>
       </div>
 
       <div class="card-warm">
-        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.7pt;color:#1E1915;">4 Jalur Pembayaran Resmi</h3>
+        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.6pt;color:#1E1915;">4 Jalur Pembayaran Resmi</h3>
         <table class="book-table">
           <thead>
             <tr><th>Saluran</th><th>Nomor &amp; Cara Verifikasi</th></tr>
@@ -1394,44 +1529,61 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   <main class="page-body">
     <div class="chapter-head">
       <div>
-        <p class="chapter-kicker">Lembar Khusus 05 · Bagian Atas Galeri (#/promo)</p>
+        <p class="chapter-kicker">Lembar Khusus 05 · Video Kedua &amp; Promo (#/promo)</p>
         <h2 class="chapter-title">Galeri <span class="accent">Video Kedua</span> &amp; Promo Hemat</h2>
       </div>
       <span class="chapter-numeral">05</span>
     </div>
 
     ${renderBrowserShot(
-      assets.shotPromoGaleriDataUri,
-      'geprek-aja.wonogiri/#/promo',
+      assets.shotPromoVideoDataUri,
+      'geprek-aja.wonogiri/#/promo · Pemutar Video HD Kedua',
       'GAMBAR 5.1',
-      'Halaman Galeri & Promo menampilkan pemutar Video HD kedua (Sambal Matah, Saus Keju & Sambal Korek) dan kartu menu video.',
-      114
+      'Pemutar Video HD kedua di halaman Galeri (Chicken Katsu, Karage & Dimsum Kukus) dengan tombol pesan langsung.',
+      88
     )}
+
+    <div>
+      <h3 class="font-display" style="margin:0 0 1.4mm;font-size:9.3pt;color:#1E1915;">Tiga Menu Sajian Utama dalam Video Galeri</h3>
+      <div class="grid-3" style="gap:2.6mm;">
+        <div class="photo-tile" style="height:26mm;">
+          <img src="${assets.promoMatahDataUri}" alt="Geprek Sambal Matah" />
+          <div class="photo-scrim-caption" style="font-size:7pt;padding:3mm 2.2mm 1.5mm;">Geprek Sambal Matah · Rp 24.000</div>
+        </div>
+        <div class="photo-tile" style="height:26mm;">
+          <img src="${assets.promoKejuDataUri}" alt="Geprek Saus Keju" />
+          <div class="photo-scrim-caption" style="font-size:7pt;padding:3mm 2.2mm 1.5mm;">Geprek Saus Keju · Rp 25.000</div>
+        </div>
+        <div class="photo-tile" style="height:26mm;">
+          <img src="${assets.promoKorekDataUri}" alt="Geprek Sambal Korek" />
+          <div class="photo-scrim-caption" style="font-size:7pt;padding:3mm 2.2mm 1.5mm;">Geprek Sambal Korek · Rp 22.000</div>
+        </div>
+      </div>
+    </div>
 
     <div class="grid-2">
       <div class="card">
-        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.8pt;color:#EA580C;">Cuplikan Video Sajian Galeri</h3>
+        <h3 class="font-display" style="margin:0 0 1.6mm;font-size:9.5pt;color:#EA580C;">Fitur Galeri Foto &amp; Video</h3>
         <ul class="clean-list">
-          <li><strong>Konten Video Unik:</strong> Menampilkan sajian berbeda dari halaman Beranda, yaitu <em>Geprek Sambal Matah</em>, <em>Geprek Saus Keju</em>, dan <em>Geprek Sambal Korek</em>.</li>
-          <li><strong>Kartu Pesan di Bawah Video:</strong> Pengunjung bisa langsung menambahkan tiga hidangan yang tampil di video ke keranjang dengan satu klik.</li>
-          <li><strong>Galeri Dokumentasi Dapur:</strong> Memperlihatkan aktivitas dapur higienis, racikan sambal ulek cobek segar, serta hasil jadi kemasan paket acara.</li>
+          <li><strong>Video Berbeda per Halaman:</strong> Video di Galeri menampilkan ragam olahan Katsu, Karage, Dimsum &amp; Ayam Keju Bites (berbeda dari Video Beranda).</li>
+          <li><strong>Dokumentasi Dapur:</strong> Memperlihatkan proses goreng suhu terkontrol, pengulekan cobek batu, dan pengemasan higienis.</li>
         </ul>
       </div>
 
       <div class="card-warm">
-        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.8pt;color:#166534;">Paket Promo Bundling Hari Ini</h3>
-        <div style="display:flex;flex-direction:column;gap:1.8mm;">
+        <h3 class="font-display" style="margin:0 0 1.6mm;font-size:9.5pt;color:#166534;">Paket Promo Bundling Hari Ini</h3>
+        <div style="display:flex;flex-direction:column;gap:1.5mm;">
           <div class="step-item">
             <span class="step-num">A</span>
-            <div style="font-size:8pt;"><strong>Paket Pedas Nagih + Lemon Tea:</strong> Diskon langsung Rp 4.000 menjadi Rp 26.000.</div>
+            <div style="font-size:7.7pt;"><strong>Pedas Nagih + Lemon Tea:</strong> Hemat Rp 4.000 menjadi Rp 26.000.</div>
           </div>
           <div class="step-item">
             <span class="step-num ember">B</span>
-            <div style="font-size:8pt;"><strong>Paket Mozza Torch + Es Jeruk:</strong> Diskon Rp 4.000 menjadi Rp 30.000.</div>
+            <div style="font-size:7.7pt;"><strong>Mozza Torch + Es Jeruk:</strong> Hemat Rp 4.000 menjadi Rp 30.000.</div>
           </div>
           <div class="step-item">
             <span class="step-num green">C</span>
-            <div style="font-size:8pt;"><strong>Paket Ramah Anak + Es Milo:</strong> Ayam Karage tanpa cabai + Dimsum menjadi Rp 36.000.</div>
+            <div style="font-size:7.7pt;"><strong>Paket Ramah Anak + Milo:</strong> Karage + Dimsum menjadi Rp 36.000.</div>
           </div>
         </div>
       </div>
@@ -1457,31 +1609,42 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
       assets.shotNasiBoxDataUri,
       'geprek-aja.wonogiri/#/promo · Kalkulator Nasi Kotak',
       'GAMBAR 6.1',
-      'Etalase kemasan box kraft, paper bowl, isi nasi bungkus food-grade, beserta kalkulator estimasi harga acara secara langsung.',
-      110
+      'Etalase kemasan box kraft, paper bowl, isi nasi bungkus food-grade, dan kalkulator estimasi harga acara.',
+      84
     )}
+
+    <div class="grid-2" style="gap:2.8mm;">
+      <div class="photo-tile" style="height:29mm;">
+        <img src="${assets.boxWadahDataUri}" alt="Kemasan Box Kraft Food-Grade & Paper Bowl Geprek Aja" />
+        <div class="photo-scrim-caption" style="font-size:7.1pt;padding:3mm 2.4mm 1.5mm;">Wadah Kraft Kokoh, Segel Rapi &amp; Cup Sambal Terpisah</div>
+      </div>
+      <div class="photo-tile" style="height:29mm;">
+        <img src="${assets.boxAcaraDataUri}" alt="Tumpukan Nasi Kotak Acara Siap Kirim" />
+        <div class="photo-scrim-caption" style="font-size:7.1pt;padding:3mm 2.4mm 1.5mm;">Kapasitas 15–500 Kotak/Hari untuk Pengajian, Rapat &amp; Sekolah</div>
+      </div>
+    </div>
 
     <div class="grid-2">
       <div>
-        <h3 class="font-display" style="margin:0 0 1.5mm;font-size:9.7pt;color:#166534;">Daftar Paket &amp; Skema Diskon Otomatis</h3>
+        <h3 class="font-display" style="margin:0 0 1.4mm;font-size:9.5pt;color:#166534;">Daftar Paket &amp; Diskon Otomatis</h3>
         <table class="book-table">
           <thead>
-            <tr><th>Pilihan Paket Box</th><th>Harga Satuan</th><th>Ketentuan Diskon</th></tr>
+            <tr><th>Pilihan Paket Box</th><th>Harga</th><th>Ketentuan Diskon</th></tr>
           </thead>
           <tbody>
-            <tr><td><strong>Box Geprek Hemat</strong></td><td class="font-mono">Rp 20.000</td><td>Minimal pemesanan 10 box (Harga normal)</td></tr>
-            <tr><td><strong>Box Geprek Mozza / Matah</strong></td><td class="font-mono">Rp 25.000</td><td><strong>50–99 box: Potongan otomatis 5%</strong></td></tr>
-            <tr><td><strong>Box Komplit Acara + Minum</strong></td><td class="font-mono">Rp 28.000</td><td><strong>100–500 box: Potongan otomatis 10%</strong></td></tr>
+            <tr><td><strong>Box Geprek Hemat</strong></td><td class="font-mono">Rp 20.000</td><td>Minimal 10 box (Harga normal)</td></tr>
+            <tr><td><strong>Box Mozza / Matah</strong></td><td class="font-mono">Rp 25.000</td><td><strong>50–99 box: Diskon otomatis 5%</strong></td></tr>
+            <tr><td><strong>Box Komplit + Minum</strong></td><td class="font-mono">Rp 28.000</td><td><strong>100–500 box: Diskon otomatis 10%</strong></td></tr>
           </tbody>
         </table>
       </div>
 
       <div class="card">
-        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.7pt;color:#C81E1E;">Cara Menghitung &amp; Mengirim Pesanan Acara</h3>
+        <h3 class="font-display" style="margin:0 0 1.6mm;font-size:9.5pt;color:#C81E1E;">Alur Simulasi Pesanan Acara</h3>
         <ul class="clean-list">
-          <li><strong>Isi Jumlah &amp; Tambahan:</strong> Pilih tombol cepat <em>20 / 30 / 50 / 100 box</em> atau ketik angka manual (maksimal 500 box), lalu pilih opsi air mineral atau es teh per kotak.</li>
-          <li><strong>Tentukan Cabang &amp; Jadwal:</strong> Isi cabang dapur penyiapan serta perkiraan tanggal dan jam pengambilan agar tim produksi dapat menjadwalkan penggorengan tepat waktu.</li>
-          <li><strong>Ringkasan Instan:</strong> Total biaya dan nominal hemat langsung terhitung real-time sebelum dikirim ke admin acara.</li>
+          <li><strong>Isi Jumlah &amp; Minuman:</strong> Pilih cepat <em>20/30/50/100 box</em> atau ketik manual (maks. 500 box), plus pilihan air mineral/es teh.</li>
+          <li><strong>Cabang &amp; Jadwal Masak:</strong> Tentukan dapur penyiapan serta jam ambil agar ayam tiba dalam kondisi hangat renyah.</li>
+          <li><strong>Kirim ke Admin Acara:</strong> Total hemat &amp; rincian langsung tersusun rapi untuk dikirim lewat WhatsApp resmi.</li>
         </ul>
       </div>
     </div>
@@ -1506,31 +1669,54 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
       assets.shotReservasiDataUri,
       'geprek-aja.wonogiri/#/reservasi',
       'GAMBAR 7.1',
-      'Tampilan penuh formulir Reservasi Meja lengkap dengan pilihan cabang, slot jam kunjungan, jumlah tamu, dan preferensi area.',
-      114
+      'Formulir Reservasi Meja lengkap dengan pilihan cabang, slot jam kunjungan, jumlah tamu, dan preferensi area duduk.',
+      96
     )}
+
+    <div class="grid-4" style="gap:2.2mm;">
+      <div class="card" style="padding:2.1mm 2.4mm;text-align:center;">
+        <div class="font-mono" style="font-size:6.5pt;color:#C81E1E;font-weight:700;">ZONA 01</div>
+        <div class="font-display" style="font-size:8.2pt;font-weight:800;margin-top:0.5mm;">Keluarga + Anak</div>
+        <div style="font-size:6.9pt;color:#5B5149;margin-top:0.4mm;">Dilengkapi high chair kayu</div>
+      </div>
+      <div class="card" style="padding:2.1mm 2.4mm;text-align:center;">
+        <div class="font-mono" style="font-size:6.5pt;color:#166534;font-weight:700;">ZONA 02</div>
+        <div class="font-display" style="font-size:8.2pt;font-weight:800;margin-top:0.5mm;">Sofa Booth AC</div>
+        <div style="font-size:6.9pt;color:#5B5149;margin-top:0.4mm;">Sejuk, colokan &amp; Wi-Fi</div>
+      </div>
+      <div class="card" style="padding:2.1mm 2.4mm;text-align:center;">
+        <div class="font-mono" style="font-size:6.5pt;color:#EA580C;font-weight:700;">ZONA 03</div>
+        <div class="font-display" style="font-size:8.2pt;font-weight:800;margin-top:0.5mm;">Meja Rombongan</div>
+        <div style="font-size:6.9pt;color:#5B5149;margin-top:0.4mm;">Gabungan hingga 60 tamu</div>
+      </div>
+      <div class="card" style="padding:2.1mm 2.4mm;text-align:center;">
+        <div class="font-mono" style="font-size:6.5pt;color:#1E1915;font-weight:700;">ZONA 04</div>
+        <div class="font-display" style="font-size:8.2pt;font-weight:800;margin-top:0.5mm;">Dekat Musholla</div>
+        <div style="font-size:6.9pt;color:#5B5149;margin-top:0.4mm;">Akses mudah lansia &amp; wudhu</div>
+      </div>
+    </div>
 
     <div class="grid-2">
       <div class="card">
-        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.8pt;color:#166534;">Panduan Mengisi Formulir Booking</h3>
-        <div style="display:flex;flex-direction:column;gap:1.8mm;">
+        <h3 class="font-display" style="margin:0 0 1.6mm;font-size:9.5pt;color:#166534;">Panduan Mengisi Formulir Booking</h3>
+        <div style="display:flex;flex-direction:column;gap:1.5mm;">
           <div class="step-item">
             <span class="step-num green">1</span>
-            <div style="font-size:8.1pt;"><strong>Data Kunjungan:</strong> Pilih cabang tujuan, tanggal kedatangan (minimal hari ini), slot jam tersedia (11:00–20:30 WIB), serta jumlah tamu 1–60 orang.</div>
+            <div style="font-size:7.9pt;"><strong>Data Kunjungan:</strong> Pilih cabang tujuan, tanggal kedatangan (minimal hari ini), slot jam 11:00–20:30 WIB, dan jumlah tamu 1–60 orang.</div>
           </div>
           <div class="step-item">
             <span class="step-num">2</span>
-            <div style="font-size:8.1pt;"><strong>Preferensi Zona Meja:</strong> Tersedia empat zona khusus: <em>Area Keluarga + Kursi Anak</em>, <em>Sofa Booth AC Indoor</em>, <em>Area Rombongan</em>, atau <em>Dekat Musholla &amp; Akses Mudah</em>.</div>
+            <div style="font-size:7.9pt;"><strong>Catatan Pre-Order:</strong> Tuliskan permintaan kursi bayi atau daftar hidangan awal agar disajikan tepat waktu saat tamu tiba.</div>
           </div>
         </div>
       </div>
 
       <div class="card-warm">
-        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.8pt;color:#C81E1E;">Aturan Tempat &amp; Kode Booking</h3>
+        <h3 class="font-display" style="margin:0 0 1.6mm;font-size:9.5pt;color:#C81E1E;">Aturan Tempat &amp; Kode Booking</h3>
         <ul class="clean-list">
-          <li><strong>Gratis Tanpa Uang Muka (&lt;10 Orang):</strong> Pemesanan meja keluarga kecil tidak memerlukan DP dan berlaku toleransi keterlambatan 20 menit.</li>
-          <li><strong>Kode Unik &amp; Riwayat Lokal:</strong> Setelah dikirim, sistem menerbitkan kode <span class="font-mono">RSV-MMDD-XXXX</span> dan menyimpannya di panel riwayat browser tamu.</li>
-          <li><strong>Pre-Order Catatan Menu:</strong> Rombongan 10+ tamu disarankan menuliskan daftar menu awal agar hidangan matang bertepatan dengan jam tiba.</li>
+          <li><strong>Gratis Tanpa DP (&lt;10 Orang):</strong> Reservasi keluarga kecil bebas uang muka dengan toleransi keterlambatan 20 menit.</li>
+          <li><strong>Kode Unik &amp; Riwayat Browser:</strong> Sistem menerbitkan kode <span class="font-mono">RSV-MMDD-XXXX</span> dan menyimpannya otomatis di riwayat tamu.</li>
+          <li><strong>Konfirmasi Cabang:</strong> Pengelola outlet menyiapkan penanda meja sebelum jam kedatangan sesuai slot pilihan.</li>
         </ul>
       </div>
     </div>
@@ -1551,29 +1737,37 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
       <span class="chapter-numeral">08</span>
     </div>
 
-    <p style="font-size:8.6pt;color:#5B5149;">
+    <p style="font-size:8.4pt;color:#5B5149;">
       Selain kemudahan pemesanan daring, seluruh cabang Geprek Aja dilengkapi fasilitas fisik yang menunjang kenyamanan bersantap bersama anak-anak, orang tua, maupun rekan kerja.
     </p>
 
     <div class="grid-2">
       ${facilityCards
         .map(
-          (f) => `
+          (f, idx) => `
       <article class="facility-card">
-        <img src="${f.img}" alt="${escapeHtml(f.title)}" />
+        <div class="facility-card-img-wrap">
+          <img src="${f.img}" alt="${escapeHtml(f.title)}" />
+          <span class="facility-corner-num">0${idx + 1}</span>
+        </div>
         <div class="facility-card-body">
-          <div class="font-mono" style="font-size:6.8pt;font-weight:700;color:#166534;margin-bottom:0.6mm;">${escapeHtml(f.badge)}</div>
-          <div class="font-display" style="font-size:9.7pt;font-weight:800;color:#1E1915;margin-bottom:0.8mm;">${escapeHtml(f.title)}</div>
-          <p style="font-size:7.8pt;color:#5B5149;line-height:1.4;">${escapeHtml(f.desc)}</p>
+          <div class="font-mono" style="font-size:6.7pt;font-weight:700;color:#166534;margin-bottom:0.5mm;">${escapeHtml(f.badge)}</div>
+          <div class="font-display" style="font-size:9.5pt;font-weight:800;color:#1E1915;margin-bottom:0.6mm;">${escapeHtml(f.title)}</div>
+          <p style="font-size:7.7pt;color:#5B5149;line-height:1.38;">${escapeHtml(f.desc)}</p>
         </div>
       </article>`
         )
         .join('')}
     </div>
 
-    <div class="callout-green">
-      <span class="callout-title">Komitmen Kebersihan &amp; Kenyamanan Outlet</span>
-      Minyak penggorengan diganti berkala mengikuti jadwal kontrol dapur harian, meja makan dan <em>high chair</em> disanitasi setiap pergantian tamu, serta area parkir motor dan mobil dijaga agar akses masuk-keluar tetap leluasa.
+    <div class="editorial-note green">
+      <div class="en-icon">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+      </div>
+      <div>
+        <span class="en-title">Komitmen Kebersihan &amp; Kenyamanan Outlet</span>
+        Minyak penggorengan diganti berkala sesuai jadwal kontrol dapur harian, meja makan dan <em>high chair</em> disanitasi setiap pergantian tamu, serta area parkir motor dan mobil dijaga agar akses masuk-keluar tetap leluasa.
+      </div>
     </div>
   </main>
   ${renderRunningFooter('Bab 8 · Fasilitas Fisik & Standar Pelayanan Outlet')}
@@ -1596,33 +1790,38 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
       assets.shotLokasiDataUri,
       'geprek-aja.wonogiri/#/lokasi',
       'GAMBAR 9.1',
-      'Peta satelit Google Maps interaktif memperlihatkan pin outlet Geprek Aja lengkap dengan tombol mode peta dan petunjuk arah.',
+      'Peta satelit Google Maps interaktif menampilkan citra udara Wonogiri, pin lokasi cabang, mode peta & tombol rute.',
       95
     )}
 
     <div>
-      <h3 class="font-display" style="margin:0 0 1.3mm;font-size:9.6pt;color:#1E1915;">Direktori Resmi 3 Outlet Kabupaten Wonogiri</h3>
-      <table class="book-table" style="font-size:7.3pt;">
+      <h3 class="font-display" style="margin:0 0 1.2mm;font-size:9.5pt;color:#1E1915;">Direktori Resmi 3 Outlet Kabupaten Wonogiri</h3>
+      <table class="book-table" style="font-size:7.2pt;">
         <thead>
-          <tr><th style="padding:1.4mm 2mm;">Cabang</th><th style="padding:1.4mm 2mm;">Alamat &amp; Patokan Lokasi</th><th style="padding:1.4mm 2mm;">Jam Buka</th><th style="padding:1.4mm 2mm;">Layanan Tersedia</th></tr>
+          <tr><th style="padding:1.3mm 2mm;">Cabang</th><th style="padding:1.3mm 2mm;">Alamat &amp; Patokan Lokasi</th><th style="padding:1.3mm 2mm;">Jam Buka</th><th style="padding:1.3mm 2mm;">Layanan Tersedia</th></tr>
         </thead>
         <tbody>
           ${OUTLETS.map(
             (o) => `
           <tr>
-            <td style="padding:1.3mm 2mm;"><strong>${escapeHtml(o.name)}</strong><br /><span style="font-size:7pt;color:#5B5149;">${escapeHtml(o.district)}</span></td>
-            <td style="padding:1.3mm 2mm;">${escapeHtml(o.address)}<br /><span style="font-size:7pt;color:#166534;">Patokan: ${escapeHtml(o.landmarks.join(' · '))}</span></td>
-            <td class="font-mono" style="padding:1.3mm 2mm;white-space:nowrap;">${escapeHtml(o.hours)}</td>
-            <td style="padding:1.3mm 2mm;">${escapeHtml(o.amenities.join(', '))}<br /><span style="font-size:7pt;color:#EA580C;">Google Maps · ShopeeFood · GrabFood</span></td>
+            <td style="padding:1.2mm 2mm;"><strong>${escapeHtml(o.name)}</strong><br /><span style="font-size:6.8pt;color:#5B5149;">${escapeHtml(o.district)}</span></td>
+            <td style="padding:1.2mm 2mm;">${escapeHtml(o.address)}<br /><span style="font-size:6.8pt;color:#166534;">Patokan: ${escapeHtml(o.landmarks.join(' · '))}</span></td>
+            <td class="font-mono" style="padding:1.2mm 2mm;white-space:nowrap;">${escapeHtml(o.hours)}</td>
+            <td style="padding:1.2mm 2mm;">${escapeHtml(o.amenities.join(', '))}<br /><span style="font-size:6.8pt;color:#EA580C;">Google Maps · ShopeeFood · GrabFood</span></td>
           </tr>`
           ).join('')}
         </tbody>
       </table>
     </div>
 
-    <div class="callout-green" style="padding:2.3mm 3.4mm;font-size:8pt;">
-      <span class="callout-title">Fitur Peta Satelit &amp; Pemesanan Langsung dari Cabang</span>
-      Pengunjung dapat mengganti mode peta (<em>Satelit + Label</em>, <em>Satelit Murni</em>, <em>Peta Jalan</em>, <em>Medan</em>, atau <em>Lihat Semua Cabang</em>) serta menekan <strong>“Pesan di Outlet Ini”</strong> agar dapur tujuan langsung terkunci di keranjang belanja.
+    <div class="editorial-note green">
+      <div class="en-icon">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      </div>
+      <div>
+        <span class="en-title">Fitur Peta Satelit &amp; Kunci Cabang di Keranjang</span>
+        Pengunjung dapat beralih antar tampilan <em>Satelit + Label</em>, <em>Satelit Murni</em>, <em>Peta Jalan</em>, <em>Medan</em>, atau <em>Lihat Semua Cabang</em> serta menekan <strong>“Pesan di Outlet Ini”</strong> untuk mengunci dapur cabang tujuan.
+      </div>
     </div>
   </main>
   ${renderRunningFooter('Bab 9 · Direktori Lokasi & Peta Cabang')}
@@ -1645,24 +1844,47 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
       assets.shotContactDataUri,
       'geprek-aja.wonogiri/#/contact',
       'GAMBAR 10.1',
-      'Formulir Customer Service menampilkan tab kategori servis, checklist centang keluhan beragam, rating bintang, dan kontak resmi.',
-      106
+      'Formulir Customer Service menampilkan 4 tab kategori servis, checklist centang keluhan beragam, rating & kontak resmi.',
+      96
     )}
+
+    <div class="svg-diagram-box" style="padding:1.8mm 3mm;">
+      <svg viewBox="0 0 700 40" width="100%" height="auto" role="img" aria-label="Alur Pengajuan Tiket Komplain Customer Service">
+        <rect x="2" y="3" width="160" height="34" rx="6" fill="#FEF2F2" stroke="#EF4444" stroke-width="1.1"/>
+        <text x="14" y="17" font-family="JetBrains Mono" font-size="8" font-weight="700" fill="#C81E1E">1. PILIH SERVIS</text>
+        <text x="14" y="29" font-family="Plus Jakarta Sans" font-size="9.2" font-weight="600" fill="#1E1915">4 Area Layanan Outlet</text>
+        <path d="M167 20 H182 M177 15 L183 20 L177 25" stroke="#C81E1E" stroke-width="1.6" fill="none"/>
+
+        <rect x="187" y="3" width="160" height="34" rx="6" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.1"/>
+        <text x="199" y="17" font-family="JetBrains Mono" font-size="8" font-weight="700" fill="#EA580C">2. CENTANG POIN</text>
+        <text x="199" y="29" font-family="Plus Jakarta Sans" font-size="9.2" font-weight="600" fill="#1E1915">Pilih Beberapa Keluhan</text>
+        <path d="M352 20 H367 M362 15 L368 20 L362 25" stroke="#C81E1E" stroke-width="1.6" fill="none"/>
+
+        <rect x="372" y="3" width="155" height="34" rx="6" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.1"/>
+        <text x="384" y="17" font-family="JetBrains Mono" font-size="8" font-weight="700" fill="#166534">3. TERBIT TIKET</text>
+        <text x="384" y="29" font-family="Plus Jakarta Sans" font-size="9.2" font-weight="600" fill="#1E1915">Kode CS-MMDD-XXXX</text>
+        <path d="M532 20 H547 M542 15 L548 20 L542 25" stroke="#C81E1E" stroke-width="1.6" fill="none"/>
+
+        <rect x="552" y="3" width="146" height="34" rx="6" fill="#1E1915"/>
+        <text x="564" y="17" font-family="JetBrains Mono" font-size="8" font-weight="700" fill="#FDBA74">4. SOLUSI 1×24 JAM</text>
+        <text x="564" y="29" font-family="Plus Jakarta Sans" font-size="9.2" font-weight="600" fill="#FFFFFF">Ditindaklanjuti Manager</text>
+      </svg>
+    </div>
 
     <div class="grid-2">
       <div class="card">
-        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.8pt;color:#C81E1E;">Daftar Centang Komplain Per Servis</h3>
+        <h3 class="font-display" style="margin:0 0 1.5mm;font-size:9.5pt;color:#C81E1E;">Daftar Centang Komplain Per Servis</h3>
         <ul class="clean-list">
-          <li><strong>1. Servis Kasir &amp; Pramusaji:</strong> Kasir tidak sopan/ketus, salah hitung kembalian, lupa struk, hingga pramusaji lambat membantu.</li>
-          <li><strong>2. Kualitas Ayam, Sambal &amp; Minuman:</strong> Ayam tidak layak konsumsi (berbau/kurang matang), keras/dingin, sambal tertukar, atau minuman hambar.</li>
-          <li><strong>3. Ketepatan &amp; Kecepatan Pesanan:</strong> Menu kurang lengkap, antrean terlalu lama, wadah bocor, atau catatan dapur terlewat.</li>
-          <li><strong>4. Kebersihan, Fasilitas &amp; Pembayaran:</strong> Meja atau kursi anak kotor, area ibadah kurang rapi, maupun kendala scan QRIS/VA.</li>
+          <li><strong>1. Servis Kasir &amp; Pramusaji:</strong> Kasir tidak sopan/ketus, salah hitung kembalian, lupa struk, hingga pramusaji lambat.</li>
+          <li><strong>2. Kualitas Ayam, Sambal &amp; Minum:</strong> Ayam tidak layak konsumsi (berbau/kurang matang), keras/dingin, sambal tertukar.</li>
+          <li><strong>3. Ketepatan &amp; Antrean:</strong> Pesanan kurang lengkap, antrean terlalu lama, wadah bocor, atau catatan dapur terlewat.</li>
+          <li><strong>4. Kebersihan &amp; Pembayaran:</strong> Meja/kursi anak kotor, area ibadah kurang rapi, maupun kendala scan QRIS/VA.</li>
         </ul>
       </div>
 
       <div class="card-warm">
-        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.8pt;color:#1E1915;">Saluran Resmi &amp; Media Sosial Geprek Aja</h3>
-        <table class="book-table" style="margin-bottom:2mm;">
+        <h3 class="font-display" style="margin:0 0 1.5mm;font-size:9.5pt;color:#1E1915;">Saluran Resmi &amp; Media Sosial Geprek Aja</h3>
+        <table class="book-table" style="margin-bottom:1.6mm;">
           <tbody>
             <tr><td><strong>Nomor Tiket CS</strong></td><td class="font-mono" style="color:#166534;font-weight:700;">CS-MMDD-XXXX (Garansi 1×24 Jam)</td></tr>
             <tr><td><strong>WhatsApp Resmi</strong></td><td class="font-mono">0838-2184-6574 (09:00–22:00 WIB)</td></tr>
@@ -1670,8 +1892,8 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
             <tr><td><strong>TikTok</strong></td><td style="font-weight:700;">@geprek_aja</td></tr>
           </tbody>
         </table>
-        <p style="font-size:7.9pt;color:#5B5149;">
-          Seluruh keluhan yang dicentang lintas servis otomatis tersusun dalam ringkasan tiket serta pesan WhatsApp CS, dilengkapi panel Tanya Jawab (FAQ) di bagian bawah halaman.
+        <p style="font-size:7.6pt;color:#5B5149;">
+          Seluruh poin keluhan yang dicentang lintas servis otomatis tersusun dalam ringkasan tiket serta pesan WhatsApp CS, dilengkapi panel Tanya Jawab (FAQ) di bawah halaman.
         </p>
       </div>
     </div>
@@ -1692,11 +1914,40 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
       <span class="chapter-numeral">11</span>
     </div>
 
+    <div class="grid-2" style="gap:3mm;">
+      <div class="photo-tile" style="height:35mm;">
+        <img src="${assets.offlinePackagingMenuDataUri}" alt="Standar pengemasan pesanan takeaway di meja kasir" />
+        <div class="photo-scrim-caption" style="font-size:7.2pt;padding:3.5mm 2.6mm 1.7mm;">Verifikasi Kesesuaian Item &amp; Kemasan Sebelum Diserahkan</div>
+      </div>
+      <div class="photo-tile" style="height:35mm;">
+        <img src="${assets.offlinePaketSpesialDataUri}" alt="Paket Spesial Ayam Geprek Siap Saji" />
+        <div class="photo-scrim-caption" style="font-size:7.2pt;padding:3.5mm 2.6mm 1.7mm;">Pemeriksaan Kualitas Porsi Paket Spesial &amp; Kelengkapan Pelengkap</div>
+      </div>
+    </div>
+
+    <div class="svg-diagram-box" style="padding:2.2mm 3mm;">
+      <svg viewBox="0 0 700 48" width="100%" height="auto" role="img" aria-label="Diagram Alur Operasional Kasir dan Verifikasi Kode">
+        <rect x="2" y="4" width="212" height="40" rx="7" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.2"/>
+        <text x="16" y="19" font-family="JetBrains Mono" font-size="8.2" font-weight="700" fill="#166534">LANGKAH 1 · VALIDASI BERKAS</text>
+        <text x="16" y="34" font-family="Plus Jakarta Sans" font-size="9.4" font-weight="700" fill="#1E1915">Cek Kode GPA / KTM / Bukti QRIS</text>
+        <path d="M220 24 H238 M233 19 L239 24 L233 29" stroke="#1E1915" stroke-width="1.8" fill="none"/>
+
+        <rect x="244" y="4" width="212" height="40" rx="7" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.2"/>
+        <text x="258" y="19" font-family="JetBrains Mono" font-size="8.2" font-weight="700" fill="#EA580C">LANGKAH 2 · ANTREAN DAPUR</text>
+        <text x="258" y="34" font-family="Plus Jakarta Sans" font-size="9.4" font-weight="700" fill="#1E1915">Cetak Level Pedas &amp; Jenis Nasi</text>
+        <path d="M462 24 H480 M475 19 L481 24 L475 29" stroke="#1E1915" stroke-width="1.8" fill="none"/>
+
+        <rect x="486" y="4" width="212" height="40" rx="7" fill="#1E1915"/>
+        <text x="500" y="19" font-family="JetBrains Mono" font-size="8.2" font-weight="700" fill="#FDBA74">LANGKAH 3 · SERAH TERIMA</text>
+        <text x="500" y="34" font-family="Plus Jakarta Sans" font-size="9.4" font-weight="700" fill="#FFFFFF">Sajikan Hangat &amp; Ramah di Meja</text>
+      </svg>
+    </div>
+
     <div class="grid-2">
       <div class="card">
-        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.8pt;color:#166534;">Struktur 6 Berkas Offline Mandiri</h3>
-        <p style="font-size:8pt;color:#5B5149;margin-bottom:2mm;">
-          Seluruh halaman pada direktori <span class="font-mono">offline-html/</span> telah dibangun mandiri dengan gaya serta gambar tertanam agar dapat dibuka langsung di perangkat kasir meski tanpa koneksi internet:
+        <h3 class="font-display" style="margin:0 0 1.5mm;font-size:9.5pt;color:#166534;">Struktur 6 Berkas Offline Mandiri</h3>
+        <p style="font-size:7.6pt;color:#5B5149;margin-bottom:1.6mm;">
+          Direktori <span class="font-mono">offline-html/</span> menyimpan halaman statis bergambar tertanam untuk dibuka di perangkat kasir meski tanpa internet:
         </p>
         <table class="book-table">
           <thead>
@@ -1714,19 +1965,24 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
       </div>
 
       <div class="card-warm">
-        <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.8pt;color:#C81E1E;">Solusi Kendala Umum Pengguna</h3>
+        <h3 class="font-display" style="margin:0 0 1.5mm;font-size:9.5pt;color:#C81E1E;">Solusi Kendala Umum Pengguna</h3>
         <ul class="clean-list">
-          <li><strong>Keranjang masih kosong:</strong> Pastikan tombol <em>Tambah ke Keranjang</em> di jendela pilihan level pedas sudah ditekan sebelum membuka laci keranjang.</li>
-          <li><strong>Gagal mengirim komplain:</strong> Periksa bahwa minimal satu kotak centang keluhan servis aktif dan uraian pesan berisi minimal 8 huruf.</li>
-          <li><strong>Diskon nasi box belum muncul:</strong> Potongan harga diterapkan otomatis pada batas kelipatan 50 kotak dan 100 kotak di kolom jumlah.</li>
-          <li><strong>Aset halaman offline tidak tampil:</strong> Jalankan file <span class="font-mono">index.html</span> langsung dari dalam folder masing-masing tanpa memisahkan struktur foldernya.</li>
+          <li><strong>Keranjang masih kosong:</strong> Tekan tombol <em>Tambah ke Keranjang</em> setelah memilih level pedas sebelum membuka laci keranjang.</li>
+          <li><strong>Gagal mengirim komplain:</strong> Pastikan minimal satu kotak centang keluhan servis aktif serta uraian pesan minimal 8 huruf.</li>
+          <li><strong>Diskon nasi box belum muncul:</strong> Potongan harga diterapkan otomatis pada kelipatan 50 kotak dan 100 kotak di kolom jumlah.</li>
+          <li><strong>Aset offline tidak tampil:</strong> Buka berkas <span class="font-mono">index.html</span> langsung dari dalam folder aslinya tanpa memisahkannya.</li>
         </ul>
       </div>
     </div>
 
-    <div class="callout">
-      <span class="callout-title">Prosedur Standar Operasional (SOP) Kasir Cabang</span>
-      1) Periksa keaslian Kartu Pelajar/KTM sebelum memproses pesanan Paket Pelajar. 2) Cocokkan kode booking <span class="font-mono">GPA-...</span> dan tangkapan bukti transfer QRIS/VA sebelum mencetak antrean dapur. 3) Tindak lanjuti setiap tiket keluhan pelanggan bersama penanggung jawab shift maksimal 1×24 jam.
+    <div class="editorial-note">
+      <div class="en-icon">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </div>
+      <div>
+        <span class="en-title">Prosedur Standar Operasional (SOP) Kasir Cabang</span>
+        1) Periksa keaslian Kartu Pelajar/KTM sebelum memproses Paket Pelajar. 2) Cocokkan kode booking <span class="font-mono">GPA-...</span> dan tangkapan bukti QRIS/VA sebelum mencetak antrean dapur. 3) Tindak lanjuti tiket keluhan CS bersama Manager Shift maksimal 1×24 jam.
+      </div>
     </div>
   </main>
   ${renderRunningFooter('Bab 11 · Mode Luring & Prosedur Operasional Kasir')}
@@ -1740,48 +1996,83 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     <div class="chapter-head">
       <div>
         <p class="chapter-kicker">Slide Teknis 12 · Ringkasan Rekayasa Perangkat Lunak</p>
-        <h2 class="chapter-title">Arsitektur <span class="accent">Sistem</span> &amp; Fitur Teknis Web</h2>
+        <h2 class="chapter-title">Arsitektur <span class="accent">Sistem</span> &amp; Modul Katalog</h2>
       </div>
       <span class="chapter-numeral">12</span>
     </div>
 
-    <div class="grid-3">
-      <div class="card" style="padding:3mm;">
-        <div class="font-mono" style="font-size:7pt;font-weight:700;color:#C81E1E;">ANTARMUKA &amp; NAVIGASI</div>
-        <div class="font-display" style="font-size:10pt;font-weight:800;margin:0.8mm 0;">React SPA + Hash Router</div>
-        <p style="font-size:7.8pt;color:#5B5149;">Navigasi cepat 6 halaman tanpa muat ulang penuh serta responsif pada layar ponsel maupun desktop.</p>
-      </div>
-      <div class="card" style="padding:3mm;">
-        <div class="font-mono" style="font-size:7pt;font-weight:700;color:#166534;">STANDAR TRANSAKSI</div>
-        <div class="font-display" style="font-size:10pt;font-weight:800;margin:0.8mm 0;">QRIS EMVCo &amp; Code-39</div>
-        <p style="font-size:7.8pt;color:#5B5149;">Validasi checksum CRC-16/CCITT-FALSE pada payload QRIS serta generator barcode struk Code-39.</p>
-      </div>
-      <div class="card" style="padding:3mm;">
-        <div class="font-mono" style="font-size:7pt;font-weight:700;color:#EA580C;">MEDIA &amp; PETA</div>
-        <div class="font-display" style="font-size:10pt;font-weight:800;margin:0.8mm 0;">Dual Video HD &amp; Satelit</div>
-        <p style="font-size:7.8pt;color:#5B5149;">Dua video dapur MP4 1280×720 yang berbeda di Beranda serta Galeri, berpadu Google Maps API.</p>
-      </div>
+    <div class="svg-diagram-box">
+      <div class="font-mono" style="font-size:7pt;font-weight:700;color:#EA580C;margin-bottom:1.4mm;">BLUEPRINT ARSITEKTUR APLIKASI GEPREK AJA</div>
+      <svg viewBox="0 0 700 84" width="100%" height="auto" role="img" aria-label="Blueprint Arsitektur Website Geprek Aja">
+        <!-- Layer 1 -->
+        <rect x="4" y="6" width="196" height="72" rx="8" fill="#FAF7F2" stroke="#D9C9B3" stroke-width="1.2"/>
+        <text x="18" y="25" font-family="JetBrains Mono" font-size="8.2" font-weight="700" fill="#C81E1E">LAPISAN ANTARMUKA</text>
+        <text x="18" y="42" font-family="Bricolage Grotesque" font-size="11.5" font-weight="800" fill="#1E1915">React SPA · 6 Rute</text>
+        <text x="18" y="57" font-family="Plus Jakarta Sans" font-size="8.5" fill="#5B5149">Beranda · Menu · Promo</text>
+        <text x="18" y="69" font-family="Plus Jakarta Sans" font-size="8.5" fill="#5B5149">Reservasi · Lokasi · CS</text>
+
+        <path d="M206 42 H234 M228 36 L235 42 L228 48" stroke="#C81E1E" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+        <!-- Layer 2 -->
+        <rect x="242" y="6" width="212" height="72" rx="8" fill="#1E1915"/>
+        <text x="256" y="25" font-family="JetBrains Mono" font-size="8.2" font-weight="700" fill="#FDBA74">MESIN LOGIKA TERUJI</text>
+        <text x="256" y="42" font-family="Bricolage Grotesque" font-size="11.5" font-weight="800" fill="#FFFFFF">5 Modul TypeScript</text>
+        <text x="256" y="57" font-family="JetBrains Mono" font-size="8" fill="#E5D9C8">orderLogic · feedbackLogic</text>
+        <text x="256" y="69" font-family="JetBrains Mono" font-size="8" fill="#E5D9C8">promo · reservation · offline</text>
+
+        <path d="M460 42 H488 M482 36 L489 42 L482 48" stroke="#166534" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+        <!-- Layer 3 -->
+        <rect x="496" y="6" width="200" height="72" rx="8" fill="#ECFDF5" stroke="#86EFAC" stroke-width="1.2"/>
+        <text x="510" y="25" font-family="JetBrains Mono" font-size="8.2" font-weight="700" fill="#166534">INTEGRASI EKOSISTEM</text>
+        <text x="510" y="42" font-family="Bricolage Grotesque" font-size="11.5" font-weight="800" fill="#1E1915">Standar Transaksi</text>
+        <text x="510" y="57" font-family="Plus Jakarta Sans" font-size="8.5" fill="#1E1915">QRIS EMVCo &amp; Code-39</text>
+        <text x="510" y="69" font-family="Plus Jakarta Sans" font-size="8.5" fill="#1E1915">Google Maps · WhatsApp CS</text>
+      </svg>
     </div>
 
     <div class="card-warm">
-      <h3 class="font-display" style="margin:0 0 1.8mm;font-size:9.8pt;color:#1E1915;">Matriks Modul Sistem Website Geprek Aja</h3>
+      <h3 class="font-display" style="margin:0 0 1.5mm;font-size:9.5pt;color:#1E1915;">Matriks Modul Sistem Website Geprek Aja</h3>
       <table class="book-table">
         <thead>
           <tr><th>Modul Logika</th><th>Peran Fungsional</th><th>Hasil Verifikasi</th></tr>
         </thead>
         <tbody>
-          <tr><td><span class="font-mono">orderLogic.ts</span></td><td>Perhitungan unit harga, varian pedas, biaya kurir, voucher &amp; QRIS</td><td>Lulus uji unit otomatis</td></tr>
-          <tr><td><span class="font-mono">feedbackLogic.ts</span></td><td>Pengelompokan 4 kategori servis centang keluhan &amp; format pesan CS</td><td>Validasi form &amp; URL aktif</td></tr>
-          <tr><td><span class="font-mono">promoLogic.ts</span></td><td>Paket bundling promo &amp; kalkulator diskon bertingkat nasi box</td><td>Kalkulasi real-time akurat</td></tr>
-          <tr><td><span class="font-mono">reservationLogic.ts</span></td><td>Validasi tanggal kedatangan, jumlah tamu &amp; penyimpanan riwayat lokal</td><td>Kode booking deterministik</td></tr>
-          <tr><td><span class="font-mono">offlineHtmlBuilder.ts</span></td><td>Kompilasi 6 halaman statis mandiri lengkap gambar tertanam</td><td>Siap dipakai tanpa internet</td></tr>
+          <tr><td><span class="font-mono">orderLogic.ts</span></td><td>Perhitungan harga satuan, varian pedas, biaya kurir, kode GPA &amp; QRIS EMVCo</td><td>Lulus uji unit otomatis</td></tr>
+          <tr><td><span class="font-mono">feedbackLogic.ts</span></td><td>Pengelompokan 4 kategori servis centang keluhan &amp; format pesan WhatsApp CS</td><td>Validasi form &amp; URL aktif</td></tr>
+          <tr><td><span class="font-mono">promoLogic.ts</span></td><td>Paket bundling promo &amp; kalkulator diskon bertingkat nasi box acara</td><td>Kalkulasi real-time akurat</td></tr>
+          <tr><td><span class="font-mono">reservationLogic.ts</span></td><td>Validasi tanggal kedatangan, kapasitas tamu &amp; penyimpanan riwayat lokal</td><td>Kode RSV deterministik</td></tr>
+          <tr><td><span class="font-mono">offlineHtmlBuilder.ts</span></td><td>Kompilasi 6 halaman statis mandiri lengkap gambar &amp; gaya tertanam</td><td>Siap dipakai tanpa internet</td></tr>
         </tbody>
       </table>
     </div>
 
-    <div class="callout-green">
-      <span class="callout-title">Kebijakan Kerahasiaan Dokumen Manual Book</span>
-      Sesuai permintaan pemilik sistem, berkas Manual Book PDF ini dikelola terpisah sebagai dokumentasi privat bagi pengelola dan tidak ditautkan di halaman publik website.
+    <div>
+      <h3 class="font-display" style="margin:0 0 1.4mm;font-size:9.3pt;color:#1E1915;">Ragam Menu Olahan &amp; Minuman Modern pada Katalog</h3>
+      <div class="grid-3" style="gap:2.6mm;">
+        <div class="photo-tile" style="height:26mm;">
+          <img src="${assets.techKarageDataUri}" alt="Ayam Karage Krispi" />
+          <div class="photo-scrim-caption" style="font-size:7pt;padding:3mm 2.2mm 1.4mm;">Ayam Karage Fillet · Rp 16.000</div>
+        </div>
+        <div class="photo-tile" style="height:26mm;">
+          <img src="${assets.techDimsumDataUri}" alt="Dimsum Ayam Kukus" />
+          <div class="photo-scrim-caption" style="font-size:7pt;padding:3mm 2.2mm 1.4mm;">Dimsum Ayam Kukus · Rp 15.000</div>
+        </div>
+        <div class="photo-tile" style="height:26mm;">
+          <img src="${assets.techKopiSusuDataUri}" alt="Es Kopi Gula Aren" />
+          <div class="photo-scrim-caption" style="font-size:7pt;padding:3mm 2.2mm 1.4mm;">Es Kopi Gula Aren · Rp 13.000</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="editorial-note green">
+      <div class="en-icon">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <div>
+        <span class="en-title">Kebijakan Kerahasiaan Dokumen Manual Book</span>
+        Sesuai permintaan pemilik sistem, berkas Manual Book PDF ini dikelola terpisah sebagai dokumentasi privat bagi pengelola dan tidak ditautkan di halaman publik website.
+      </div>
     </div>
   </main>
   ${renderRunningFooter('Bab 12 · Ringkasan Arsitektur & Rekayasa Sistem')}
@@ -1792,72 +2083,83 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   <div class="page-frame"></div>
   ${renderRunningHeader('Bab Akhir · Salam Penutup & Kolofon Resmi', 16, totalPages)}
   <main class="page-body" style="justify-content:space-between;">
-    <div style="display:flex;flex-direction:column;gap:3.6mm;">
+    <div style="display:flex;flex-direction:column;gap:3.2mm;">
       <div class="chapter-head">
         <div>
-          <p class="chapter-kicker">Bagian Akhir · Penutup &amp; Apresiasi</p>
+          <p class="chapter-kicker">Bagian Akhir · Penutup, Apresiasi &amp; Mozaik Sajian</p>
           <h2 class="chapter-title">Salam <span class="accent">Penutup</span> &amp; Terima Kasih</h2>
         </div>
         <span class="chapter-numeral">END</span>
       </div>
 
-      <div class="card" style="padding:5mm 5.8mm;border-width:1pt;">
-        <p class="drop-cap" style="font-size:9.6pt;color:#2E2620;line-height:1.62;">
+      <div class="card" style="padding:4.2mm 5mm;border-width:0.9pt;">
+        <p class="drop-cap" style="font-size:9.2pt;color:#2E2620;line-height:1.56;">
           Demikian keseluruhan isi <strong>Manual Book Website Geprek Aja</strong> ini kami hadirkan sebagai panduan menyeluruh dalam mengenal, mengoperasikan, dan merawat seluruh layanan digital outlet. Harapan kami, setiap halaman dari buku petunjuk ini mampu memudahkan pelanggan menikmati sajian hangat maupun membantu tim operasional memberikan pelayanan yang semakin cepat, ramah, dan terukur.
         </p>
-        <p style="font-size:9.1pt;color:#5B5149;margin-top:2.8mm;line-height:1.6;">
-          Penulis menyampaikan rasa terima kasih sebesar-besarnya kepada seluruh pihak, pengelola Geprek Aja Wonogiri, serta sivitas akademika <strong>${escapeHtml(MANUAL_BOOK_AUTHOR.university)}</strong> atas dukungan dan inspirasi selama perancangan sistem hingga penyusunan dokumentasi ini rampung dengan baik.
+        <p style="font-size:8.7pt;color:#5B5149;margin-top:2.2mm;line-height:1.54;">
+          Penulis menyampaikan rasa terima kasih sebesar-besarnya kepada seluruh pihak, pengelola Geprek Aja Wonogiri, serta sivitas akademika <strong>${escapeHtml(MANUAL_BOOK_AUTHOR.university)}</strong> atas dukungan dan inspirasi selama perancangan sistem hingga penyusunan dokumentasi visual ini rampung dengan baik.
         </p>
 
-        <div class="ornament-rule" style="margin:4mm 0 3mm;">❖ ✦ ❖</div>
+        <div class="ornament-rule" style="margin:3mm 0 2.4mm;">❖ ✦ ❖</div>
 
-        <div style="text-align:center;padding:1.5mm 3mm;">
-          <p class="font-editorial" style="font-size:12pt;color:#C81E1E;line-height:1.45;">
+        <div style="text-align:center;padding:1mm 2mm;">
+          <p class="font-editorial" style="font-size:11.5pt;color:#C81E1E;line-height:1.42;">
             “Terima kasih telah membaca panduan ini hingga halaman akhir.<br />
             Hangat sajiannya, tulus pelayanannya, berkesan pengalamannya.”
           </p>
-          <p style="font-size:8.4pt;color:#5B5149;margin-top:2mm;">
+          <p style="font-size:8.1pt;color:#5B5149;margin-top:1.6mm;">
             Wassalamu’alaikum Warahmatullahi Wabarakatuh · Salam hangat dari Kabupaten Wonogiri.
           </p>
         </div>
       </div>
 
-      <div class="card-warm" style="display:grid;grid-template-columns:56mm 1fr;gap:4mm;align-items:center;padding:3.4mm 4mm;">
-        <div style="border-radius:2.4mm;overflow:hidden;border:0.8pt solid #E5D9C8;height:36mm;">
-          <img src="${assets.closingDapurKrispiDataUri}" alt="Suasana dapur penyajian ayam geprek hangat" style="width:100%;height:100%;object-fit:cover;display:block;" />
+      <div class="card-warm" style="padding:3mm 3.4mm;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2mm;">
+          <span class="font-display" style="font-size:9.6pt;font-weight:800;color:#1E1915;">Mozaik Sajian Hangat Geprek Aja</span>
+          <span class="font-mono" style="font-size:6.8pt;color:#EA580C;font-weight:700;">CATATAN AKHIR PENULIS</span>
         </div>
-        <div>
-          <div class="font-mono" style="font-size:7pt;font-weight:700;color:#EA580C;margin-bottom:0.8mm;">CATATAN AKHIR PENULIS</div>
-          <div class="font-display" style="font-size:10.5pt;font-weight:800;color:#1E1915;margin-bottom:1mm;">Terbuka untuk Penyempurnaan Berkelanjutan</div>
-          <p style="font-size:8pt;color:#5B5149;line-height:1.48;">
-            Kebutuhan kuliner dan teknologi terus berkembang; masukan konstruktif dari pelanggan maupun pengguna sistem akan selalu menjadi bahan evaluasi berharga pada pembaruan edisi berikutnya.
-          </p>
+        <div class="grid-3" style="gap:2.6mm;">
+          <div class="photo-tile" style="height:32mm;">
+            <img src="${assets.closingDapurKrispiDataUri}" alt="Ayam Krispi Hangat Dapur Geprek Aja" />
+            <div class="photo-scrim-caption" style="font-size:6.9pt;padding:3mm 2mm 1.3mm;">Ayam Krispi Baru Matang</div>
+          </div>
+          <div class="photo-tile" style="height:32mm;">
+            <img src="${assets.closingMieGeprekDataUri}" alt="Mie Goreng Geprek" />
+            <div class="photo-scrim-caption" style="font-size:6.9pt;padding:3mm 2mm 1.3mm;">Mie Goreng Geprek Spesial</div>
+          </div>
+          <div class="photo-tile" style="height:32mm;">
+            <img src="${assets.closingTehTarikDataUri}" alt="Es Teh Tarik Creamy" />
+            <div class="photo-scrim-caption" style="font-size:6.9pt;padding:3mm 2mm 1.3mm;">Es Teh Tarik Creamy</div>
+          </div>
         </div>
+        <p style="font-size:7.8pt;color:#5B5149;margin-top:2mm;line-height:1.42;">
+          Kebutuhan kuliner dan teknologi terus berkembang; setiap masukan konstruktif dari pelanggan maupun pengguna sistem akan selalu menjadi bahan evaluasi berharga pada pembaruan edisi berikutnya.
+        </p>
       </div>
     </div>
 
-    <div style="background:#1E1915;color:#FAF7F2;border-radius:3.4mm;padding:5.5mm 6.5mm;border:1.2pt solid #D97706;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6mm;">
+    <div style="background:#1E1915;color:#FAF7F2;border-radius:3.2mm;padding:5mm 6mm;border:1.2pt solid #D97706;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:5mm;">
         <div style="flex:1;">
-          <div class="font-mono" style="font-size:7.2pt;letter-spacing:0.12em;color:#FDBA74;text-transform:uppercase;margin-bottom:1.2mm;">
+          <div class="font-mono" style="font-size:7pt;letter-spacing:0.12em;color:#FDBA74;text-transform:uppercase;margin-bottom:1mm;">
             Kolofon &amp; Pengesahan Dokumen Resmi
           </div>
-          <h3 class="font-display" style="margin:0;font-size:14pt;font-weight:800;color:#FFFFFF;">
+          <h3 class="font-display" style="margin:0;font-size:13.5pt;font-weight:800;color:#FFFFFF;">
             Manual Book Website Geprek Aja
           </h3>
-          <p style="font-size:8.2pt;color:#E5D9C8;margin-top:1.2mm;line-height:1.45;">
-            Edisi 16 Halaman A4 · Disusun sistematis satu lembar per halaman website beserta slide pelengkap dan salam penutup.
+          <p style="font-size:8pt;color:#E5D9C8;margin-top:1mm;line-height:1.42;">
+            Edisi 16 Halaman A4 · Disusun sistematis satu lembar per halaman website beserta slide foto pelengkap, diagram arsitektur &amp; salam penutup.
           </p>
         </div>
-        <div style="text-align:right;border-left:0.8pt solid rgba(255,255,255,0.22);padding-left:5.5mm;min-width:64mm;">
-          <div class="font-mono" style="font-size:7pt;color:#FDBA74;letter-spacing:0.08em;">PENYUSUN DOKUMEN</div>
-          <div class="font-display" style="font-size:11.8pt;font-weight:800;color:#FFFFFF;margin-top:0.8mm;">
+        <div style="text-align:right;border-left:0.8pt solid rgba(255,255,255,0.22);padding-left:5mm;min-width:62mm;">
+          <div class="font-mono" style="font-size:6.8pt;color:#FDBA74;letter-spacing:0.08em;">PENYUSUN DOKUMEN</div>
+          <div class="font-display" style="font-size:11.4pt;font-weight:800;color:#FFFFFF;margin-top:0.6mm;">
             ${escapeHtml(MANUAL_BOOK_AUTHOR.name)}
           </div>
-          <div class="font-mono" style="font-size:10.2pt;font-weight:700;color:#FDE68A;margin-top:0.5mm;">
+          <div class="font-mono" style="font-size:10pt;font-weight:700;color:#FDE68A;margin-top:0.4mm;">
             NIM ${escapeHtml(MANUAL_BOOK_AUTHOR.nim)}
           </div>
-          <div class="font-editorial" style="font-size:9.3pt;color:#FED7AA;margin-top:0.6mm;">
+          <div class="font-editorial" style="font-size:9pt;color:#FED7AA;margin-top:0.5mm;">
             ${escapeHtml(MANUAL_BOOK_AUTHOR.university)}
           </div>
         </div>
