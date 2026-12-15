@@ -155,10 +155,23 @@ export const SERVICE_ISSUE_OPTIONS: ServiceIssueOption[] = [
   },
 ];
 
+export const COMPLAINT_RESOLUTION_OPTIONS = [
+  'Ganti Produk Baru / Masak Ulang',
+  'Pengembalian Dana (Refund)',
+  'Evaluasi Staf & Perbaikan Layanan',
+] as const;
+
+export type ComplaintResolutionOption =
+  (typeof COMPLAINT_RESOLUTION_OPTIONS)[number];
+
 export interface CustomerFeedbackPayload {
   category: FeedbackCategory;
   serviceIssue?: string;
   serviceIssues?: string[];
+  complainedProducts?: string[];
+  orderRef?: string;
+  resolutionRequest?: string;
+  uploadedPhotoNames?: string[];
   outletName: string;
   rating: number;
   customerName: string;
@@ -170,6 +183,9 @@ export interface FeedbackSubmissionRecord extends CustomerFeedbackPayload {
   ticketCode: string;
   submittedAt: string;
 }
+
+export const MAX_COMPLAINT_PHOTOS = 5;
+export const MAX_COMPLAINT_PHOTO_BYTES = 5 * 1024 * 1024;
 
 export function generateCsTicketCode(now = new Date(), seq?: number): string {
   const mm = String(now.getMonth() + 1).padStart(2, '0');
@@ -196,14 +212,39 @@ export function resolveSelectedComplaints(
   return [];
 }
 
+export function validateComplaintPhotoFiles(
+  files: ReadonlyArray<{ name: string; type: string; size: number }>,
+  existingCount = 0
+): string | null {
+  if (existingCount + files.length > MAX_COMPLAINT_PHOTOS) {
+    return `Maksimal ${MAX_COMPLAINT_PHOTOS} foto bukti komplain yang dapat dilampirkan.`;
+  }
+  for (const file of files) {
+    const isImageMime = file.type.startsWith('image/');
+    const isImageExt = /\.(jpe?g|png|webp|gif)$/i.test(file.name);
+    if (!isImageMime && !isImageExt) {
+      return `File "${file.name}" bukan gambar. Gunakan format JPG, PNG, atau WEBP.`;
+    }
+    if (file.size > MAX_COMPLAINT_PHOTO_BYTES) {
+      return `Ukuran foto "${file.name}" melebihi 5 MB.`;
+    }
+  }
+  return null;
+}
+
 export function validateFeedbackPayload(
   payload: CustomerFeedbackPayload
 ): string | null {
   if (payload.category === 'Kritik & Keluhan') {
     const hasExplicitIssueField =
       payload.serviceIssues !== undefined || payload.serviceIssue !== undefined;
-    if (hasExplicitIssueField && resolveSelectedComplaints(payload).length === 0) {
-      return 'Mohon centang minimal satu poin keluhan servis atau kualitas makanan.';
+    const hasProductSelection = (payload.complainedProducts ?? []).length > 0;
+    if (
+      hasExplicitIssueField &&
+      resolveSelectedComplaints(payload).length === 0 &&
+      !hasProductSelection
+    ) {
+      return 'Mohon pilih produk atau centang minimal satu poin keluhan servis, produk, atau lainnya.';
     }
   }
   if (!payload.customerName.trim()) {
@@ -213,7 +254,7 @@ export function validateFeedbackPayload(
     return 'Mohon masukkan nomor WhatsApp aktif (minimal 9 digit).';
   }
   if (payload.message.trim().length < 8) {
-    return 'Mohon tuliskan pertanyaan, kritik, atau saran minimal 8 karakter.';
+    return 'Mohon tuliskan detail keluhan, pertanyaan, atau saran minimal 8 karakter.';
   }
   if (payload.rating < 1 || payload.rating > 5) {
     return 'Penilaian kepuasan harus antara 1 sampai 5 bintang.';
@@ -229,12 +270,34 @@ export function buildCustomerServiceWaUrl(
     `Halo Customer Service Geprek Aja Wonogiri! (${record.ticketCode})`,
     `Kategori: ${record.category}`,
   ];
+  if (record.orderRef && record.orderRef.trim()) {
+    lines.push(`No. Pesanan / Struk: ${record.orderRef.trim()}`);
+  }
+  const products = (record.complainedProducts ?? []).filter(Boolean);
+  if (record.category === 'Kritik & Keluhan' && products.length > 0) {
+    lines.push(`Produk Dikomplain (${products.length} menu):`);
+    for (const prod of products) {
+      lines.push(`- ${prod}`);
+    }
+  }
   const complaints = resolveSelectedComplaints(record);
   if (record.category === 'Kritik & Keluhan' && complaints.length > 0) {
     lines.push(`Keluhan Servis / Kualitas (${complaints.length} poin):`);
     for (const item of complaints) {
       lines.push(`- ${item}`);
     }
+  }
+  if (record.category === 'Kritik & Keluhan' && record.resolutionRequest) {
+    lines.push(`Solusi Diharapkan: ${record.resolutionRequest}`);
+  }
+  if (
+    record.category === 'Kritik & Keluhan' &&
+    record.uploadedPhotoNames &&
+    record.uploadedPhotoNames.length > 0
+  ) {
+    lines.push(
+      `Foto Bukti Pelanggan (${record.uploadedPhotoNames.length} foto): ${record.uploadedPhotoNames.join(', ')} (dikirim menyusul di chat ini)`
+    );
   }
   lines.push(
     `Outlet: ${record.outletName}`,

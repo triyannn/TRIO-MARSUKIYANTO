@@ -1,24 +1,40 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
+  Camera,
+  Check,
   CheckCircle2,
   ChevronDown,
   Clock,
+  ImagePlus,
   MapPin,
   MessageCircle,
+  PackageCheck,
   Send,
   Star,
+  Trash2,
 } from 'lucide-react';
-import { OUTLETS, PLATFORM_LINKS } from '../data/menuData';
+import { DISH_PHOTO_PATHS } from '../data/dishPhotos';
+import {
+  MENU_ITEMS,
+  OUTLETS,
+  PLATFORM_LINKS,
+  type MenuCategory,
+} from '../data/menuData';
 import {
   buildCustomerServiceWaUrl,
+  COMPLAINT_RESOLUTION_OPTIONS,
   generateCsTicketCode,
+  MAX_COMPLAINT_PHOTOS,
   resolveSelectedComplaints,
   SERVICE_COMPLAINT_GROUPS,
+  validateComplaintPhotoFiles,
   validateFeedbackPayload,
+  type ComplaintResolutionOption,
   type FeedbackCategory,
   type FeedbackSubmissionRecord,
   type ServiceComplaintGroup,
 } from '../utils/feedbackLogic';
+import { formatRupiah } from '../utils/orderLogic';
 
 const TOPIC_TABS: { value: FeedbackCategory; label: string }[] = [
   { value: 'Kritik & Keluhan', label: 'Komplain Resto' },
@@ -27,10 +43,18 @@ const TOPIC_TABS: { value: FeedbackCategory; label: string }[] = [
   { value: 'Pesan Nasi Kotak / Acara', label: 'Nasi Kotak' },
 ];
 
+const PRODUCT_FILTER_TABS: { id: 'all' | MenuCategory; label: string }[] = [
+  { id: 'all', label: 'Semua Menu' },
+  { id: 'ayam', label: 'Ayam Geprek' },
+  { id: 'paket', label: 'Menu Paket' },
+  { id: 'olahan', label: 'Olahan' },
+  { id: 'minuman', label: 'Minuman' },
+];
+
 const FAQ_ITEMS = [
   {
-    q: 'Bagaimana tindak lanjut komplain pelayanan kasir atau kualitas ayam?',
-    a: 'Pilih topik "Komplain Resto", pilih area servis lalu centang kendala yang dialami (bisa lebih dari satu). Tiket diteruskan ke Manager Cabang untuk penggantian menu atau evaluasi staf maksimal 1×24 jam.',
+    q: 'Bagaimana alur ajukan komplain produk & pelayanan ala Shopee?',
+    a: 'Klik satu atau beberapa produk bermasalah, pilih kategori keluhan (Produk, Pelayanan Kasir, Pesanan, atau Kebersihan & Lainnya), unggah foto bukti Anda sendiri, lalu pilih solusi Tukar Baru atau Refund.',
   },
   {
     q: 'Apakah tersedia menu yang aman dan tidak pedas untuk anak-anak?',
@@ -41,16 +65,38 @@ const FAQ_ITEMS = [
     a: 'Pemesanan mulai 50 box mendapat diskon 5% dan 100+ box diskon 10%. Pilih topik "Nasi Kotak" atau hubungi WhatsApp CS H-1 acara.',
   },
   {
-    q: 'Apakah seluruh cabang Wonogiri memiliki musholla dan parkir?',
-    a: 'Ketiga cabang resmi kami (Wonogiri Kota, Selogiri, dan Baturetno) menyediakan ruang indoor ber-AC, Wi-Fi, area ramah anak, musholla bersih, dan area parkir.',
+    q: 'Berapa lama tindak lanjut komplain & penggantian pesanan?',
+    a: 'Setiap tiket bernomor CS-MMDD-XXXX langsung diteruskan ke Manager Cabang Wonogiri untuk solusi atau penggantian menu maksimal 1×24 jam.',
   },
 ];
 
+interface CustomerUploadedPhoto {
+  id: string;
+  name: string;
+  sizeKb: number;
+  dataUrl: string;
+}
+
+interface SubmittedComplaintSnapshot extends FeedbackSubmissionRecord {
+  photoPreviews: CustomerUploadedPhoto[];
+}
+
 export const ContactUsSection: React.FC = () => {
   const [category, setCategory] = useState<FeedbackCategory>('Kritik & Keluhan');
+  const [productCategoryFilter, setProductCategoryFilter] = useState<
+    'all' | MenuCategory
+  >('all');
+  const [selectedProducts, setSelectedProducts] = useState<string[]>([]);
   const [activeServiceId, setActiveServiceId] =
-    useState<ServiceComplaintGroup['id']>('kasir');
+    useState<ServiceComplaintGroup['id']>('makanan');
   const [selectedComplaints, setSelectedComplaints] = useState<string[]>([]);
+  const [resolutionRequest, setResolutionRequest] =
+    useState<ComplaintResolutionOption>(COMPLAINT_RESOLUTION_OPTIONS[0]);
+  const [orderRef, setOrderRef] = useState('');
+  const [uploadedPhotos, setUploadedPhotos] = useState<CustomerUploadedPhoto[]>(
+    []
+  );
+  const [photoError, setPhotoError] = useState('');
   const [outletName, setOutletName] = useState<string>(OUTLETS[0].name);
   const [rating, setRating] = useState<number>(5);
   const [customerName, setCustomerName] = useState('');
@@ -58,12 +104,26 @@ export const ContactUsSection: React.FC = () => {
   const [message, setMessage] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [submittedRecord, setSubmittedRecord] =
-    useState<FeedbackSubmissionRecord | null>(null);
+    useState<SubmittedComplaintSnapshot | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const activeServiceGroup =
     SERVICE_COMPLAINT_GROUPS.find((g) => g.id === activeServiceId) ??
     SERVICE_COMPLAINT_GROUPS[0];
+
+  const visibleProducts =
+    productCategoryFilter === 'all'
+      ? MENU_ITEMS
+      : MENU_ITEMS.filter((item) => item.category === productCategoryFilter);
+
+  const toggleProduct = (productName: string) => {
+    setSelectedProducts((prev) =>
+      prev.includes(productName)
+        ? prev.filter((item) => item !== productName)
+        : [...prev, productName]
+    );
+  };
 
   const toggleComplaint = (label: string) => {
     setSelectedComplaints((prev) =>
@@ -73,12 +133,62 @@ export const ContactUsSection: React.FC = () => {
     );
   };
 
+  const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const fileList = e.target.files ? Array.from(e.target.files) : [];
+    e.target.value = '';
+    if (fileList.length === 0) return;
+
+    const validationErr = validateComplaintPhotoFiles(
+      fileList,
+      uploadedPhotos.length
+    );
+    if (validationErr) {
+      setPhotoError(validationErr);
+      return;
+    }
+
+    setPhotoError('');
+    try {
+      const readPromises = fileList.map(
+        (file, idx) =>
+          new Promise<CustomerUploadedPhoto>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              resolve({
+                id: `${Date.now()}-${idx}-${file.name}`,
+                name: file.name,
+                sizeKb: Math.max(1, Math.round(file.size / 1024)),
+                dataUrl: String(reader.result ?? ''),
+              });
+            };
+            reader.onerror = () => reject(new Error('Gagal membaca file foto'));
+            reader.readAsDataURL(file);
+          })
+      );
+      const nextPhotos = await Promise.all(readPromises);
+      setUploadedPhotos((prev) => [...prev, ...nextPhotos]);
+    } catch {
+      setPhotoError('Gagal memuat foto dari perangkat Anda. Coba ulangi.');
+    }
+  };
+
+  const removePhoto = (photoId: string) => {
+    setUploadedPhotos((prev) => prev.filter((p) => p.id !== photoId));
+    setPhotoError('');
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const isComplaint = category === 'Kritik & Keluhan';
     const payload = {
       category,
-      serviceIssues:
-        category === 'Kritik & Keluhan' ? selectedComplaints : undefined,
+      serviceIssues: isComplaint ? selectedComplaints : undefined,
+      complainedProducts: isComplaint ? selectedProducts : undefined,
+      orderRef: isComplaint ? orderRef.trim() || undefined : undefined,
+      resolutionRequest: isComplaint ? resolutionRequest : undefined,
+      uploadedPhotoNames: isComplaint
+        ? uploadedPhotos.map((p) => p.name)
+        : undefined,
       outletName,
       rating,
       customerName,
@@ -91,20 +201,24 @@ export const ContactUsSection: React.FC = () => {
       return;
     }
 
-    const record: FeedbackSubmissionRecord = {
+    const record: SubmittedComplaintSnapshot = {
       ...payload,
       customerName: customerName.trim(),
       customerPhone: customerPhone.trim(),
       message: message.trim(),
       ticketCode: generateCsTicketCode(new Date()),
       submittedAt: new Date().toISOString(),
+      photoPreviews: isComplaint ? [...uploadedPhotos] : [],
     };
 
     setErrorMsg('');
     setSubmittedRecord(record);
     setMessage('');
-    if (category === 'Kritik & Keluhan') {
+    if (isComplaint) {
       setSelectedComplaints([]);
+      setSelectedProducts([]);
+      setOrderRef('');
+      setUploadedPhotos([]);
     }
   };
 
@@ -122,7 +236,7 @@ export const ContactUsSection: React.FC = () => {
         {/* Clean Editorial Header */}
         <div className="max-w-2xl space-y-2.5">
           <p className="text-xs font-semibold text-[#166534]">
-            Layanan Pelanggan &amp; Pengaduan Outlet · Kabupaten Wonogiri
+            Pusat Bantuan &amp; Komplain Pelanggan · Kabupaten Wonogiri
           </p>
           <h1
             id="contact-heading"
@@ -130,25 +244,32 @@ export const ContactUsSection: React.FC = () => {
           >
             Contact Us &amp;{' '}
             <span className="font-editorial italic text-[#C81E1E]">
-              Customer Service
+              Komplain Pelanggan
             </span>
           </h1>
           <p className="text-sm sm:text-base text-[#5B5149] leading-relaxed">
-            Ajukan komplain layanan kasir atau kualitas hidangan dengan daftar centang per servis, tanyakan menu, hingga pesan nasi kotak acara langsung kepada pengelola cabang.
+            Ajukan komplain produk, pelayanan kasir, pengemasan, maupun kendala lainnya secara terstruktur seperti aplikasi marketplace: klik produk yang bermasalah, centang detail keluhan, dan unggah foto bukti langsung dari galeri Anda.
           </p>
         </div>
 
-        {/* Main 2-Column Workspace: Clean Form + Calm Contact Rail */}
+        {/* Main 2-Column Workspace: Shopee-Style Complaint Form + Calm Contact Rail */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left: Form Layanan & Pengaduan */}
           <div className="lg:col-span-7 bg-white border border-[#E8DFD1] rounded-2xl p-6 sm:p-8 space-y-6">
-            <div className="border-b border-[#F0E9DC] pb-4">
-              <h2 className="font-display text-lg sm:text-xl font-bold text-[#1E1915]">
-                Formulir Layanan &amp; Komplain Pelanggan
-              </h2>
-              <p className="text-xs text-[#5B5149] mt-1">
-                Semua laporan tercatat dengan nomor tiket resmi dan ditinjau pengelola cabang.
-              </p>
+            <div className="border-b border-[#F0E9DC] pb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-lg sm:text-xl font-bold text-[#1E1915]">
+                  Formulir Komplain &amp; Layanan Pelanggan
+                </h2>
+                <p className="text-xs text-[#5B5149] mt-1">
+                  Setiap laporan tercatat dengan nomor tiket resmi &amp; langsung ditinjau pengelola cabang.
+                </p>
+              </div>
+              {category === 'Kritik & Keluhan' && (
+                <span className="font-mono text-[11px] font-bold text-[#C81E1E] bg-[#FEF2F2] border border-[#FECACA] px-2.5 py-1 rounded-lg">
+                  GARANSI RESPON 1×24 JAM
+                </span>
+              )}
             </div>
 
             {submittedRecord && (
@@ -162,17 +283,51 @@ export const ContactUsSection: React.FC = () => {
                     className="w-5 h-5 text-[#166534] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
-                  <div className="text-xs sm:text-sm space-y-1">
+                  <div className="text-xs sm:text-sm space-y-1.5 min-w-0 flex-1">
                     <p className="font-bold text-[#166534]">
                       Terima kasih, {submittedRecord.customerName}. Tiket Anda tercatat ({submittedRecord.ticketCode}).
                     </p>
                     <p className="text-[#14532D]">
                       {submittedRecord.category} · {submittedRecord.outletName} · {submittedRecord.rating}/5 Bintang
+                      {submittedRecord.orderRef
+                        ? ` · Ref: ${submittedRecord.orderRef}`
+                        : ''}
                     </p>
+                    {submittedRecord.complainedProducts &&
+                      submittedRecord.complainedProducts.length > 0 && (
+                        <p className="text-xs text-[#14532D]">
+                          <strong>Produk dikomplain:</strong>{' '}
+                          {submittedRecord.complainedProducts.join(', ')}
+                        </p>
+                      )}
                     {submittedComplaints.length > 0 && (
                       <p className="text-xs text-[#14532D]">
-                        Poin dikeluhkan: {submittedComplaints.join('; ')}
+                        <strong>Poin keluhan:</strong>{' '}
+                        {submittedComplaints.join('; ')}
                       </p>
+                    )}
+                    {submittedRecord.resolutionRequest && (
+                      <p className="text-xs text-[#14532D]">
+                        <strong>Solusi diharapkan:</strong>{' '}
+                        {submittedRecord.resolutionRequest}
+                      </p>
+                    )}
+                    {submittedRecord.photoPreviews.length > 0 && (
+                      <div className="pt-1 space-y-1.5">
+                        <p className="text-xs font-semibold text-[#166534]">
+                          Foto bukti pelanggan ({submittedRecord.photoPreviews.length} foto):
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {submittedRecord.photoPreviews.map((photo) => (
+                            <img
+                              key={photo.id}
+                              src={photo.dataUrl}
+                              alt={`Bukti ${photo.name}`}
+                              className="w-14 h-14 object-cover rounded-lg border border-[#86EFAC]"
+                            />
+                          ))}
+                        </div>
+                      </div>
                     )}
                   </div>
                 </div>
@@ -187,7 +342,7 @@ export const ContactUsSection: React.FC = () => {
                     className="inline-flex items-center gap-1.5 bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors whitespace-nowrap"
                   >
                     <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Kirim Tiket ke WhatsApp CS</span>
+                    <span>Kirim Tiket &amp; Foto ke WhatsApp CS</span>
                   </a>
                   <button
                     type="button"
@@ -209,7 +364,7 @@ export const ContactUsSection: React.FC = () => {
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={handleSubmit} className="space-y-6">
               {/* Segmented Topic Switch */}
               <fieldset>
                 <legend className="text-xs font-semibold text-[#1E1915] mb-2">
@@ -237,101 +392,372 @@ export const ContactUsSection: React.FC = () => {
                 </div>
               </fieldset>
 
-              {/* Multi-Service Complaint Checklists */}
+              {/* Shopee-Style Complaint Flow */}
               {category === 'Kritik & Keluhan' && (
-                <fieldset
-                  data-testid="cs-complaint-checklist"
-                  className="space-y-3 pt-1"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <legend className="text-xs font-semibold text-[#1E1915]">
-                      Centang Keluhan Berdasarkan Bagian Servis (Boleh Lebih dari Satu)
-                    </legend>
-                    {selectedComplaints.length > 0 && (
-                      <button
-                        type="button"
-                        onClick={() => setSelectedComplaints([])}
-                        className="text-xs font-semibold text-[#C81E1E] hover:underline cursor-pointer whitespace-nowrap"
-                      >
-                        Reset Centang ({selectedComplaints.length})
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Service Area Switch Tabs */}
-                  <div
-                    role="tablist"
-                    aria-label="Kategori servis komplain resto"
-                    className="flex flex-wrap gap-2"
+                <div className="space-y-5 pt-1">
+                  {/* Step 1: Select Multiple Complained Products */}
+                  <fieldset
+                    data-testid="cs-product-picker"
+                    className="bg-[#FAF7F2] border border-[#E8DFD1] rounded-2xl p-4 space-y-3"
                   >
-                    {SERVICE_COMPLAINT_GROUPS.map((group) => {
-                      const active = group.id === activeServiceId;
-                      const groupCount = group.items.filter((it) =>
-                        selectedComplaints.includes(it.label)
-                      ).length;
-                      return (
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <PackageCheck
+                          className="w-4 h-4 text-[#C81E1E] shrink-0"
+                          aria-hidden="true"
+                        />
+                        <legend className="text-xs font-bold text-[#1E1915]">
+                          1. Klik Produk yang Ingin Dikomplain (Bisa Pilih Lebih dari Satu)
+                        </legend>
+                      </div>
+                      {selectedProducts.length > 0 && (
                         <button
-                          key={group.id}
                           type="button"
-                          role="tab"
-                          aria-selected={active}
-                          onClick={() => setActiveServiceId(group.id)}
-                          className={`px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                            active
-                              ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#C81E1E]'
-                              : 'border-[#E8DFD1] bg-[#FAF7F2] text-[#5B5149] hover:border-[#1E1915] hover:text-[#1E1915]'
-                          }`}
+                          onClick={() => setSelectedProducts([])}
+                          className="text-xs font-semibold text-[#C81E1E] hover:underline cursor-pointer whitespace-nowrap"
                         >
-                          {group.shortLabel}
-                          {groupCount > 0 ? ` (${groupCount})` : ''}
+                          Hapus Pilihan ({selectedProducts.length})
                         </button>
-                      );
-                    })}
-                  </div>
+                      )}
+                    </div>
 
-                  {/* Active Service Distinct Checkboxes */}
-                  <div className="space-y-2">
-                    <p className="text-xs text-[#5B5149]">
-                      <strong className="text-[#1E1915]">
-                        {activeServiceGroup.serviceName}:
-                      </strong>{' '}
-                      {activeServiceGroup.description}
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {activeServiceGroup.items.map((item) => {
-                        const checked = selectedComplaints.includes(item.label);
+                    {/* Quick Menu Category Filter */}
+                    <div
+                      role="tablist"
+                      aria-label="Filter kategori produk komplain"
+                      className="flex flex-wrap gap-1.5"
+                    >
+                      {PRODUCT_FILTER_TABS.map((tab) => {
+                        const active = productCategoryFilter === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setProductCategoryFilter(tab.id)}
+                            className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
+                              active
+                                ? 'bg-[#1E1915] text-white border-[#1E1915]'
+                                : 'bg-white text-[#5B5149] border-[#E8DFD1] hover:border-[#1E1915]'
+                            }`}
+                          >
+                            {tab.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Multi-Select Product Cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-64 overflow-y-auto pr-1">
+                      {visibleProducts.map((item) => {
+                        const isSelected = selectedProducts.includes(item.name);
+                        const photoSrc = DISH_PHOTO_PATHS[item.id];
                         return (
                           <label
                             key={item.id}
-                            className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs leading-snug transition-colors cursor-pointer ${
-                              checked
-                                ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#1E1915] font-semibold'
-                                : 'border-[#E8DFD1] bg-[#FAF7F2] text-[#5B5149] hover:border-[#D8CBB8] hover:text-[#1E1915]'
+                            className={`flex items-center gap-2.5 p-2 rounded-xl border transition-colors cursor-pointer select-none ${
+                              isSelected
+                                ? 'border-[#C81E1E] bg-[#FEF2F2]'
+                                : 'border-[#E8DFD1] bg-white hover:border-[#D8CBB8]'
                             }`}
                           >
                             <input
                               type="checkbox"
-                              checked={checked}
-                              onChange={() => toggleComplaint(item.label)}
-                              className="mt-0.5 w-4 h-4 accent-[#C81E1E] rounded shrink-0 cursor-pointer"
+                              checked={isSelected}
+                              onChange={() => toggleProduct(item.name)}
+                              aria-label={`Pilih produk ${item.name} untuk dikomplain`}
+                              className="sr-only"
                             />
-                            <span>{item.label}</span>
+                            {photoSrc && (
+                              <img
+                                src={photoSrc}
+                                alt={item.name}
+                                loading="lazy"
+                                className="w-11 h-11 rounded-lg object-cover shrink-0 border border-[#E8DFD1]"
+                              />
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <p className="text-xs font-bold text-[#1E1915] truncate">
+                                {item.name}
+                              </p>
+                              <p className="font-mono text-[11px] text-[#5B5149] tabular-nums">
+                                {formatRupiah(item.price)}
+                              </p>
+                            </div>
+                            <span
+                              aria-hidden="true"
+                              className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${
+                                isSelected
+                                  ? 'bg-[#C81E1E] border-[#C81E1E] text-white'
+                                  : 'bg-[#FAF7F2] border-[#D8CBB8] text-transparent'
+                              }`}
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                            </span>
                           </label>
                         );
                       })}
                     </div>
+
+                    {selectedProducts.length > 0 && (
+                      <div
+                        data-testid="cs-selected-products"
+                        className="flex flex-wrap items-center gap-1.5 pt-1"
+                      >
+                        <span className="text-[11px] font-semibold text-[#166534]">
+                          Produk dipilih ({selectedProducts.length}):
+                        </span>
+                        {selectedProducts.map((prod) => (
+                          <button
+                            key={prod}
+                            type="button"
+                            onClick={() => toggleProduct(prod)}
+                            aria-label={`Batal pilih ${prod}`}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold bg-white border border-[#C81E1E] text-[#C81E1E] px-2 py-0.5 rounded-md cursor-pointer hover:bg-[#FEF2F2]"
+                          >
+                            <span>{prod}</span>
+                            <span aria-hidden="true">×</span>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </fieldset>
+
+                  {/* Step 2: Multi-Service Complaint Checklists */}
+                  <fieldset
+                    data-testid="cs-complaint-checklist"
+                    className="space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <legend className="text-xs font-bold text-[#1E1915]">
+                        2. Pilih Bagian Keluhan (Produk, Pelayanan &amp; Lainnya)
+                      </legend>
+                      {selectedComplaints.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedComplaints([])}
+                          className="text-xs font-semibold text-[#C81E1E] hover:underline cursor-pointer whitespace-nowrap"
+                        >
+                          Reset Centang ({selectedComplaints.length})
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Service Area Switch Tabs */}
+                    <div
+                      role="tablist"
+                      aria-label="Kategori servis komplain resto"
+                      className="flex flex-wrap gap-2"
+                    >
+                      {SERVICE_COMPLAINT_GROUPS.map((group) => {
+                        const active = group.id === activeServiceId;
+                        const groupCount = group.items.filter((it) =>
+                          selectedComplaints.includes(it.label)
+                        ).length;
+                        return (
+                          <button
+                            key={group.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setActiveServiceId(group.id)}
+                            className={`px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                              active
+                                ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#C81E1E]'
+                                : 'border-[#E8DFD1] bg-[#FAF7F2] text-[#5B5149] hover:border-[#1E1915] hover:text-[#1E1915]'
+                            }`}
+                          >
+                            {group.shortLabel}
+                            {groupCount > 0 ? ` (${groupCount})` : ''}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Active Service Distinct Checkboxes */}
+                    <div className="space-y-2">
+                      <p className="text-xs text-[#5B5149]">
+                        <strong className="text-[#1E1915]">
+                          {activeServiceGroup.serviceName}:
+                        </strong>{' '}
+                        {activeServiceGroup.description}
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {activeServiceGroup.items.map((item) => {
+                          const checked = selectedComplaints.includes(item.label);
+                          return (
+                            <label
+                              key={item.id}
+                              className={`flex items-start gap-2.5 p-3 rounded-xl border text-xs leading-snug transition-colors cursor-pointer ${
+                                checked
+                                  ? 'border-[#C81E1E] bg-[#FEF2F2] text-[#1E1915] font-semibold'
+                                  : 'border-[#E8DFD1] bg-[#FAF7F2] text-[#5B5149] hover:border-[#D8CBB8] hover:text-[#1E1915]'
+                              }`}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleComplaint(item.label)}
+                                className="mt-0.5 w-4 h-4 accent-[#C81E1E] rounded shrink-0 cursor-pointer"
+                              />
+                              <span>{item.label}</span>
+                            </label>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {selectedComplaints.length > 0 && (
+                      <p
+                        data-testid="cs-selected-summary"
+                        className="text-xs text-[#166534] font-medium pt-1"
+                      >
+                        Poin tercentang ({selectedComplaints.length}):{' '}
+                        {selectedComplaints.join(' · ')}
+                      </p>
+                    )}
+                  </fieldset>
+
+                  {/* Step 3: Expected Solution & Order Reference (Shopee-style) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
+                    <fieldset className="sm:col-span-7 space-y-2">
+                      <legend className="text-xs font-bold text-[#1E1915]">
+                        3. Solusi yang Diharapkan
+                      </legend>
+                      <div className="grid grid-cols-1 gap-1.5">
+                        {COMPLAINT_RESOLUTION_OPTIONS.map((opt) => {
+                          const active = resolutionRequest === opt;
+                          return (
+                            <button
+                              key={opt}
+                              type="button"
+                              onClick={() => setResolutionRequest(opt)}
+                              aria-pressed={active}
+                              className={`text-left px-3 py-2 rounded-xl border text-xs font-semibold transition-colors cursor-pointer ${
+                                active
+                                  ? 'border-[#166534] bg-[#ECFDF5] text-[#166534]'
+                                  : 'border-[#E8DFD1] bg-[#FAF7F2] text-[#5B5149] hover:border-[#1E1915]'
+                              }`}
+                            >
+                              {opt}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+
+                    <div className="sm:col-span-5">
+                      <label
+                        htmlFor="cs-order-ref"
+                        className="block text-xs font-bold text-[#1E1915] mb-2"
+                      >
+                        No. Pesanan / Struk (Opsional)
+                      </label>
+                      <input
+                        id="cs-order-ref"
+                        type="text"
+                        value={orderRef}
+                        onChange={(e) => setOrderRef(e.target.value)}
+                        placeholder="Cth: GPA-261215-1042"
+                        className="w-full px-3.5 py-2.5 text-sm font-mono border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
+                      />
+                      <p className="text-[11px] text-[#5B5149] mt-1.5 leading-snug">
+                        Isi jika memesan via QRIS web atau nota kasir outlet.
+                      </p>
+                    </div>
                   </div>
 
-                  {selectedComplaints.length > 0 && (
-                    <p
-                      data-testid="cs-selected-summary"
-                      className="text-xs text-[#166534] font-medium pt-1"
-                    >
-                      Poin tercentang ({selectedComplaints.length}):{' '}
-                      {selectedComplaints.join(' · ')}
+                  {/* Step 4: Customer-Uploaded Evidence Photo Picker (Shopee-style) */}
+                  <fieldset
+                    data-testid="cs-photo-uploader"
+                    className="bg-[#FAF7F2] border border-[#E8DFD1] rounded-2xl p-4 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Camera
+                          className="w-4 h-4 text-[#EA580C] shrink-0"
+                          aria-hidden="true"
+                        />
+                        <legend className="text-xs font-bold text-[#1E1915]">
+                          4. Upload Foto Bukti dari Pelanggan (Maks. {MAX_COMPLAINT_PHOTOS} Foto)
+                        </legend>
+                      </div>
+                      <span className="font-mono text-[11px] font-bold text-[#5B5149]">
+                        {uploadedPhotos.length}/{MAX_COMPLAINT_PHOTOS} foto
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-[#5B5149] leading-relaxed">
+                      Tambahkan foto kondisi produk, kemasan, atau struk langsung dari HP/komputer Anda agar admin cabang lebih cepat memverifikasi komplain.
                     </p>
-                  )}
-                </fieldset>
+
+                    <input
+                      ref={fileInputRef}
+                      id="cs-photo-upload"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/gif"
+                      multiple
+                      onChange={handlePhotoSelect}
+                      className="sr-only"
+                    />
+
+                    {photoError && (
+                      <p
+                        role="alert"
+                        className="text-xs font-semibold text-[#C81E1E]"
+                      >
+                        {photoError}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label
+                        htmlFor="cs-photo-upload"
+                        className={`inline-flex flex-col items-center justify-center w-24 h-24 rounded-xl border-2 border-dashed transition-colors cursor-pointer text-center px-2 ${
+                          uploadedPhotos.length >= MAX_COMPLAINT_PHOTOS
+                            ? 'border-[#D8CBB8] text-[#9A8D7F] cursor-not-allowed'
+                            : 'border-[#C81E1E] bg-white text-[#C81E1E] hover:bg-[#FEF2F2]'
+                        }`}
+                      >
+                        <ImagePlus className="w-5 h-5 mb-1" aria-hidden="true" />
+                        <span className="text-[11px] font-bold leading-tight">
+                          Tambah Foto
+                        </span>
+                      </label>
+
+                      {uploadedPhotos.map((photo) => (
+                        <div
+                          key={photo.id}
+                          className="relative w-24 h-24 rounded-xl border border-[#E8DFD1] bg-white overflow-hidden group"
+                        >
+                          <img
+                            src={photo.dataUrl}
+                            alt={`Foto bukti ${photo.name}`}
+                            className="w-full h-full object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => removePhoto(photo.id)}
+                            aria-label={`Hapus foto ${photo.name}`}
+                            className="absolute top-1 right-1 w-6 h-6 rounded-full bg-[#1E1915]/85 hover:bg-[#C81E1E] text-white inline-flex items-center justify-center cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" aria-hidden="true" />
+                          </button>
+                          <span className="absolute bottom-0 inset-x-0 bg-[#1E1915]/75 text-white text-[9px] font-mono px-1.5 py-0.5 truncate">
+                            {photo.sizeKb} KB
+                          </span>
+                        </div>
+                      ))}
+
+                      {uploadedPhotos.length === 0 && (
+                        <p className="text-xs text-[#786B5E]">
+                          Format JPG, PNG, atau WEBP (maks. 5 MB per foto).
+                        </p>
+                      )}
+                    </div>
+                  </fieldset>
+                </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -430,7 +856,7 @@ export const ContactUsSection: React.FC = () => {
                   className="block text-xs font-semibold text-[#1E1915] mb-1.5"
                 >
                   {category === 'Kritik & Keluhan'
-                    ? 'Ceritakan Keluhan Anda (Waktu Kejadian & Detailnya)'
+                    ? 'Ceritakan Detail Keluhan Anda (Waktu Kejadian & Kondisi Produk/Pelayanan)'
                     : 'Pertanyaan atau Pesan Anda'}
                 </label>
                 <textarea
@@ -441,7 +867,7 @@ export const ContactUsSection: React.FC = () => {
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={
                     category === 'Kritik & Keluhan'
-                      ? 'Contoh: Tadi siang sekitar jam 13.00 kasir kurang sopan dan pesanan sambal tertukar...'
+                      ? 'Contoh: Pesanan Ayam Geprek Mozza siang tadi sambalnya tertukar level dan kemasan agak bocor...'
                       : 'Tuliskan pertanyaan menu, masukan fasilitas, atau detail pesanan rombongan...'
                   }
                   className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
@@ -511,7 +937,7 @@ export const ContactUsSection: React.FC = () => {
                   <span className="font-semibold text-[#1E1915] block">
                     Outlet Pusat Wonogiri Kota
                   </span>
-                  <span>Jl. Jend. Sudirman No. 48, Wonogiri</span>
+                  <span>Jl. Jend. Sudirman No. 88, Wonogiri</span>
                 </div>
               </div>
             </div>
@@ -533,7 +959,7 @@ export const ContactUsSection: React.FC = () => {
                 Garansi Kualitas &amp; Pelayanan
               </p>
               <p className="text-xs text-[#5B5149] leading-relaxed">
-                Laporan sikap kasir tidak sopan atau makanan tidak layak konsumsi langsung diprioritaskan Manager Cabang untuk penggantian menu atau solusi terbaik maksimal 1×24 jam.
+                Laporan produk tidak sesuai, kemasan bocor, atau sikap pelayanan kasir langsung diprioritaskan Manager Cabang untuk penggantian menu atau solusi terbaik maksimal 1×24 jam.
               </p>
             </div>
 
