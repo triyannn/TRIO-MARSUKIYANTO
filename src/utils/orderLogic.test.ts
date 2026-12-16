@@ -638,7 +638,7 @@ test('reservationLogic validates table bookings and builds WhatsApp URL cleanly'
   assert.match(decoded, /6 orang/);
 });
 
-test('manualBookBuilder includes dual logos, 15 chapters across 15 A4 pages, 26 unique images, official links, and USH copyright', () => {
+test('manualBookBuilder builds a 15-page book with Front/Back covers, USH top-right crest, 1 annotated shot per guide page, product tables, and reference table', () => {
   assert.equal(MANUAL_BOOK_AUTHOR.name, 'TRIO MARSIUKIYANTO');
   assert.equal(MANUAL_BOOK_AUTHOR.nim, '062502035');
   assert.equal(MANUAL_BOOK_AUTHOR.university, 'UNIVERSITAS SUGENG HARTONO');
@@ -646,36 +646,23 @@ test('manualBookBuilder includes dual logos, 15 chapters across 15 A4 pages, 26 
   assert.equal(MANUAL_BOOK_CHAPTERS.length, 15);
 
   const html = buildManualBookHtml({
-    logoDataUri: 'data:image/png;base64,ASSET_01',
-    ushLogoDataUri: 'data:image/png;base64,ASSET_02',
-    prefaceMascotDataUri: 'data:image/jpeg;base64,ASSET_03',
-    goalMozzaDataUri: 'data:image/jpeg;base64,ASSET_04',
-    marketPelajarDataUri: 'data:image/jpeg;base64,ASSET_05',
-    sysKitchenDataUri: 'data:image/jpeg;base64,ASSET_06',
-    pricePaketHematDataUri: 'data:image/jpeg;base64,ASSET_07',
-    prodKatsuDataUri: 'data:image/jpeg;base64,ASSET_08',
-    prodEsSegerDataUri: 'data:image/jpeg;base64,ASSET_09',
-    shotBerandaHeroDataUri: 'data:image/png;base64,ASSET_10',
-    shotBerandaVideoDataUri: 'data:image/png;base64,ASSET_11',
-    shotMenuDataUri: 'data:image/png;base64,ASSET_12',
-    menuBakarMaduDataUri: 'data:image/jpeg;base64,ASSET_13',
-    shotCheckoutQrisDataUri: 'data:image/png;base64,ASSET_14',
-    ricePutihDataUri: 'data:image/jpeg;base64,ASSET_15',
-    riceDaunJerukDataUri: 'data:image/jpeg;base64,ASSET_16',
-    shotPromoVideoDataUri: 'data:image/png;base64,ASSET_17',
-    shotNasiBoxDataUri: 'data:image/png;base64,ASSET_18',
-    boxWadahDataUri: 'data:image/jpeg;base64,ASSET_19',
-    shotReservasiDataUri: 'data:image/png;base64,ASSET_20',
-    facKidsAreaDataUri: 'data:image/jpeg;base64,ASSET_21',
-    facIndoorAcDataUri: 'data:image/jpeg;base64,ASSET_22',
-    shotLokasiDataUri: 'data:image/png;base64,ASSET_23',
-    facMushollaDataUri: 'data:image/jpeg;base64,ASSET_24',
-    shotContactDataUri: 'data:image/png;base64,ASSET_25',
-    closingMieGeprekDataUri: 'data:image/jpeg;base64,ASSET_26',
+    logoDataUri: 'data:image/png;base64,LOGO_GEPREK_AJA',
+    ushLogoDataUri: 'data:image/png;base64,LOGO_USH',
+    shotBerandaDataUri: 'data:image/png;base64,SHOT_BERANDA',
+    shotMenuDataUri: 'data:image/png;base64,SHOT_MENU',
+    shotQrisDataUri: 'data:image/png;base64,SHOT_QRIS',
+    shotPromoDataUri: 'data:image/png;base64,SHOT_PROMO',
+    shotNasiBoxDataUri: 'data:image/png;base64,SHOT_NASIBOX',
+    shotReservasiDataUri: 'data:image/png;base64,SHOT_RESERVASI',
+    shotLokasiDataUri: 'data:image/png;base64,SHOT_LOKASI',
+    shotContactDataUri: 'data:image/png;base64,SHOT_CONTACT',
+    coverTabletDataUri: 'data:image/png;base64,COVER_TABLET',
+    coverMobileDataUri: 'data:image/png;base64,COVER_MOBILE',
   });
 
-  assert.match(html, /MANUAL BOOK/);
+  assert.match(html, /MANUAL<br \/>BOOK/);
   assert.match(html, /GEPREK AJA/);
+  assert.match(html, /Geprek Aja merupakan/);
   assert.match(html, /TRIO MARSIUKIYANTO/);
   assert.match(html, /062502035/);
   assert.match(html, /UNIVERSITAS SUGENG HARTONO/);
@@ -683,25 +670,28 @@ test('manualBookBuilder includes dual logos, 15 chapters across 15 A4 pages, 26 
   assert.match(html, /https:\/\/trio-marsukiyanto\.vercel\.app\//);
   assert.match(html, /1FemowrQ7ZESHorhAOgNO5mW-PtqMbLmz/);
   assert.match(html, /https:\/\/github\.com\/triyannn\/TRIO-MARSUKIYANTO/);
-  assert.match(html, /Salam.*Penutup/i);
-  assert.match(html, /Target Market/i);
-  assert.match(html, /System Type/i);
-  assert.match(html, /Payment Method/i);
-  assert.match(html, /Project Goals/i);
-  assert.doesNotMatch(html, /Identitas Visual Pembangun Kepercayaan/i);
-  assert.doesNotMatch(html, /Krem Kertas/);
-  assert.match(html, /Playfair Display/);
-  assert.match(html, /Bricolage Grotesque/);
-  assert.match(html, /083821846574/);
-  assert.match(html, /@geprek_aja\.id/);
-  assert.match(html, /@geprek_aja/);
+  assert.doesNotMatch(html, /lynk\.id/i);
+  assert.match(html, /class="dev-macbook"/);
+  assert.match(html, /class="dev-tablet"/);
+  assert.match(html, /class="dev-mobile"/);
+  assert.match(html, /COVER_TABLET/);
+  assert.match(html, /COVER_MOBILE/);
+  assert.match(html, /Market \(Target Pasar\)/);
+  assert.match(html, /Harga \(Pricing Structure\)/);
+  assert.match(html, /Plan Pembayaran \(Payment Plan\)/);
+  assert.match(html, /Jenis Sistem \(System Type/);
+  assert.match(html, /Goal Project \(Tujuan Project\)/);
+  assert.match(html, /Keterangan Gambar/);
+  assert.match(html, /marker-end="url\(#red-arrow-tip\)"/);
+  assert.match(html, /Salam Pembuka/);
+  assert.match(html, /Puji syukur/);
+  assert.match(html, /Salam Penutup/);
+  assert.match(html, /Demikian penyusunan/);
+  assert.match(html, /BUKU PANDUAN WEBSITE GEPREK AJA/);
   const pageMatches = html.match(/class="book-page/g) ?? [];
   assert.equal(pageMatches.length, 15);
-
-  // Cover & Closing share both logos, while editorial/page photos remain unique
-  const imgSrcMatches = [...html.matchAll(/<img src="(data:[^"]+)"/g)].map((m) => m[1]);
-  assert.ok(imgSrcMatches.length >= 26);
-  assert.equal(new Set(imgSrcMatches).size, 26);
+  const annotatedShots = html.match(/class="shot-frame"/g) ?? [];
+  assert.equal(annotatedShots.length, 8);
 });
 
 test('HD_SHOWCASE_VIDEO and GALERI_SHOWCASE_VIDEO provide two distinct 1280x720 HD MP4 videos with unique posters and valid menu dishes', () => {
