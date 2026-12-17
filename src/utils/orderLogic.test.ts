@@ -21,6 +21,8 @@ import {
   generatePaymentRef,
 } from './qrisBuilder';
 import {
+  buildComplaintEvidenceFilename,
+  buildCustomerServiceWaMessage,
   buildCustomerServiceWaUrl,
   COMPLAINT_RESOLUTION_OPTIONS,
   generateCsTicketCode,
@@ -30,6 +32,7 @@ import {
   validateComplaintPhotoFiles,
   validateFeedbackPayload,
 } from './feedbackLogic';
+import { calculateEvidenceCollageLayout } from './complaintMedia';
 import { DISH_PHOTO_PATHS } from '../data/dishPhotos';
 import { OUTLET_FACILITIES } from '../data/facilityData';
 import {
@@ -452,6 +455,37 @@ test('feedbackLogic validates multi-service Contact Us complaint checkboxes and 
   const decoded = decodeURIComponent(waUrl.split('?text=')[1]);
   assert.match(decoded, /CS-1123-0077/);
   assert.match(decoded, /Saran & Masukan/);
+
+  assert.equal(
+    buildComplaintEvidenceFilename('CS-1217-9012'),
+    'Bukti-Komplain-CS-1217-9012.png'
+  );
+  const msgWithPhotos = buildCustomerServiceWaMessage({
+    category: 'Kritik & Keluhan',
+    complainedProducts: ['Ayam Geprek Mozza'],
+    serviceIssues: ['Ayam tidak layak konsumsi (berbau, basi, atau kurang matang)'],
+    resolutionRequest: 'Ganti Produk Baru / Masak Ulang',
+    uploadedPhotoNames: ['foto-ayam.jpg', 'foto-struk.png'],
+    outletName: 'Outlet Wonogiri Kota (Pusat)',
+    rating: 2,
+    customerName: 'Budi Santoso',
+    customerPhone: '081234567890',
+    message: 'Ayam terlihat kurang matang saat dibuka di rumah.',
+    ticketCode: 'CS-1217-9012',
+    submittedAt: '2026-12-17T04:00:00.000Z',
+  });
+  assert.match(msgWithPhotos, /Lampiran Foto Bukti Pelanggan \(2 foto\): foto-ayam\.jpg, foto-struk\.png/);
+  assert.match(msgWithPhotos, /Ayam Geprek Mozza/);
+
+  for (const count of [1, 2, 3, 5]) {
+    const layout = calculateEvidenceCollageLayout(count);
+    assert.equal(layout.cells.length, count);
+    assert.equal(layout.width, 1200);
+    assert.ok(layout.height > layout.headerHeight);
+    for (const c of layout.cells) {
+      assert.ok(c.x >= 0 && c.y >= layout.headerHeight && c.w > 200 && c.h > 200);
+    }
+  }
 });
 
 test('promoLogic provides gallery highlights, promo cart bundles, and tiered Nasi Box calculator', () => {

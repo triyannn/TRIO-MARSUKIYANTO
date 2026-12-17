@@ -262,8 +262,12 @@ export function validateFeedbackPayload(
   return null;
 }
 
-export function buildCustomerServiceWaUrl(
-  phone: string,
+export function buildComplaintEvidenceFilename(ticketCode: string): string {
+  const safeCode = ticketCode.trim().replace(/[^A-Za-z0-9_-]/g, '') || 'TIKET';
+  return `Bukti-Komplain-${safeCode}.png`;
+}
+
+export function buildCustomerServiceWaMessage(
   record: FeedbackSubmissionRecord
 ): string {
   const lines = [
@@ -296,7 +300,7 @@ export function buildCustomerServiceWaUrl(
     record.uploadedPhotoNames.length > 0
   ) {
     lines.push(
-      `Foto Bukti Pelanggan (${record.uploadedPhotoNames.length} foto): ${record.uploadedPhotoNames.join(', ')} (dikirim menyusul di chat ini)`
+      `Lampiran Foto Bukti Pelanggan (${record.uploadedPhotoNames.length} foto): ${record.uploadedPhotoNames.join(', ')}`
     );
   }
   lines.push(
@@ -305,5 +309,14 @@ export function buildCustomerServiceWaUrl(
     `Penilaian: ${record.rating}/5 Bintang`,
     `Pesan: ${record.message}`
   );
-  return `https://wa.me/${phone}?text=${encodeURIComponent(lines.join('\n'))}`;
+  return lines.join('\n');
+}
+
+export function buildCustomerServiceWaUrl(
+  phone: string,
+  record: FeedbackSubmissionRecord
+): string {
+  return `https://wa.me/${phone}?text=${encodeURIComponent(
+    buildCustomerServiceWaMessage(record)
+  )}`;
 }
