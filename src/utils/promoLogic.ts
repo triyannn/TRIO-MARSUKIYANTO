@@ -126,11 +126,11 @@ export interface NasiBoxPackagingShowcase {
 export const NASI_BOX_PACKAGING_GALLERY: NasiBoxPackagingShowcase[] = [
   {
     id: 'wadah-bungkus',
-    label: 'Wadah & Kemasan Food-Grade',
-    title: 'Box Kraft Eksklusif, Paper Bowl & Cup Sambal',
+    label: 'Kemasan Custom Berlogo Resmi',
+    title: 'Box Kraft Cetak Geprek Aja & Alat Makan Higienis',
     description:
-      'Desain kemasan kokoh bersegel rapi lengkap dengan cup sambal ulek terpisah dan alat makan higienis.',
-    imagePath: '/src/assets/images/packaging_wadah_geprekaja_1795956417147.jpg',
+      'Kemasan eksklusif berlogo Geprek Aja berlabel 100% Halal & Food Grade lengkap dengan alat makan kayu rapi dan cup sambal terpisah.',
+    imagePath: '/assets/aistudio/Gemini_Generated_Image_450a165914aed7ca_bdc3fcaa.jpeg',
   },
   {
     id: 'menu-geprek-box',

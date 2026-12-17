@@ -463,7 +463,7 @@ test('promoLogic provides gallery highlights, promo cart bundles, and tiered Nas
   }
 
   assert.equal(NASI_BOX_PACKAGING_GALLERY.length, 2);
-  assert.ok(NASI_BOX_PACKAGING_GALLERY.every((p) => p.imagePath.endsWith('.jpg')));
+  assert.ok(NASI_BOX_PACKAGING_GALLERY.every((p) => /\.(jpe?g|png|webp)$/i.test(p.imagePath)));
 
   assert.equal(PROMO_BUNDLES.length, 3);
   const firstCartBundle = promoBundleToCartItem(PROMO_BUNDLES[0]);
@@ -576,7 +576,7 @@ test('buildOfflinePages produces 6 self-contained offline index.html pages with 
 
   const promoPage = pages.find((p) => p.pageId === 'promo')!;
   assert.ok(promoPage.html.includes('nasibox-heading'));
-  assert.ok(promoPage.html.includes('Box Kraft Eksklusif'));
+  assert.ok(promoPage.html.includes('Box Kraft Cetak Geprek Aja'));
   assert.ok(promoPage.html.includes('Ayam Geprek Sambal Ulek &amp; Nasi Bungkus Rapi'));
   assert.equal(promoPage.html.includes('id="ga-dock-card"'), false);
 
@@ -638,12 +638,18 @@ test('reservationLogic validates table bookings and builds WhatsApp URL cleanly'
   assert.match(decoded, /6 orang/);
 });
 
-test('manualBookBuilder builds a 15-page book with Front/Back covers, USH top-right crest, 1 annotated shot per guide page, product tables, and reference table', () => {
-  assert.equal(MANUAL_BOOK_AUTHOR.name, 'TRIO MARSIUKIYANTO');
+test('manualBookBuilder builds a 15-page book with Front/Back covers, dedicated Author page before Daftar Isi, no Salam Pembuka/Penutup, 1 annotated shot per guide page, product tables, and reference table', () => {
+  assert.equal(MANUAL_BOOK_AUTHOR.name, 'TRIO MARSUKIYANTO');
   assert.equal(MANUAL_BOOK_AUTHOR.nim, '062502035');
   assert.equal(MANUAL_BOOK_AUTHOR.university, 'UNIVERSITAS SUGENG HARTONO');
+  assert.equal(
+    MANUAL_BOOK_AUTHOR.prodiFakultas,
+    'DIGITAL BUSINESS FAKULTAS HUKUM BISNIS DAN TEKNOLOGI'
+  );
   assert.equal(MANUAL_BOOK_AUTHOR.copyright, 'Copyright Universitas Sugeng Hartono @ 2026');
   assert.equal(MANUAL_BOOK_CHAPTERS.length, 15);
+  assert.equal(MANUAL_BOOK_CHAPTERS[1].title, 'Identitas Penulis & Program Studi');
+  assert.equal(MANUAL_BOOK_CHAPTERS[2].title, 'Daftar Isi Buku Panduan');
 
   const html = buildManualBookHtml({
     logoDataUri: 'data:image/png;base64,LOGO_GEPREK_AJA',
@@ -662,8 +668,14 @@ test('manualBookBuilder builds a 15-page book with Front/Back covers, USH top-ri
 
   assert.match(html, /MANUAL<br \/>BOOK/);
   assert.match(html, /GEPREK AJA/);
+  assert.match(html, /IDENTITAS PENULIS/);
+  assert.match(html, /NAMA PENULIS/);
+  assert.match(html, /PERGURUAN TINGGI/);
+  assert.match(html, /PRODI &amp; FAKULTAS/);
+  assert.match(html, /DIGITAL BUSINESS FAKULTAS HUKUM BISNIS DAN TEKNOLOGI/);
+  assert.ok(html.indexOf('IDENTITAS PENULIS') < html.indexOf('<h1>DAFTAR ISI</h1>'));
   assert.match(html, /Geprek Aja merupakan/);
-  assert.match(html, /TRIO MARSIUKIYANTO/);
+  assert.match(html, /TRIO MARSUKIYANTO/);
   assert.match(html, /062502035/);
   assert.match(html, /UNIVERSITAS SUGENG HARTONO/);
   assert.match(html, /Copyright Universitas Sugeng Hartono @ 2026/);
@@ -671,6 +683,10 @@ test('manualBookBuilder builds a 15-page book with Front/Back covers, USH top-ri
   assert.match(html, /1FemowrQ7ZESHorhAOgNO5mW-PtqMbLmz/);
   assert.match(html, /https:\/\/github\.com\/triyannn\/TRIO-MARSUKIYANTO/);
   assert.doesNotMatch(html, /lynk\.id/i);
+  assert.doesNotMatch(html, /Salam Pembuka/i);
+  assert.doesNotMatch(html, /Salam Penutup/i);
+  assert.doesNotMatch(html, /Puji syukur/i);
+  assert.doesNotMatch(html, /Demikian penyusunan/i);
   assert.match(html, /class="dev-macbook"/);
   assert.match(html, /class="dev-tablet"/);
   assert.match(html, /class="dev-mobile"/);
@@ -683,10 +699,6 @@ test('manualBookBuilder builds a 15-page book with Front/Back covers, USH top-ri
   assert.match(html, /Goal Project \(Tujuan Project\)/);
   assert.match(html, /Keterangan Gambar/);
   assert.match(html, /marker-end="url\(#red-arrow-tip\)"/);
-  assert.match(html, /Salam Pembuka/);
-  assert.match(html, /Puji syukur/);
-  assert.match(html, /Salam Penutup/);
-  assert.match(html, /Demikian penyusunan/);
   assert.match(html, /BUKU PANDUAN WEBSITE GEPREK AJA/);
   const pageMatches = html.match(/class="book-page/g) ?? [];
   assert.equal(pageMatches.length, 15);

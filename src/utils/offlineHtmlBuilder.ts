@@ -1391,9 +1391,9 @@ ${buildHeader('promo', images)}
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">Galeri &amp; Promo Spesial · Kabupaten Wonogiri</p>
-          <h1>Galeri Dapur &amp; <span class="font-editorial">Promo Spesial</span></h1>
-          <p class="lead">Lihat standar kebersihan dapur kami, pilih paket promo hemat, atau hitung otomatis estimasi pesanan Nasi Box untuk acara keluarga, sekolah, dan kantor.</p>
+          <p class="kicker">Dapur Hangat Geprek Aja · Racikan Fresh Tiap Hari</p>
+          <h1>Kriuknya <span class="font-editorial">Bikin Nagih,</span> Pedasnya Juara Segala Acara!</h1>
+          <p class="lead">Ayam krispi hangat yang baru digeprek di cobek batu, siap dinikmati harian hingga paket rombongan pengajian, arisan, dan makan siang kantor di seluruh Wonogiri.</p>
         </div>
         <a href="../menu/index.html" class="btn btn-dark btn-sm">Lihat Semua ${MENU_ITEMS.length} Menu →</a>
       </div>

@@ -78,20 +78,20 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
             <div className="max-w-2xl space-y-2">
               <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C81E1E]">
                 <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Galeri Dapur &amp; Promo Spesial · Kabupaten Wonogiri</span>
+                <span>Dapur Hangat Geprek Aja · Racikan Fresh Tiap Hari</span>
               </p>
               <h1
                 id="galeri-heading"
                 className="font-display text-2xl sm:text-4xl font-extrabold text-[#1E1915] tracking-tight text-balance"
               >
-                Kualitas{' '}
+                Kriuknya{' '}
                 <span className="font-editorial italic text-[#EA580C]">
-                  Sajian Segar
+                  Bikin Nagih,
                 </span>{' '}
-                &amp; Paket Hemat Acara
+                Pedasnya Juara Segala Acara!
               </h1>
               <p className="text-sm sm:text-base text-[#5B5149] leading-relaxed">
-                Dari ulekan cobek batu harian hingga kemasan rapi untuk pengajian, arisan, dan makan siang kantor di seluruh Wonogiri.
+                Ayam krispi hangat yang baru digeprek di cobek batu, siap dinikmati harian hingga paket rombongan pengajian, arisan, dan makan siang kantor di seluruh Wonogiri.
               </p>
             </div>
 
