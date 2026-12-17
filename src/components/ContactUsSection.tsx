@@ -5,9 +5,8 @@ import {
   CheckCircle2,
   ChevronDown,
   Clock,
-  Copy,
-  Download,
   ImagePlus,
+  Loader2,
   MapPin,
   MessageCircle,
   PackageCheck,
@@ -22,17 +21,10 @@ import {
   PLATFORM_LINKS,
   type MenuCategory,
 } from '../data/menuData';
+import { composeComplaintEvidencePng } from '../utils/complaintMedia';
 import {
-  canBrowserShareFiles,
-  composeComplaintEvidencePng,
-  copyPngBlobToClipboard,
-} from '../utils/complaintMedia';
-import {
-  buildComplaintEvidenceFilename,
-  buildCustomerServiceWaMessage,
   buildCustomerServiceWaUrl,
   COMPLAINT_RESOLUTION_OPTIONS,
-  generateCsTicketCode,
   MAX_COMPLAINT_PHOTOS,
   resolveSelectedComplaints,
   SERVICE_COMPLAINT_GROUPS,
@@ -89,9 +81,10 @@ interface CustomerUploadedPhoto {
 
 interface SubmittedComplaintSnapshot extends FeedbackSubmissionRecord {
   photoPreviews: CustomerUploadedPhoto[];
-  photoFiles: File[];
-  evidenceDataUrl: string | null;
-  evidenceBlob: Blob | null;
+  waSent: boolean;
+  provider: string;
+  targetNumberDisplay: string;
+  dispatchDetail: string;
 }
 
 export const ContactUsSection: React.FC = () => {
@@ -116,13 +109,11 @@ export const ContactUsSection: React.FC = () => {
   const [customerPhone, setCustomerPhone] = useState('');
   const [message, setMessage] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRecord, setSubmittedRecord] =
     useState<SubmittedComplaintSnapshot | null>(null);
-  const [waDispatchNotice, setWaDispatchNotice] = useState<string>('');
-  const [copiedPhotoFlag, setCopiedPhotoFlag] = useState<boolean>(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const autoWaLinkRef = useRef<HTMLAnchorElement | null>(null);
   const prebuiltEvidenceRef = useRef<{ blob: Blob; dataUrl: string } | null>(
     null
   );
@@ -221,95 +212,10 @@ export const ContactUsSection: React.FC = () => {
     setPhotoError('');
   };
 
-  const openWaLinkSilently = (waUrl: string) => {
-    const anchor = autoWaLinkRef.current;
-    if (!anchor) return;
-    anchor.href = waUrl;
-    anchor.click();
-  };
-
-  const dispatchComplaintToWhatsApp = (record: SubmittedComplaintSnapshot) => {
-    const waText = buildCustomerServiceWaMessage(record);
-    const waUrl = buildCustomerServiceWaUrl(PLATFORM_LINKS.whatsappMain, record);
-    const hasPhotos = record.photoFiles.length > 0;
-
-    if (hasPhotos && canBrowserShareFiles(record.photoFiles)) {
-      setWaDispatchNotice(
-        `Membuka menu bagikan perangkat dengan pesan keluhan + ${record.photoFiles.length} foto bukti siap tempel langsung ke WhatsApp CS.`
-      );
-      void navigator
-        .share({
-          title: `Komplain Pelanggan Geprek Aja (${record.ticketCode})`,
-          text: waText,
-          files: record.photoFiles,
-        })
-        .catch((err: unknown) => {
-          if (
-            err &&
-            typeof err === 'object' &&
-            'name' in err &&
-            err.name === 'AbortError'
-          ) {
-            return;
-          }
-          if (record.evidenceBlob) {
-            void copyPngBlobToClipboard(record.evidenceBlob);
-          }
-          openWaLinkSilently(waUrl);
-        });
-      return;
-    }
-
-    if (hasPhotos && record.evidenceBlob) {
-      void copyPngBlobToClipboard(record.evidenceBlob).then((copied) => {
-        if (copied) {
-          setCopiedPhotoFlag(true);
-          setWaDispatchNotice(
-            `Chat WhatsApp CS dibuka otomatis dengan detail keluhan, dan ${record.photoPreviews.length} foto bukti sudah disalin ke clipboard (tinggal Ctrl+V / Tempel di chat WA).`
-          );
-        } else {
-          setWaDispatchNotice(
-            'Chat WhatsApp CS dibuka otomatis. Klik "Salin Foto Bukti" atau "Unduh Bukti (.png)" di bawah untuk menyertakan gambar pada chat WA.'
-          );
-        }
-      });
-    } else if (hasPhotos) {
-      setWaDispatchNotice(
-        'Chat WhatsApp CS dibuka otomatis. Gunakan tombol "Unduh Bukti (.png)" atau "Salin Foto Bukti" untuk melampirkan gambar.'
-      );
-    } else {
-      setWaDispatchNotice(
-        'Chat WhatsApp CS dibuka otomatis dengan isi pesan keluhan lengkap.'
-      );
-    }
-
-    openWaLinkSilently(waUrl);
-  };
-
-  const handleCopyEvidencePhoto = async (record: SubmittedComplaintSnapshot) => {
-    let blob = record.evidenceBlob;
-    if (!blob && record.photoPreviews.length > 0) {
-      const composed = await composeComplaintEvidencePng({
-        ticketLabel: record.ticketCode,
-        photos: record.photoPreviews.map((p) => ({
-          name: p.name,
-          dataUrl: p.dataUrl,
-        })),
-      });
-      blob = composed?.blob ?? null;
-    }
-    if (!blob) return;
-    const copied = await copyPngBlobToClipboard(blob);
-    setCopiedPhotoFlag(copied);
-    setWaDispatchNotice(
-      copied
-        ? 'Gambar bukti berhasil disalin ke clipboard. Buka chat WhatsApp CS lalu tekan Ctrl+V / Tempel untuk mengirim foto.'
-        : 'Browser membatasi akses clipboard otomatis. Silakan klik "Unduh Bukti (.png)" lalu kirim file ke chat WhatsApp.'
-    );
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const isComplaint = category === 'Kritik & Keluhan';
     const payload = {
       category,
@@ -322,9 +228,9 @@ export const ContactUsSection: React.FC = () => {
         : undefined,
       outletName,
       rating,
-      customerName,
-      customerPhone,
-      message,
+      customerName: customerName.trim(),
+      customerPhone: customerPhone.trim(),
+      message: message.trim(),
     };
     const err = validateFeedbackPayload(payload);
     if (err) {
@@ -332,58 +238,83 @@ export const ContactUsSection: React.FC = () => {
       return;
     }
 
-    const ticketCode = generateCsTicketCode(new Date());
-    const readyEvidence = isComplaint ? prebuiltEvidenceRef.current : null;
-    const fallbackPreviewUrl =
-      isComplaint && uploadedPhotos.length === 1
-        ? uploadedPhotos[0].dataUrl
-        : readyEvidence?.dataUrl ?? null;
-
-    const record: SubmittedComplaintSnapshot = {
-      ...payload,
-      customerName: customerName.trim(),
-      customerPhone: customerPhone.trim(),
-      message: message.trim(),
-      ticketCode,
-      submittedAt: new Date().toISOString(),
-      photoPreviews: isComplaint ? [...uploadedPhotos] : [],
-      photoFiles: isComplaint ? uploadedPhotos.map((p) => p.file) : [],
-      evidenceDataUrl: readyEvidence?.dataUrl ?? fallbackPreviewUrl,
-      evidenceBlob: readyEvidence?.blob ?? null,
-    };
-
     setErrorMsg('');
-    setCopiedPhotoFlag(false);
-    setSubmittedRecord(record);
-    setMessage('');
-    if (isComplaint) {
-      setSelectedComplaints([]);
-      setSelectedProducts([]);
-      setOrderRef('');
-      setUploadedPhotos([]);
-      if (record.photoPreviews.length > 0 && !record.evidenceBlob) {
-        void composeComplaintEvidencePng({
-          ticketLabel: ticketCode,
-          photos: record.photoPreviews.map((p) => ({
+    setIsSubmitting(true);
+
+    try {
+      const photosSnapshot = isComplaint ? [...uploadedPhotos] : [];
+      const readyEvidence = isComplaint ? prebuiltEvidenceRef.current : null;
+
+      const response = await fetch('/api/complaints', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...payload,
+          photos: photosSnapshot.map((p) => ({
             name: p.name,
             dataUrl: p.dataUrl,
           })),
-        }).then((composed) => {
-          if (!composed) return;
-          setSubmittedRecord((prev) =>
-            prev && prev.ticketCode === ticketCode
-              ? {
-                  ...prev,
-                  evidenceDataUrl: composed.dataUrl,
-                  evidenceBlob: composed.blob,
-                }
-              : prev
-          );
-        });
-      }
-    }
+          evidencePngDataUrl: readyEvidence?.dataUrl ?? undefined,
+        }),
+      });
 
-    dispatchComplaintToWhatsApp(record);
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('application/json')) {
+        throw new Error(
+          'Server pengiriman otomatis belum aktif pada hosting statis ini. Jalankan server aplikasi untuk mengirim komplain & foto otomatis.'
+        );
+      }
+
+      const result = (await response.json()) as {
+        ok?: boolean;
+        error?: string;
+        ticketCode?: string;
+        submittedAt?: string;
+        delivery?: {
+          waSent?: boolean;
+          provider?: string;
+          targetNumberDisplay?: string;
+          detail?: string;
+        };
+      };
+
+      if (!response.ok || !result.ok || !result.ticketCode) {
+        throw new Error(
+          result.error || 'Gagal mengirim komplain ke sistem CS Geprek Aja.'
+        );
+      }
+
+      const record: SubmittedComplaintSnapshot = {
+        ...payload,
+        ticketCode: result.ticketCode,
+        submittedAt: result.submittedAt || new Date().toISOString(),
+        photoPreviews: photosSnapshot,
+        waSent: Boolean(result.delivery?.waSent),
+        provider: result.delivery?.provider || 'inbox_only',
+        targetNumberDisplay:
+          result.delivery?.targetNumberDisplay || '0838-2184-6574',
+        dispatchDetail:
+          result.delivery?.detail ||
+          'Komplain & foto bukti berhasil terkirim langsung ke CS Geprek Aja.',
+      };
+
+      setSubmittedRecord(record);
+      setMessage('');
+      if (isComplaint) {
+        setSelectedComplaints([]);
+        setSelectedProducts([]);
+        setOrderRef('');
+        setUploadedPhotos([]);
+      }
+    } catch (submitErr: unknown) {
+      setErrorMsg(
+        submitErr instanceof Error
+          ? submitErr.message
+          : 'Terjadi kendala saat mengirim laporan. Silakan coba lagi.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const submittedComplaints = submittedRecord
@@ -436,18 +367,6 @@ export const ContactUsSection: React.FC = () => {
               )}
             </div>
 
-            <a
-              ref={autoWaLinkRef}
-              href={`https://wa.me/${PLATFORM_LINKS.whatsappMain}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="sr-only"
-              tabIndex={-1}
-              aria-hidden="true"
-            >
-              Buka WhatsApp CS Otomatis
-            </a>
-
             {submittedRecord && (
               <div
                 role="status"
@@ -460,23 +379,28 @@ export const ContactUsSection: React.FC = () => {
                     aria-hidden="true"
                   />
                   <div className="text-xs sm:text-sm space-y-1.5 min-w-0 flex-1">
-                    <p className="font-bold text-[#166534]">
-                      Terima kasih, {submittedRecord.customerName}. Tiket Anda tercatat ({submittedRecord.ticketCode}).
-                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-bold text-[#166534]">
+                        Terkirim! Terima kasih, {submittedRecord.customerName} ({submittedRecord.ticketCode}).
+                      </p>
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-[#86EFAC] text-[#166534]">
+                        {submittedRecord.waSent
+                          ? `Terkirim ke WhatsApp CS ${submittedRecord.targetNumberDisplay}`
+                          : `Masuk Sistem CS ${submittedRecord.targetNumberDisplay} · Tanpa Login WA`}
+                      </span>
+                    </div>
                     <p className="text-[#14532D]">
                       {submittedRecord.category} · {submittedRecord.outletName} · {submittedRecord.rating}/5 Bintang
                       {submittedRecord.orderRef
                         ? ` · Ref: ${submittedRecord.orderRef}`
                         : ''}
                     </p>
-                    {waDispatchNotice && (
-                      <p
-                        data-testid="cs-wa-dispatch-notice"
-                        className="text-xs font-medium text-[#14532D] bg-white/80 border border-[#BBF7D0] rounded-lg px-2.5 py-2 leading-relaxed"
-                      >
-                        {waDispatchNotice}
-                      </p>
-                    )}
+                    <p
+                      data-testid="cs-wa-dispatch-notice"
+                      className="text-xs font-medium text-[#14532D] bg-white/85 border border-[#BBF7D0] rounded-lg px-2.5 py-2 leading-relaxed"
+                    >
+                      {submittedRecord.dispatchDetail}
+                    </p>
                     {submittedRecord.complainedProducts &&
                       submittedRecord.complainedProducts.length > 0 && (
                         <p className="text-xs text-[#14532D]">
@@ -499,7 +423,7 @@ export const ContactUsSection: React.FC = () => {
                     {submittedRecord.photoPreviews.length > 0 && (
                       <div className="pt-1 space-y-2">
                         <p className="text-xs font-semibold text-[#166534]">
-                          Foto bukti pelanggan siap kirim ({submittedRecord.photoPreviews.length} foto):
+                          Foto bukti pelanggan berhasil dikirim ({submittedRecord.photoPreviews.length} foto):
                         </p>
                         <div className="flex flex-wrap gap-2">
                           {submittedRecord.photoPreviews.map((photo) => (
@@ -515,58 +439,26 @@ export const ContactUsSection: React.FC = () => {
                     )}
                   </div>
                 </div>
-                <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-3 pt-1">
                   <button
                     type="button"
-                    onClick={() => dispatchComplaintToWhatsApp(submittedRecord)}
-                    className="inline-flex items-center gap-1.5 bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                  >
-                    <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>
-                      {submittedRecord.photoPreviews.length > 0
-                        ? `Kirim Pesan + ${submittedRecord.photoPreviews.length} Foto ke WhatsApp CS`
-                        : 'Kirim Tiket ke WhatsApp CS'}
-                    </span>
-                  </button>
-                  {submittedRecord.photoPreviews.length > 0 && (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => void handleCopyEvidencePhoto(submittedRecord)}
-                        className="inline-flex items-center gap-1.5 bg-white hover:bg-[#F0FDF4] text-[#166534] border border-[#86EFAC] text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                      >
-                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>
-                          {copiedPhotoFlag
-                            ? 'Foto Tersalin (Ctrl+V di WA)'
-                            : 'Salin Foto Bukti'}
-                        </span>
-                      </button>
-                      {submittedRecord.evidenceDataUrl && (
-                        <a
-                          href={submittedRecord.evidenceDataUrl}
-                          download={buildComplaintEvidenceFilename(
-                            submittedRecord.ticketCode
-                          )}
-                          className="inline-flex items-center gap-1.5 bg-white hover:bg-[#F0FDF4] text-[#166534] border border-[#86EFAC] text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors whitespace-nowrap"
-                        >
-                          <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Unduh Bukti (.png)</span>
-                        </a>
-                      )}
-                    </>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSubmittedRecord(null);
-                      setWaDispatchNotice('');
-                      setCopiedPhotoFlag(false);
-                    }}
-                    className="text-xs font-semibold text-[#166534] hover:underline py-2 cursor-pointer"
+                    onClick={() => setSubmittedRecord(null)}
+                    className="inline-flex items-center gap-1.5 bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors cursor-pointer"
                   >
                     Buat Laporan Baru
                   </button>
+                  <a
+                    href={buildCustomerServiceWaUrl(
+                      PLATFORM_LINKS.whatsappMain,
+                      submittedRecord
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#166534] hover:underline py-2"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Buka WhatsApp Web (Opsional)</span>
+                  </a>
                 </div>
               </div>
             )}
@@ -905,7 +797,7 @@ export const ContactUsSection: React.FC = () => {
                     </div>
 
                     <p className="text-xs text-[#5B5149] leading-relaxed">
-                      Tambahkan foto kondisi produk, kemasan, atau struk langsung dari HP/komputer Anda. Saat dikirim, pesan keluhan dan foto bukti langsung diproses untuk dikirim otomatis ke WhatsApp CS.
+                      Tambahkan foto kondisi produk, kemasan, atau struk langsung dari HP/komputer Anda. Saat tombol kirim ditekan, pesan keluhan dan foto bukti langsung dikirim otomatis ke CS Geprek Aja (0838-2184-6574) tanpa login WhatsApp atau menyimpan file.
                     </p>
 
                     <input
@@ -1092,15 +984,22 @@ export const ContactUsSection: React.FC = () => {
 
               <button
                 type="submit"
-                className="w-full bg-[#C81E1E] hover:bg-[#991B1B] text-white font-semibold text-sm py-3 px-5 rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                disabled={isSubmitting}
+                className="w-full bg-[#C81E1E] hover:bg-[#991B1B] disabled:opacity-65 text-white font-semibold text-sm py-3 px-5 rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <Send className="w-4 h-4" aria-hidden="true" />
+                {isSubmitting ? (
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Send className="w-4 h-4" aria-hidden="true" />
+                )}
                 <span>
-                  {category === 'Kritik & Keluhan'
+                  {isSubmitting
+                    ? 'Mengirim Otomatis ke CS (0838-2184-6574)...'
+                    : category === 'Kritik & Keluhan'
                     ? uploadedPhotos.length > 0
-                      ? `Kirim Komplain + ${uploadedPhotos.length} Foto ke WhatsApp`
-                      : 'Kirim Komplain & Pesan ke WhatsApp CS'
-                    : 'Kirim ke Customer Service'}
+                      ? `Kirim Otomatis Komplain + ${uploadedPhotos.length} Foto ke CS`
+                      : 'Kirim Otomatis Komplain ke CS'
+                    : 'Kirim Otomatis ke Customer Service'}
                 </span>
               </button>
             </form>

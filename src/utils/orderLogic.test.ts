@@ -65,6 +65,19 @@ import {
   GALERI_SHOWCASE_VIDEO,
   HD_SHOWCASE_VIDEO,
 } from '../data/videoData';
+import crypto from 'node:crypto';
+import {
+  decodeAndValidateImageDataUrl,
+  hashPasscode,
+  inspectGatewayConfig,
+  normalizeWaDigits,
+  resolveConfinedPath,
+  sanitizeAsciiHeaderToken,
+  signAdminSessionToken,
+  validateExternalWebhookUrl,
+  verifyAdminSessionToken,
+  verifyPasscodeHash,
+} from '../../server/complaintService';
 
 test('formatRupiah formats Indonesian currency accurately', () => {
   assert.equal(formatRupiah(26000), 'Rp 26.000');
@@ -761,5 +774,60 @@ test('HD_SHOWCASE_VIDEO and GALERI_SHOWCASE_VIDEO provide two distinct 1280x720 
   }
 });
 
+test('server complaintService enforces image magic bytes, SSRF protections, path confinement, and scrypt/HMAC auth', () => {
+  const validPngBytes = Buffer.from([
+    0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+    0x49, 0x48, 0x44, 0x52,
+  ]);
+  const validDataUrl = `data:image/png;base64,${validPngBytes.toString('base64')}`;
+  const decoded = decodeAndValidateImageDataUrl(validDataUrl, '../bukti saya.png');
+  assert.equal(decoded.mimeType, 'image/png');
+  assert.equal(decoded.ext, 'png');
+  assert.equal(decoded.originalName, 'bukti_saya.png');
 
+  const fakeDataUrl = `data:image/png;base64,${Buffer.from('<script>alert(1)</script>').toString('base64')}`;
+  assert.throws(
+    () => decodeAndValidateImageDataUrl(fakeDataUrl, 'bad.png'),
+    /signature gambar/i
+  );
 
+  assert.ok(validateExternalWebhookUrl('https://hooks.example.com/geprek-cs'));
+  assert.equal(validateExternalWebhookUrl('http://hooks.example.com/insecure'), null);
+  assert.equal(validateExternalWebhookUrl('https://127.0.0.1/admin'), null);
+  assert.equal(validateExternalWebhookUrl('https://169.254.169.254/latest'), null);
+  assert.equal(validateExternalWebhookUrl('https://localhost:8080/hook'), null);
+
+  assert.throws(
+    () => resolveConfinedPath('/tmp/uploads', '../secret.txt'),
+    /Nama file tidak valid|di luar direktori/i
+  );
+
+  const hash = hashPasscode('geprek-cs-2026');
+  assert.equal(verifyPasscodeHash('geprek-cs-2026', hash), true);
+  assert.equal(verifyPasscodeHash('salah-sandi', hash), false);
+
+  const secret = crypto.randomBytes(32);
+  const token = signAdminSessionToken(secret, 60_000);
+  assert.equal(verifyAdminSessionToken(token, secret), true);
+  assert.equal(verifyAdminSessionToken(`${token}x`, secret), false);
+
+  const defaultGw = inspectGatewayConfig({});
+  assert.equal(defaultGw.waGatewayConfigured, false);
+  assert.equal(defaultGw.provider, 'inbox_only');
+  assert.equal(defaultGw.targetWaDisplay, '0838-2184-6574');
+
+  const fonnteGw = inspectGatewayConfig({ FONNTE_TOKEN: 'tok_test_123' });
+  assert.equal(fonnteGw.waGatewayConfigured, true);
+  assert.equal(fonnteGw.provider, 'fonnte');
+
+  assert.equal(normalizeWaDigits('1234'), '6283821846574');
+  assert.equal(normalizeWaDigits('083821846574'), '6283821846574');
+  assert.equal(
+    sanitizeAsciiHeaderToken(' "abc123XYZ" ', 'FONNTE_TOKEN'),
+    'abc123XYZ'
+  );
+  assert.throws(
+    () => sanitizeAsciiHeaderToken('••••••••', 'FONNTE_TOKEN'),
+    /bukan token asli/i
+  );
+});
