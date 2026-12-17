@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import {
   Clock,
   Headset,
@@ -101,17 +100,12 @@ export const CustomerTrustSection: React.FC<CustomerTrustSectionProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {HIGHLIGHTS.map((item, idx) => {
+            {HIGHLIGHTS.map((item) => {
               const Icon = item.icon;
               return (
-                <motion.div
+                <div
                   key={item.title}
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  whileHover={{ y: -3 }}
-                  transition={{ duration: 0.28, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
-                  className="bg-white border border-[#E8DFD1] hover:border-[#D97706] rounded-2xl p-5 space-y-2.5 shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.07)] transition-all"
+                  className="bg-white border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl p-5 space-y-2.5 shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.07)] transition-all"
                 >
                   <div className={`w-10 h-10 rounded-xl border ${item.bg} inline-flex items-center justify-center`}>
                     <Icon className={`w-5 h-5 ${item.color}`} aria-hidden="true" />
@@ -122,7 +116,7 @@ export const CustomerTrustSection: React.FC<CustomerTrustSectionProps> = ({
                   <p className="text-xs sm:text-sm text-[#5B5149] leading-relaxed">
                     {item.detail}
                   </p>
-                </motion.div>
+                </div>
               );
             })}
           </div>
@@ -130,15 +124,10 @@ export const CustomerTrustSection: React.FC<CustomerTrustSectionProps> = ({
 
         {/* Testimonials */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {TESTIMONIALS.map((t, idx) => (
-            <motion.figure
+          {TESTIMONIALS.map((t) => (
+            <figure
               key={t.name}
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              whileHover={{ y: -2 }}
-              transition={{ duration: 0.28, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-white border border-[#E8DFD1] hover:border-[#D97706] rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-[0_4px_16px_rgba(30,25,21,0.03)] transition-all"
+              className="bg-white border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-[0_4px_16px_rgba(30,25,21,0.03)] transition-all"
             >
               <div className="space-y-2.5">
                 <div className="flex items-center gap-0.5 text-[#EA580C]" aria-label="Rating 5 dari 5 bintang">
@@ -157,18 +146,12 @@ export const CustomerTrustSection: React.FC<CustomerTrustSectionProps> = ({
                   Menu favorit: {t.order}
                 </span>
               </figcaption>
-            </motion.figure>
+            </figure>
           ))}
         </div>
 
         {/* Customer Service Quick Banner */}
-        <motion.div
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-          className="bg-gradient-to-r from-white via-[#FFFDF9] to-[#ECFDF5]/60 border border-[#E8DFD1] rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0_8px_24px_rgba(30,25,21,0.04)]"
-        >
+        <div className="bg-gradient-to-r from-white via-[#FFFDF9] to-[#ECFDF5]/60 border border-[#E8DFD1] rounded-3xl p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0_8px_24px_rgba(30,25,21,0.04)]">
           <div className="flex items-start gap-3.5">
             <div className="p-2.5 rounded-xl bg-[#ECFDF5] border border-[#BBF7D0] shrink-0">
               <Headset className="w-5 h-5 text-[#166534]" aria-hidden="true" />
@@ -201,7 +184,7 @@ export const CustomerTrustSection: React.FC<CustomerTrustSectionProps> = ({
               <span>Chat CS 0838-2184-6574</span>
             </a>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

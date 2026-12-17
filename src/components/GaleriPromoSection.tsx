@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
 import {
   ArrowRight,
   CalendarCheck2,
@@ -106,21 +105,19 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {GALERI_HIGHLIGHTS.map((item, idx) => (
-              <motion.article
+            {GALERI_HIGHLIGHTS.map((item) => (
+              <article
                 key={item.id}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.12 }}
-                whileHover={{ y: -3 }}
-                transition={{ duration: 0.28, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
-                className="group bg-[#FAF7F2] border border-[#E8DFD1] hover:border-[#D97706] rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.07)] transition-all"
+                className="group bg-[#FAF7F2] border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.07)] transition-all"
               >
                 <div className="aspect-[4/3] w-full overflow-hidden border-b border-[#E8DFD1] bg-[#F5EFE6]">
                   <img
                     src={item.imagePath}
                     alt={item.title}
+                    width={720}
+                    height={540}
                     loading="lazy"
+                    decoding="async"
                     referrerPolicy="no-referrer"
                     className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   />
@@ -141,7 +138,7 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
                     {item.captionSpec}
                   </p>
                 </div>
-              </motion.article>
+              </article>
             ))}
           </div>
 
@@ -180,22 +177,20 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {PROMO_BUNDLES.map((bundle, idx) => (
-              <motion.article
+            {PROMO_BUNDLES.map((bundle) => (
+              <article
                 key={bundle.id}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.12 }}
-                whileHover={{ y: -3 }}
-                transition={{ duration: 0.28, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
-                className="group bg-white border border-[#E8DFD1] hover:border-[#D97706] rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.08)] transition-all"
+                className="group bg-white border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.08)] transition-all"
               >
                 <div>
                   <div className="aspect-[4/3] w-full overflow-hidden border-b border-[#E8DFD1] bg-[#F5EFE6]">
                     <img
                       src={bundle.imagePath}
                       alt={bundle.title}
+                      width={720}
+                      height={540}
                       loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                     />
@@ -232,7 +227,7 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
                     <span>Pesan Paket Ini</span>
                   </button>
                 </div>
-              </motion.article>
+              </article>
             ))}
           </div>
         </div>
@@ -277,7 +272,10 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
                       <img
                         src={pack.imagePath}
                         alt={pack.title}
+                        width={720}
+                        height={540}
                         loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                       />

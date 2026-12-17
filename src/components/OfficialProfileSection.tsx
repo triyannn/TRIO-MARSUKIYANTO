@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import {
   Award,
   ChefHat,
@@ -79,13 +78,7 @@ export const OfficialProfileSection: React.FC = () => {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
         {/* Top Story & Culinary Standards */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-6 space-y-4"
-          >
+          <div className="lg:col-span-6 space-y-4">
             <p className="text-xs font-semibold text-[#166534]">
               Tentang Kami · Kabupaten Wonogiri
             </p>
@@ -119,24 +112,15 @@ export const OfficialProfileSection: React.FC = () => {
                 <span>Pembayaran QRIS Instan</span>
               </span>
             </div>
-          </motion.div>
+          </div>
 
           <div className="lg:col-span-6 grid grid-cols-1 md:grid-cols-3 lg:grid-cols-1 gap-4">
-            {pillars.map((pillar, idx) => {
+            {pillars.map((pillar) => {
               const Icon = pillar.icon;
               return (
-                <motion.div
+                <div
                   key={pillar.title}
-                  initial={{ opacity: 0, x: 14 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{
-                    duration: 0.32,
-                    delay: idx * 0.06,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  whileHover={{ y: -2 }}
-                  className={`bg-white border border-[#E8DFD1] ${pillar.borderHover} rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4 transition-all shadow-[0_4px_14px_rgba(30,25,21,0.03)] hover:shadow-[0_10px_24px_rgba(30,25,21,0.06)]`}
+                  className={`bg-white border border-[#E8DFD1] ${pillar.borderHover} hover:-translate-y-0.5 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4 transition-all shadow-[0_4px_14px_rgba(30,25,21,0.03)] hover:shadow-[0_10px_24px_rgba(30,25,21,0.06)]`}
                 >
                   <div className={`p-2.5 rounded-xl border ${pillar.bgAccent} shrink-0`}>
                     <Icon className={`w-5 h-5 ${pillar.color}`} aria-hidden="true" />
@@ -149,20 +133,14 @@ export const OfficialProfileSection: React.FC = () => {
                       {pillar.desc}
                     </p>
                   </div>
-                </motion.div>
+                </div>
               );
             })}
           </div>
         </div>
 
         {/* 4-Step Ordering Guide */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
-          className="bg-white border border-[#E8DFD1] rounded-3xl p-6 sm:p-8 space-y-6 shadow-[0_8px_28px_rgba(30,25,21,0.04)]"
-        >
+        <div className="bg-white border border-[#E8DFD1] rounded-3xl p-6 sm:p-8 space-y-6 shadow-[0_8px_28px_rgba(30,25,21,0.04)]">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
               <p className="text-xs font-semibold text-[#EA580C]">
@@ -178,21 +156,12 @@ export const OfficialProfileSection: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {steps.map((step, idx) => {
+            {steps.map((step) => {
               const Icon = step.icon;
               return (
-                <motion.div
+                <div
                   key={step.num}
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{
-                    duration: 0.28,
-                    delay: idx * 0.05,
-                    ease: [0.16, 1, 0.3, 1],
-                  }}
-                  whileHover={{ y: -2 }}
-                  className="bg-[#FAF7F2] hover:bg-white border border-[#E8DFD1] hover:border-[#D97706] rounded-2xl p-4 space-y-2.5 transition-all"
+                  className="bg-[#FAF7F2] hover:bg-white hover:-translate-y-0.5 border border-[#E8DFD1] hover:border-[#D97706] rounded-2xl p-4 space-y-2.5 transition-all"
                 >
                   <div className="flex items-center justify-between">
                     <span
@@ -208,11 +177,11 @@ export const OfficialProfileSection: React.FC = () => {
                   <p className="text-xs text-[#5B5149] leading-relaxed">
                     {step.desc}
                   </p>
-                </motion.div>
+                </div>
               );
             })}
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

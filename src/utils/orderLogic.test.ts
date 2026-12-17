@@ -711,6 +711,11 @@ test('manualBookBuilder builds a 15-page book with Front/Back covers, dedicated 
     shotContactDataUri: 'data:image/png;base64,SHOT_CONTACT',
     coverTabletDataUri: 'data:image/png;base64,COVER_TABLET',
     coverMobileDataUri: 'data:image/png;base64,COVER_MOBILE',
+    catAyamDataUri: 'data:image/jpeg;base64,CAT_AYAM',
+    catPaketDataUri: 'data:image/jpeg;base64,CAT_PAKET',
+    catOlahanDataUri: 'data:image/jpeg;base64,CAT_OLAHAN',
+    catMinumanDataUri: 'data:image/jpeg;base64,CAT_MINUMAN',
+    catNasiBoxDataUri: 'data:image/jpeg;base64,CAT_NASIBOX',
   });
 
   assert.match(html, /MANUAL<br \/>BOOK/);
@@ -734,16 +739,26 @@ test('manualBookBuilder builds a 15-page book with Front/Back covers, dedicated 
   assert.doesNotMatch(html, /Salam Penutup/i);
   assert.doesNotMatch(html, /Puji syukur/i);
   assert.doesNotMatch(html, /Demikian penyusunan/i);
+  assert.doesNotMatch(html, /Tambah Foto/i);
   assert.match(html, /class="dev-macbook"/);
   assert.match(html, /class="dev-tablet"/);
   assert.match(html, /class="dev-mobile"/);
   assert.match(html, /COVER_TABLET/);
   assert.match(html, /COVER_MOBILE/);
-  assert.match(html, /Market \(Target Pasar\)/);
-  assert.match(html, /Harga \(Pricing Structure\)/);
-  assert.match(html, /Plan Pembayaran \(Payment Plan\)/);
+  assert.match(html, /Proposal Bisnis:/);
+  assert.match(html, /Market \(Target Pasar/);
+  assert.match(html, /Harga \(Pricing Structure/);
+  assert.match(html, /Plan Pembayaran \(Payment Plan/);
   assert.match(html, /Jenis Sistem \(System Type/);
-  assert.match(html, /Goal Project \(Tujuan Project\)/);
+  assert.match(html, /Goal Project \(Tujuan Project/);
+  assert.match(html, /Rentang Harga/);
+  assert.match(html, /Foto Produk/);
+  assert.match(html, /CAT_AYAM/);
+  assert.match(html, /CAT_NASIBOX/);
+  assert.match(html, /Rp22\.000/);
+  assert.match(html, /Rp15\.000/);
+  assert.match(html, /Rp5\.000/);
+  assert.match(html, /Kirim Komplain Teks ke WhatsApp CS/);
   assert.match(html, /Keterangan Gambar/);
   assert.match(html, /marker-end="url\(#red-arrow-tip\)"/);
   assert.match(html, /BUKU PANDUAN WEBSITE GEPREK AJA/);

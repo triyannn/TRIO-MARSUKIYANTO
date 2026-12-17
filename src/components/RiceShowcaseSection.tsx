@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'motion/react';
 import { ArrowRight, Check, CheckCircle2, Sparkles } from 'lucide-react';
 import { RICE_OPTIONS, type RiceOptionId } from '../data/menuData';
 
@@ -67,22 +66,13 @@ export const RiceShowcaseSection: React.FC<RiceShowcaseSectionProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {RICE_OPTIONS.map((rice, idx) => {
+          {RICE_OPTIONS.map((rice) => {
             const isSelected = selectedRice === rice.id;
             const isDaunJeruk = rice.id === 'nasi-daun-jeruk';
             return (
-              <motion.article
+              <article
                 key={rice.id}
-                initial={{ opacity: 0, y: 12 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.12 }}
-                whileHover={{ y: -2 }}
-                transition={{
-                  duration: 0.28,
-                  delay: idx * 0.06,
-                  ease: [0.16, 1, 0.3, 1],
-                }}
-                className={`group rounded-2xl overflow-hidden border transition-all flex flex-col justify-between ${
+                className={`group rounded-2xl overflow-hidden border transition-all flex flex-col justify-between hover:-translate-y-0.5 ${
                   isSelected
                     ? isDaunJeruk
                       ? 'border-[#166534] bg-[#F7FCF9] shadow-[0_12px_28px_rgba(22,101,52,0.10)]'
@@ -95,7 +85,10 @@ export const RiceShowcaseSection: React.FC<RiceShowcaseSectionProps> = ({
                     <img
                       src={rice.imagePath}
                       alt={`${rice.name} — ${rice.tagline}`}
+                      width={720}
+                      height={540}
                       loading="lazy"
+                      decoding="async"
                       referrerPolicy="no-referrer"
                       className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                     />
@@ -191,7 +184,7 @@ export const RiceShowcaseSection: React.FC<RiceShowcaseSectionProps> = ({
                     )}
                   </button>
                 </div>
-              </motion.article>
+              </article>
             );
           })}
         </div>

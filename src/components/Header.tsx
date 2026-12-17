@@ -8,6 +8,7 @@ interface HeaderProps {
   activePage: AppPage;
   cartCount: number;
   onNavigate: (page: AppPage) => void;
+  onPrefetchPage?: (page: AppPage) => void;
   onOpenCart: () => void;
 }
 
@@ -29,6 +30,7 @@ export const Header: React.FC<HeaderProps> = ({
   activePage,
   cartCount,
   onNavigate,
+  onPrefetchPage,
   onOpenCart,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -48,7 +50,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E8DFD1] overflow-x-clip shadow-[0_2px_14px_rgba(30,25,21,0.03)]">
+    <header className="sticky top-0 z-40 bg-white border-b border-[#E8DFD1] overflow-x-clip shadow-[0_2px_14px_rgba(30,25,21,0.03)]">
       <div className="h-1 w-full bg-gradient-to-r from-[#166534] via-[#EA580C] to-[#C81E1E]" />
       <div className="max-w-6xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-6">
         {/* Zone 1: Brand Wordmark */}
@@ -63,6 +65,10 @@ export const Header: React.FC<HeaderProps> = ({
           <img
             src="/assets/aistudio/Logo_Ayam_Ceria_Geprek_Aja_1cb8013f.png"
             alt="Logo Ayam Ceria Geprek Aja"
+            width={36}
+            height={36}
+            decoding="async"
+            fetchPriority="high"
             className="w-7 h-7 sm:w-9 sm:h-9 object-contain shrink-0 transition-transform duration-200 group-hover:scale-105 group-hover:-rotate-3"
           />
           <span>
@@ -82,6 +88,8 @@ export const Header: React.FC<HeaderProps> = ({
                 key={item.id}
                 href={`#/${item.id}`}
                 aria-current={isActive ? 'page' : undefined}
+                onMouseEnter={() => onPrefetchPage?.(item.id)}
+                onFocus={() => onPrefetchPage?.(item.id)}
                 onClick={(e) => {
                   e.preventDefault();
                   handleSelectPage(item.id);
@@ -96,7 +104,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {isActive && (
                   <motion.span
                     layoutId="header-nav-underline"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    transition={{ type: 'spring', stiffness: 460, damping: 34 }}
                     className={`absolute left-0 right-0 -bottom-0.5 h-[2.5px] rounded-full ${item.barColor}`}
                   />
                 )}
@@ -107,18 +115,16 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Zone 3: Single Primary Action + Mobile Drawer Toggle */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <motion.button
+          <button
             type="button"
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.96 }}
             onClick={onOpenCart}
             aria-label={`Buka keranjang pesanan, ${cartCount} item`}
-            className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#C81E1E] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-4 py-2 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-[0_4px_12px_rgba(200,30,30,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C81E1E]"
+            className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#C81E1E] hover:bg-[#991B1B] active:scale-[0.97] text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-4 py-2 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-[0_4px_12px_rgba(200,30,30,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C81E1E]"
           >
             <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Keranjang</span>
             <span className="font-mono tabular-nums">({cartCount})</span>
-          </motion.button>
+          </button>
 
           <button
             type="button"

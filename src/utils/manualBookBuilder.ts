@@ -1,4 +1,5 @@
 import { MENU_ITEMS } from '../data/menuData';
+import { NASI_BOX_PACKAGES } from './promoLogic';
 
 export const MANUAL_BOOK_AUTHOR = {
   name: 'TRIO MARSUKIYANTO',
@@ -45,20 +46,20 @@ export const MANUAL_BOOK_CHAPTERS: ManualBookChapter[] = [
   },
   {
     number: '04',
-    section: 'Bagian 1 · Identitas, Profil Bisnis, Produk & Sistem',
-    title: 'Deskripsi Website, Market, Pricing, Payment Plan, System Type & Goal Project',
+    section: 'Bagian 1 · Identitas, Proposal Bisnis, Katalog & Sistem',
+    title: 'Proposal Bisnis: Latar Belakang, Profil Usaha & Analisis Pasar',
     page: 4,
   },
   {
     number: '05',
-    section: 'Bagian 1 · Identitas, Profil Bisnis, Produk & Sistem',
-    title: 'Tabel Produk & Layanan (Menu Geprek, Paket & 6 Layanan Outlet)',
+    section: 'Bagian 1 · Identitas, Proposal Bisnis, Katalog & Sistem',
+    title: 'Proposal Strategi Pricing, Payment Plan, Sistem & Goal Project',
     page: 5,
   },
   {
     number: '06',
-    section: 'Bagian 1 · Identitas, Profil Bisnis, Produk & Sistem',
-    title: 'Tabel Lanjutan Menu Olahan, Minuman & Tampilan Halaman Shop',
+    section: 'Bagian 1 · Identitas, Proposal Bisnis, Katalog & Sistem',
+    title: 'Daftar Kategori Produk (Rentang Harga), Layanan & Tampilan Shop',
     page: 6,
   },
   {
@@ -100,7 +101,7 @@ export const MANUAL_BOOK_CHAPTERS: ManualBookChapter[] = [
   {
     number: '13',
     section: 'Bagian 2 · Panduan Fitur & Halaman Website',
-    title: 'Panduan Contact Us, Komplain Ala Shopee & Upload Foto (#/contact)',
+    title: 'Panduan Contact Us & Komplain Teks Langsung WhatsApp (#/contact)',
     page: 13,
   },
   {
@@ -130,6 +131,11 @@ export interface ManualBookAssets {
   shotContactDataUri: string;
   coverTabletDataUri: string;
   coverMobileDataUri: string;
+  catAyamDataUri: string;
+  catPaketDataUri: string;
+  catOlahanDataUri: string;
+  catMinumanDataUri: string;
+  catNasiBoxDataUri: string;
 }
 
 interface CalloutMarker {
@@ -149,8 +155,8 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
-function formatRp(amount: number): string {
-  return `Rp ${amount.toLocaleString('id-ID')}`;
+function formatRpCompact(amount: number): string {
+  return `Rp${amount.toLocaleString('id-ID')}`;
 }
 
 function renderBookHeader(): string {
@@ -250,8 +256,63 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   const olahanItems = MENU_ITEMS.filter((m) => m.category === 'olahan');
   const minumanItems = MENU_ITEMS.filter((m) => m.category === 'minuman');
 
-  const frontTableRows = [...ayamItems, ...paketItems];
-  const backTableRows = [...olahanItems, ...minumanItems];
+  const computePriceRange = (prices: number[]): { min: string; max: string } => ({
+    min: formatRpCompact(Math.min(...prices)),
+    max: formatRpCompact(Math.max(...prices)),
+  });
+
+  const productCategoryRows = [
+    {
+      category: 'Ayam Geprek',
+      countLabel: `${ayamItems.length} produk`,
+      photoUri: assets.catAyamDataUri,
+      featuredName: 'Ayam Geprek Mozza',
+      description:
+        'Sajian ayam krispi goreng dadakan berpadu sambal ulek cobek segar Level 0–5 dengan pilihan potongan Dada, Paha Atas, Paha Bawah, maupun Sayap.',
+      itemList: ayamItems.map((i) => i.name).join(' · '),
+      range: computePriceRange(ayamItems.map((i) => i.price)),
+    },
+    {
+      category: 'Menu Paket',
+      countLabel: `${paketItems.length} produk`,
+      photoUri: assets.catPaketDataUri,
+      featuredName: 'Paket Duo Berdua',
+      description:
+        'Paket komplit makan hemat untuk pelajar hingga keluarga berisi ayam geprek, nasi pulen hangat atau nasi daun jeruk, lauk pendamping, dan minuman segar.',
+      itemList: paketItems.map((i) => i.name).join(' · '),
+      range: computePriceRange(paketItems.map((i) => i.price)),
+    },
+    {
+      category: 'Olahan & Add-ons',
+      countLabel: `${olahanItems.length} produk`,
+      photoUri: assets.catOlahanDataUri,
+      featuredName: 'Ayam Karage Krispi',
+      description:
+        'Pilihan menu tanpa tulang ramah anak, katsu krispi, dimsum kukus, hingga mie geprek gurih sebagai hidangan utama maupun pelengkap pesanan.',
+      itemList: olahanItems.map((i) => i.name).join(' · '),
+      range: computePriceRange(olahanItems.map((i) => i.price)),
+    },
+    {
+      category: 'Minuman',
+      countLabel: `${minumanItems.length} produk`,
+      photoUri: assets.catMinumanDataUri,
+      featuredName: 'Es Teh Manis',
+      description:
+        'Aneka pelepas dahaga dingin, air mineral kemasan tersegel, racikan cokelat favorit anak, hingga es kopi susu gula aren racikan khas outlet.',
+      itemList: minumanItems.map((i) => i.name).join(' · '),
+      range: computePriceRange(minumanItems.map((i) => i.price)),
+    },
+    {
+      category: 'Nasi Kotak Acara',
+      countLabel: `${NASI_BOX_PACKAGES.length} paket`,
+      photoUri: assets.catNasiBoxDataUri,
+      featuredName: 'Box Komplit Acara',
+      description:
+        'Paket katering rombongan kemasan kraft food-grade berlogo resmi (10–500 kotak) untuk pengajian, rapat kantor, atau sekolah dengan diskon 5–10%.',
+      itemList: NASI_BOX_PACKAGES.map((p) => p.name).join(' · '),
+      range: computePriceRange(NASI_BOX_PACKAGES.map((p) => p.basePrice)),
+    },
+  ];
 
   const tocPart1 = MANUAL_BOOK_CHAPTERS.slice(0, 6);
   const tocPart2 = MANUAL_BOOK_CHAPTERS.slice(6, 13);
@@ -365,7 +426,7 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     },
     {
       num: 2,
-      box: { x: 866, y: 670, w: 345, h: 42 },
+      box: { x: 866, y: 672, w: 345, h: 38 },
       arrowFrom: { x: 1320, y: 691 },
       arrowTo: { x: 1220, y: 691 },
       title: 'Kontrol Putar, Suara & Layar Penuh',
@@ -373,9 +434,9 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     },
     {
       num: 3,
-      box: { x: 431, y: 779, w: 91, h: 44 },
-      arrowFrom: { x: 476, y: 872 },
-      arrowTo: { x: 476, y: 829 },
+      box: { x: 433, y: 780, w: 88, h: 42 },
+      arrowFrom: { x: 477, y: 868 },
+      arrowTo: { x: 477, y: 828 },
       title: 'Klik "Pesan" Menu di Bawah Video',
       detail: 'Setiap kartu menu yang tampil di video (Chicken Katsu Geprek, Karage, Dimsum) memiliki tombol Pesan langsung.',
     },
@@ -384,33 +445,33 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   const nasiboxCallouts: CalloutMarker[] = [
     {
       num: 1,
-      box: { x: 197, y: 512, w: 573, h: 82 },
-      arrowFrom: { x: 108, y: 553 },
-      arrowTo: { x: 188, y: 553 },
+      box: { x: 199, y: 518, w: 569, h: 78 },
+      arrowFrom: { x: 108, y: 557 },
+      arrowTo: { x: 189, y: 557 },
       title: 'Klik Pilihan Paket Nasi Kotak',
       detail: 'Pilih Box Geprek Hemat (Rp 20.000), Mozza/Matah (Rp 25.000), atau Box Komplit Acara + Minum (Rp 28.000).',
     },
     {
       num: 2,
-      box: { x: 860, y: 169, w: 311, h: 38 },
-      arrowFrom: { x: 1315, y: 188 },
-      arrowTo: { x: 1180, y: 188 },
+      box: { x: 860, y: 162, w: 383, h: 36 },
+      arrowFrom: { x: 1325, y: 180 },
+      arrowTo: { x: 1252, y: 180 },
       title: 'Pilih Jumlah Kotak (10–500 Box)',
       detail: 'Klik pintasan 20/30/50/100 box atau ketik angka langsung. Diskon otomatis 5% (50+ box) & 10% (100+ box).',
     },
     {
       num: 3,
-      box: { x: 860, y: 283, w: 383, h: 126 },
-      arrowFrom: { x: 1325, y: 346 },
-      arrowTo: { x: 1252, y: 346 },
+      box: { x: 860, y: 278, w: 383, h: 132 },
+      arrowFrom: { x: 1325, y: 344 },
+      arrowTo: { x: 1252, y: 344 },
       title: 'Atur Tambahan Minuman & Cabang',
       detail: 'Tentukan opsi minuman per kotak (Le Minerale / Es Teh) dan pilih outlet dapur Wonogiri penyiap acara.',
     },
     {
       num: 4,
-      box: { x: 860, y: 817, w: 383, h: 56 },
-      arrowFrom: { x: 1325, y: 845 },
-      arrowTo: { x: 1252, y: 845 },
+      box: { x: 860, y: 822, w: 383, h: 54 },
+      arrowFrom: { x: 1325, y: 849 },
+      arrowTo: { x: 1252, y: 849 },
       title: 'Cek Estimasi & Klik "Pesan Nasi Box"',
       detail: 'Setelah memantau Estimasi Total (contoh Rp 720.000), tekan tombol hijau untuk mengirim pesanan ke WhatsApp cabang.',
     },
@@ -419,33 +480,33 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   const reservasiCallouts: CalloutMarker[] = [
     {
       num: 1,
-      box: { x: 193, y: 270, w: 582, h: 48 },
-      arrowFrom: { x: 108, y: 294 },
-      arrowTo: { x: 184, y: 294 },
+      box: { x: 195, y: 259, w: 578, h: 46 },
+      arrowFrom: { x: 108, y: 282 },
+      arrowTo: { x: 185, y: 282 },
       title: 'Pilih Cabang Outlet & Tanggal/Jam',
       detail: 'Tentukan lokasi cabang tujuan, masukkan nama, nomor WhatsApp, tanggal kedatangan, dan jam makan (11:00–20:30).',
     },
     {
       num: 2,
-      box: { x: 549, y: 428, w: 226, h: 46 },
-      arrowFrom: { x: 858, y: 451 },
-      arrowTo: { x: 784, y: 451 },
+      box: { x: 549, y: 420, w: 226, h: 46 },
+      arrowFrom: { x: 858, y: 443 },
+      arrowTo: { x: 784, y: 443 },
       title: 'Klik Jumlah Tamu (1–60 Orang)',
       detail: 'Gunakan tombol cepat 2, 4, 8, atau 15 orang (mendukung pengisian manual rombongan hingga 60 tamu).',
     },
     {
       num: 3,
-      box: { x: 193, y: 582, w: 582, h: 138 },
-      arrowFrom: { x: 108, y: 651 },
-      arrowTo: { x: 184, y: 651 },
+      box: { x: 195, y: 571, w: 578, h: 135 },
+      arrowFrom: { x: 108, y: 638 },
+      arrowTo: { x: 185, y: 638 },
       title: 'Pilih Zona Meja & Kursi Balita',
       detail: 'Pilih Area Keluarga + Kursi Anak, Sofa Booth AC Indoor, Area Rombongan/Acara, atau Dekat Musholla.',
     },
     {
       num: 4,
-      box: { x: 193, y: 833, w: 582, h: 56 },
-      arrowFrom: { x: 858, y: 861 },
-      arrowTo: { x: 784, y: 861 },
+      box: { x: 195, y: 822, w: 578, h: 52 },
+      arrowFrom: { x: 858, y: 848 },
+      arrowTo: { x: 784, y: 848 },
       title: 'Klik "Konfirmasi Booking Meja"',
       detail: 'Menerbitkan kode booking resmi RSV-* dan langsung membuka draf konfirmasi ke WhatsApp pengelola cabang.',
     },
@@ -454,25 +515,25 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   const lokasiCallouts: CalloutMarker[] = [
     {
       num: 1,
-      box: { x: 829, y: 148, w: 442, h: 42 },
+      box: { x: 826, y: 146, w: 448, h: 46 },
       arrowFrom: { x: 745, y: 169 },
-      arrowTo: { x: 820, y: 169 },
+      arrowTo: { x: 817, y: 169 },
       title: 'Klik Tab 3 Cabang Wonogiri',
       detail: 'Berpindah seketika antara Outlet Wonogiri Kota (Pusat), Selogiri, dan Baturetno lengkap dengan alamat & jam buka.',
     },
     {
       num: 2,
-      box: { x: 332, y: 228, w: 458, h: 35 },
-      arrowFrom: { x: 108, y: 245 },
-      arrowTo: { x: 322, y: 245 },
+      box: { x: 334, y: 230, w: 454, h: 32 },
+      arrowFrom: { x: 108, y: 246 },
+      arrowTo: { x: 324, y: 246 },
       title: 'Pilih Mode Peta Satelit Interaktif',
       detail: 'Klik Satelit + Label, Satelit Murni, Peta Jalan, Medan, atau Lihat Semua Cabang langsung pada kanvas Google Maps.',
     },
     {
       num: 3,
-      box: { x: 847, y: 625, w: 404, h: 52 },
-      arrowFrom: { x: 1338, y: 651 },
-      arrowTo: { x: 1260, y: 651 },
+      box: { x: 848, y: 627, w: 402, h: 50 },
+      arrowFrom: { x: 1338, y: 652 },
+      arrowTo: { x: 1259, y: 652 },
       title: 'Klik "Buka Petunjuk Arah Google Maps"',
       detail: 'Meluncurkan navigasi rute belokan demi belokan, serta akses tombol ShopeeFood, GrabFood, dan WhatsApp outlet.',
     },
@@ -481,35 +542,35 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   const contactCallouts: CalloutMarker[] = [
     {
       num: 1,
-      box: { x: 197, y: 92, w: 569, h: 42 },
-      arrowFrom: { x: 855, y: 113 },
-      arrowTo: { x: 774, y: 113 },
-      title: 'Klik Kategori Servis Komplain',
-      detail: 'Pilih bagian Kasir & Staf, Makanan & Minuman, Pesanan & Antrean, atau Kebersihan & Bayar setelah memilih produk.',
+      box: { x: 199, y: 126, w: 536, h: 38 },
+      arrowFrom: { x: 845, y: 145 },
+      arrowTo: { x: 744, y: 145 },
+      title: 'Pilih Produk & Kategori Servis Komplain',
+      detail: 'Klik menu yang bermasalah lalu pilih tab Kasir & Staf, Makanan & Minuman, Pesanan & Antrean, atau Kebersihan & Bayar.',
     },
     {
       num: 2,
-      box: { x: 197, y: 162, w: 285, h: 134 },
-      arrowFrom: { x: 108, y: 229 },
-      arrowTo: { x: 188, y: 229 },
+      box: { x: 201, y: 212, w: 561, h: 128 },
+      arrowFrom: { x: 108, y: 276 },
+      arrowTo: { x: 192, y: 276 },
       title: 'Centang Masalah Spesifik',
-      detail: 'Setiap kategori memiliki pilihan centang berbeda (contoh: Kasir tidak sopan, salah kembalian, atau sambal tertukar).',
+      detail: 'Setiap tab berisi daftar centang masalah yang jelas (contoh: Kasir tidak sopan, salah kembalian, atau sambal tertukar).',
     },
     {
       num: 3,
-      box: { x: 197, y: 332, w: 329, h: 122 },
-      arrowFrom: { x: 108, y: 393 },
-      arrowTo: { x: 188, y: 393 },
-      title: 'Pilih Solusi yang Diharapkan',
-      detail: 'Pelanggan dapat memilih Ganti Produk Baru / Masak Ulang, Pengembalian Dana (Refund), atau Evaluasi Staf.',
+      box: { x: 201, y: 382, w: 561, h: 118 },
+      arrowFrom: { x: 108, y: 441 },
+      arrowTo: { x: 192, y: 441 },
+      title: 'Pilih Solusi & Nomor Struk',
+      detail: 'Pelanggan menentukan solusi (Ganti Produk Baru, Refund, atau Evaluasi Staf) dan dapat mengisi No. Pesanan opsional.',
     },
     {
       num: 4,
-      box: { x: 214, y: 563, w: 104, h: 104 },
-      arrowFrom: { x: 420, y: 615 },
-      arrowTo: { x: 326, y: 615 },
-      title: 'Klik "Tambah Foto" Bukti Pelanggan',
-      detail: 'Pelanggan memilih foto struk/makanan sendiri (maks. 5 foto), lalu mengisi nama & menekan Kirim Komplain CS.',
+      box: { x: 199, y: 830, w: 565, h: 48 },
+      arrowFrom: { x: 855, y: 854 },
+      arrowTo: { x: 773, y: 854 },
+      title: 'Klik "Kirim Komplain Teks ke WhatsApp CS"',
+      detail: 'Mengisi nama, nomor WA, dan detail keluhan via teks lalu mengirim pesan berformat tiket CS-MMDD-XXXX langsung ke CS 0838-2184-6574.',
     },
   ];
 
@@ -733,14 +794,14 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   .cf-top-row {
     position: relative;
     z-index: 4;
-    padding: 14mm 15mm 0;
+    padding: 10.5mm 15mm 0;
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
   }
   .cf-manual-book {
     font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 27pt;
+    font-size: 25.5pt;
     font-weight: 800;
     line-height: 1.02;
     letter-spacing: 0.03em;
@@ -752,16 +813,16 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     height: 1.8mm;
     background: var(--crimson);
     border-radius: 1mm;
-    margin-top: 2.5mm;
+    margin-top: 2.2mm;
   }
   .cf-ush-badge {
-    width: 29mm;
-    height: 29mm;
+    width: 27mm;
+    height: 27mm;
     border-radius: 4.5mm;
     background: #FFFFFF;
     border: 1pt solid #D9D0C3;
     box-shadow: 0 8px 22px rgba(27, 43, 75, 0.14);
-    padding: 2.2mm;
+    padding: 2mm;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -774,17 +835,17 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   .cf-hero {
     position: relative;
     z-index: 4;
-    padding: 9mm 15mm 0;
+    padding: 5.5mm 15mm 0;
   }
   .cf-brand-lockup {
     display: inline-flex;
     align-items: center;
     gap: 3.5mm;
-    margin-bottom: 4.5mm;
+    margin-bottom: 3.5mm;
   }
   .cf-brand-lockup img {
-    width: 20mm;
-    height: 20mm;
+    width: 18.5mm;
+    height: 18.5mm;
     object-fit: contain;
     background: #FFFFFF;
     border: 1pt solid #EADBC6;
@@ -798,18 +859,18 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   }
   .cf-brand-name {
     font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 13pt;
+    font-size: 12.5pt;
     font-weight: 800;
     color: var(--ink);
   }
   .cf-brand-sub {
-    font-size: 8.2pt;
+    font-size: 8pt;
     font-weight: 600;
     color: var(--ember);
   }
   .cf-main-title {
     font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 36pt;
+    font-size: 33pt;
     font-weight: 800;
     line-height: 1.03;
     letter-spacing: -0.015em;
@@ -821,27 +882,27 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     color: var(--crimson);
   }
   .cf-subtitle {
-    margin-top: 4.5mm;
-    font-size: 12pt;
+    margin-top: 3mm;
+    font-size: 11pt;
     font-weight: 600;
     color: #2E2620;
-    line-height: 1.4;
+    line-height: 1.38;
   }
   .cf-meta-line {
-    margin-top: 2mm;
+    margin-top: 1.8mm;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 8.6pt;
+    font-size: 8.3pt;
     font-weight: 700;
     color: var(--ush);
   }
 
-  /* Precision multi-device showcase: MacBook (16:10) + Tablet (3:4) + Smartphone (390:844) */
+  /* Precision multi-device showcase lifted higher (~25mm bottom print/binding clearance) */
   .cf-devices {
     position: absolute;
     left: 7mm;
     right: 7mm;
-    bottom: 9mm;
-    height: 104mm;
+    bottom: 25mm;
+    height: 100mm;
     z-index: 4;
   }
   .dev-macbook {
@@ -1208,6 +1269,156 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     font-weight: 700;
     color: var(--ink);
     white-space: nowrap;
+  }
+
+  /* ======== CATEGORY RANGE TABLE (HALAMAN 6 — MIRRORING CLEAN CATALOG TABLE) ======== */
+  table.range-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    background: #FFFFFF;
+    border: 0.8pt solid #DFD4C4;
+    border-radius: 2mm;
+    overflow: hidden;
+  }
+  table.range-tbl thead th {
+    background: #14110E;
+    color: #FFFFFF;
+    text-align: left;
+    padding: 1.55mm 2.5mm;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 7.4pt;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  table.range-tbl thead th.th-right {
+    text-align: right;
+  }
+  table.range-tbl thead th.th-center {
+    text-align: center;
+  }
+  table.range-tbl tbody td {
+    padding: 1.35mm 2.5mm;
+    border-bottom: 0.6pt solid #EAE0D2;
+    vertical-align: middle;
+  }
+  table.range-tbl tbody tr:nth-child(even) {
+    background: #FCF9F5;
+  }
+  .range-cat-name {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 8.3pt;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.18;
+  }
+  .range-cat-count {
+    font-size: 6.5pt;
+    color: #7A6E63;
+    margin-top: 0.4mm;
+  }
+  .range-photo-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5mm;
+  }
+  .range-photo-box {
+    width: 11.2mm;
+    height: 11.2mm;
+    border-radius: 1.8mm;
+    background: #F6F1EA;
+    border: 0.6pt solid #DFD4C4;
+    overflow: hidden;
+  }
+  .range-photo-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .range-photo-cap {
+    font-size: 5.7pt;
+    color: #6B6057;
+    text-align: center;
+    line-height: 1.12;
+    max-width: 24mm;
+  }
+  .range-desc-main {
+    font-size: 7.2pt;
+    color: #1E1915;
+    line-height: 1.3;
+    font-weight: 500;
+  }
+  .range-desc-items {
+    font-size: 6pt;
+    color: #76695D;
+    line-height: 1.24;
+    margin-top: 0.55mm;
+  }
+  .range-price-cell {
+    text-align: right;
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 7.8pt;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+    line-height: 1.22;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ======== PROPOSAL GRID HELPERS ======== */
+  .prop-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.2mm;
+  }
+  .prop-kpi-box {
+    background: var(--tint);
+    border: 0.75pt solid var(--line);
+    border-top: 2pt solid var(--crimson);
+    border-radius: 2mm;
+    padding: 2.1mm 2.6mm;
+  }
+  .prop-kpi-val {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 11.2pt;
+    font-weight: 800;
+    color: var(--crimson);
+    line-height: 1.15;
+  }
+  .prop-kpi-lbl {
+    font-size: 6.7pt;
+    font-weight: 600;
+    color: #4A4038;
+    margin-top: 0.4mm;
+    line-height: 1.25;
+  }
+  .srv-mini-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.6mm;
+  }
+  .srv-mini-card {
+    background: #FFFFFF;
+    border: 0.7pt solid var(--line);
+    border-radius: 1.8mm;
+    padding: 1.35mm 2mm;
+  }
+  .srv-mini-card strong {
+    display: block;
+    font-size: 6.95pt;
+    color: var(--ink);
+    margin-bottom: 0.3mm;
+  }
+  .srv-mini-card span {
+    display: block;
+    font-size: 6.2pt;
+    color: var(--muted);
+    line-height: 1.24;
+  }
+  .srv-mini-card span .font-mono {
+    display: inline;
+    font-size: 6.1pt;
   }
 
   /* ======== ANNOTATED WEBSITE SCREENSHOT STAGE ======== */
@@ -1591,7 +1802,7 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
       <p>Buku Panduan Website Kuliner Geprek Aja (15 Halaman)</p>
     </div>
 
-    <div class="toc-group-label">Bagian 1 · Identitas, Profil Bisnis, Produk &amp; Arsitektur Sistem</div>
+    <div class="toc-group-label">Bagian 1 · Identitas, Proposal Bisnis, Katalog &amp; Sistem</div>
     ${tocPart1
       .map(
         (c) => `
@@ -1627,255 +1838,234 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   ${renderBookFooter('iii')}
 </section>
 
-<!-- ==================== HALAMAN 4: DESKRIPSI, MARKET, PRICING, PAYMENT, SYSTEM TYPE & GOAL ==================== -->
+<!-- ==================== HALAMAN 4: PROPOSAL BISNIS — PROFIL USAHA, LATAR BELAKANG & ANALISIS PASAR ==================== -->
 <section class="book-page">
   ${renderBookHeader()}
-  <main class="page-content" style="gap:2.5mm;">
+  <main class="page-content" style="gap:3mm;">
     <div>
-      <h2 class="sec-title" style="font-size:12.6pt;margin-bottom:0.8mm;">Profil Bisnis, <span class="red">Pricing, Sistem</span> &amp; Goal Project</h2>
-      <p class="sec-intro" style="font-size:8.1pt;line-height:1.4;">
-        Ringkasan menyeluruh mengenai identitas Website Geprek Aja, target pasar, skema tarif, metode pembayaran, arsitektur sistem, serta tujuan proyek.
+      <h2 class="sec-title">Proposal Bisnis: <span class="red">Profil Usaha</span> &amp; Analisis Pasar</h2>
+      <p class="sec-intro">
+        Dokumen proposal pengembangan digital Website Kuliner <strong>Geprek Aja</strong> yang merangkum latar belakang permasalahan operasional, proposisi nilai bisnis, jangkauan layanan tiga cabang Wonogiri, serta pemetaan segmen pasar sasaran.
       </p>
     </div>
 
-    <div class="clean-card" style="padding:2.4mm 3.4mm;">
-      <h3 class="sub-head" style="font-size:9.6pt;margin-bottom:0.8mm;"><span class="tag-num">1</span> Deskripsi Website Geprek Aja</h3>
-      <p style="font-size:7.8pt;color:#2E2620;line-height:1.42;">
-        <strong>Geprek Aja merupakan</strong> platform pemesanan kuliner digital dan layanan pelanggan resmi gerai <em>Ayam Geprek &amp; Sambal Ulek Segar</em> yang beroperasi di tiga cabang Kabupaten Wonogiri (Wonogiri Kota, Selogiri, dan Baturetno). Melalui satu web responsif, pelanggan dapat menelusuri 27 menu beserta harga pasti, memilih level pedas Lv.0–Lv.5, menentukan Nasi Putih atau Nasi Daun Jeruk, membayar via QRIS Nasional, menghitung pesanan Nasi Kotak (10–500 box), mereservasi meja keluarga, membuka peta satelit cabang, serta mengajukan komplain berfoto ala Shopee.
+    <div class="clean-card" style="padding:3mm 3.8mm;">
+      <h3 class="sub-head"><span class="tag-num">1</span> Latar Belakang &amp; Profil Bisnis (Executive Summary)</h3>
+      <p style="font-size:8pt;color:#2E2620;line-height:1.48;margin-bottom:2mm;">
+        <strong>Geprek Aja merupakan</strong> usaha kuliner modern spesialis <em>Ayam Geprek &amp; Sambal Ulek Cobek Segar</em> yang melayani konsumen di tiga lokasi strategis Kabupaten Wonogiri, yakni <strong>Wonogiri Kota (Pusat)</strong>, <strong>Selogiri</strong>, dan <strong>Baturetno</strong>. Dalam operasional harian sebelum digitalisasi, gerai menghadapi kepadatan antrean kasir pada jam makan siang, kekeliruan pencatatan kombinasi tingkat kepedasan Level 0–5, kurangnya transparansi estimasi anggaran pesanan rombongan Nasi Kotak untuk panitia acara, serta belum adanya alur pencatatan keluhan pelanggan yang seragam antar cabang.
       </p>
-    </div>
-
-    <div>
-      <h3 class="sub-head" style="font-size:9.6pt;margin-bottom:1mm;"><span class="tag-num">2</span> Market (Target Pasar)</h3>
-      <div class="grid-4" style="gap:2mm;">
-        <div class="clean-tint" style="padding:2mm 2.4mm;">
-          <div class="font-mono" style="font-size:6.4pt;font-weight:700;color:#B91C1C;">01 · PELAJAR &amp; KAMPUS</div>
-          <p style="font-size:7.2pt;color:#2E2620;margin-top:0.5mm;line-height:1.34;">Paket Pelajar Rp 15.000, Mie Geprek, sambal Lv.3–5, Wi-Fi &amp; bayar QRIS.</p>
+      <p style="font-size:8pt;color:#2E2620;line-height:1.48;margin-bottom:2.6mm;">
+        Sebagai solusi terintegrasi, proposal proyek ini menghadirkan platform aplikasi web responsif yang menyatukan etalase <strong>27 menu</strong> beserta rentang harga transparan, kustomisasi potongan ayam, pilihan <em>Nasi Putih</em> atau <em>Nasi Daun Jeruk Wangi</em>, pembayaran non-tunai <strong>QRIS Dinamis Nasional</strong>, kalkulator katering 10–500 kotak otomatis diskon bertingkat, reservasi meja keluarga ramah anak, serta pelaporan komplain terstruktur langsung menuju WhatsApp Customer Service resmi (<strong>0838-2184-6574</strong>).
+      </p>
+      <div class="prop-kpi-strip">
+        <div class="prop-kpi-box">
+          <div class="prop-kpi-val">3 Cabang</div>
+          <div class="prop-kpi-lbl">Wonogiri Kota, Selogiri &amp; Baturetno</div>
         </div>
-        <div class="clean-tint" style="padding:2mm 2.4mm;">
-          <div class="font-mono" style="font-size:6.4pt;font-weight:700;color:#166534;">02 · KELUARGA &amp; ANAK</div>
-          <p style="font-size:7.2pt;color:#2E2620;margin-top:0.5mm;line-height:1.34;">Menu non-pedas (Lv.0 Original, Karage, Milo), kursi balita &amp; reservasi meja.</p>
+        <div class="prop-kpi-box">
+          <div class="prop-kpi-val">27 Menu</div>
+          <div class="prop-kpi-lbl">4 Kategori + 3 Paket Nasi Kotak</div>
         </div>
-        <div class="clean-tint" style="padding:2mm 2.4mm;">
-          <div class="font-mono" style="font-size:6.4pt;font-weight:700;color:#EA580C;">03 · PEKERJA &amp; UMKM</div>
-          <p style="font-size:7.2pt;color:#2E2620;margin-top:0.5mm;line-height:1.34;">Pesan cepat dari HP tanpa antre lama (10–12 menit) &amp; bundling makan siang.</p>
+        <div class="prop-kpi-box">
+          <div class="prop-kpi-val">10–12 Mnt</div>
+          <div class="prop-kpi-lbl">Estimasi Saji Takeaway Web</div>
         </div>
-        <div class="clean-tint" style="padding:2mm 2.4mm;">
-          <div class="font-mono" style="font-size:6.4pt;font-weight:700;color:#1B2B4B;">04 · PANITIA ACARA</div>
-          <p style="font-size:7.2pt;color:#2E2620;margin-top:0.5mm;line-height:1.34;">Kalkulator Nasi Box 10–500 kotak otomatis diskon 5–10% untuk rapat &amp; sekolah.</p>
+        <div class="prop-kpi-box">
+          <div class="prop-kpi-val">1×24 Jam</div>
+          <div class="prop-kpi-lbl">Garansi Respon CS 0838-2184-6574</div>
         </div>
       </div>
     </div>
 
-    <div class="grid-2" style="gap:2.5mm;">
-      <div class="clean-card" style="padding:2.4mm 3mm;">
-        <h3 class="sub-head" style="font-size:9.6pt;margin-bottom:1mm;"><span class="tag-num">3</span> Harga (Pricing Structure)</h3>
-        <table class="book-tbl ultra">
-          <thead>
-            <tr>
-              <th style="width:45%;">Kategori Menu</th>
-              <th style="width:55%;">Rentang &amp; Aturan Harga</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="cat-text">Ayam Geprek (7)</td>
-              <td><span class="price-cell">Rp 22.000 – 26.000</span> (Lv.0–4 gratis)</td>
-            </tr>
-            <tr>
-              <td class="cat-text">Paket &amp; Pelajar (5)</td>
-              <td><span class="price-cell">Rp 15.000 – 52.000</span> (Pelajar s.d. Duo)</td>
-            </tr>
-            <tr>
-              <td class="cat-text">Olahan &amp; Minum (15)</td>
-              <td><span class="price-cell">Rp 5.000 – 24.000</span> (Minum s.d. Katsu)</td>
-            </tr>
-            <tr>
-              <td class="cat-text">Nasi Box &amp; Ekstra</td>
-              <td>Box <span class="price-cell">Rp 20–28 rb</span> (Disc 5–10%), Lv.5 +2 rb</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="clean-card" style="padding:2.4mm 3mm;">
-        <h3 class="sub-head" style="font-size:9.6pt;margin-bottom:1mm;"><span class="tag-num">4</span> Plan Pembayaran (Payment Plan)</h3>
-        <table class="book-tbl ultra">
-          <thead>
-            <tr>
-              <th style="width:42%;">Metode Bayar</th>
-              <th style="width:58%;">Mekanisme pada Sistem</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>QRIS Dinamis</strong></td>
-              <td>Kode QR EMVCo nasional + timer 15 menit &amp; unduh gambar QR.</td>
-            </tr>
-            <tr>
-              <td><strong>E-Wallet</strong></td>
-              <td>GoPay, OVO, DANA, ShopeePay ke <span class="font-mono">083821846574</span>.</td>
-            </tr>
-            <tr>
-              <td><strong>Virtual Account</strong></td>
-              <td>Nomor VA otomatis BCA, BRI, Mandiri &amp; BNI (salin 1 klik).</td>
-            </tr>
-            <tr>
-              <td><strong>Bayar di Kasir</strong></td>
-              <td>Tiket kode <span class="font-mono">GPA-*</span> &amp; barcode untuk pelunasan tunai outlet.</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="clean-card" style="padding:2.4mm 3.4mm;">
-      <h3 class="sub-head" style="font-size:9.6pt;margin-bottom:0.8mm;"><span class="tag-num">5</span> Jenis Sistem (System Type &amp; Architecture)</h3>
-      <p style="font-size:7.6pt;color:#2E2620;line-height:1.38;margin-bottom:1.8mm;">
-        Aplikasi berjenis <strong>E-Commerce Food Ordering &amp; Customer Service Web Application</strong> dengan arsitektur <strong>Client-Side SPA</strong> berbasis <em>React 19, TypeScript, Tailwind CSS &amp; Vite</em> yang dihosting di CDN Vercel, sehingga perhitungan keranjang, QRIS EMVCo, diskon Nasi Box, dan tiket WA berjalan instan.
+    <div class="clean-card" style="padding:3mm 3.8mm;">
+      <h3 class="sub-head"><span class="tag-num">2</span> Market (Target Pasar &amp; Segmentasi Bisnis)</h3>
+      <p style="font-size:7.8pt;color:#362E28;line-height:1.42;margin-bottom:2.2mm;">
+        Penentuan segmen pasar dirancang menyesuaikan karakter demografis Kabupaten Wonogiri agar konversi transaksi berjalan optimal baik untuk kunjungan makan di tempat (<em>dine-in</em>), pesan-ambil cepat (<em>takeaway</em>), maupun pesanan katering skala besar:
       </p>
-      <svg viewBox="0 0 700 66" style="width:100%;height:auto;display:block;" role="img" aria-label="Diagram Jenis Sistem Website Geprek Aja">
-        <rect x="2" y="4" width="206" height="58" rx="6" fill="#FAF6F0" stroke="#D4C3AE" stroke-width="1.2"/>
-        <text x="14" y="20" font-family="JetBrains Mono" font-size="7.8" font-weight="700" fill="#B91C1C">ANTARMUKA PENGGUNA (SPA)</text>
-        <text x="14" y="36" font-family="Bricolage Grotesque" font-size="11" font-weight="800" fill="#1E1915">React 19 + Tailwind CSS</text>
-        <text x="14" y="51" font-family="Plus Jakarta Sans" font-size="8" fill="#574D45">6 Rute Hash · 2 Video HD · Peta Satelit</text>
-
-        <path d="M214 33 H242 M235 27 L243 33 L235 39" stroke="#B91C1C" stroke-width="2" fill="none" stroke-linecap="round"/>
-
-        <rect x="248" y="4" width="206" height="58" rx="6" fill="#1E1915"/>
-        <text x="260" y="20" font-family="JetBrains Mono" font-size="7.8" font-weight="700" fill="#FDBA74">MESIN LOGIKA CLIENT-SIDE</text>
-        <text x="260" y="36" font-family="Bricolage Grotesque" font-size="11" font-weight="800" fill="#FFFFFF">Modul TypeScript Teruji</text>
-        <text x="260" y="51" font-family="JetBrains Mono" font-size="7.4" fill="#E5D9C8">order · qris · promo · reservasi · cs</text>
-
-        <path d="M460 33 H488 M481 27 L489 33 L481 39" stroke="#166534" stroke-width="2" fill="none" stroke-linecap="round"/>
-
-        <rect x="494" y="4" width="204" height="58" rx="6" fill="#ECFDF5" stroke="#86EFAC" stroke-width="1.2"/>
-        <text x="506" y="20" font-family="JetBrains Mono" font-size="7.8" font-weight="700" fill="#166534">OUTPUT &amp; OPERASIONAL</text>
-        <text x="506" y="36" font-family="Bricolage Grotesque" font-size="11" font-weight="800" fill="#1E1915">QRIS + WhatsApp Outlet</text>
-        <text x="506" y="51" font-family="Plus Jakarta Sans" font-size="8" fill="#166534">Deploy Vercel &amp; Paket Offline HTML</text>
-      </svg>
+      <div class="grid-2" style="gap:2.4mm;">
+        <div class="clean-tint" style="padding:2.5mm 3mm;">
+          <div class="font-mono" style="font-size:6.8pt;font-weight:700;color:#B91C1C;">SEGMEN 01 · PELAJAR &amp; MAHASISWA</div>
+          <p style="font-size:7.5pt;color:#2E2620;margin-top:0.8mm;line-height:1.38;">
+            Menyasar siswa SMA/SMK dan mahasiswa di sekitar Alun-Alun Wonogiri maupun kampus. Ditawarkan <strong>Paket Pelajar Rp15.000</strong> (syarat KTM/Kartu Pelajar), Mie Goreng Geprek, sambal pedas Lv.3–5, akses Wi-Fi gratis, serta pembayaran praktis QRIS/E-Wallet tanpa uang kembalian.
+          </p>
+        </div>
+        <div class="clean-tint" style="padding:2.5mm 3mm;">
+          <div class="font-mono" style="font-size:6.8pt;font-weight:700;color:#166534;">SEGMEN 02 · KELUARGA &amp; RAMAH ANAK</div>
+          <p style="font-size:7.5pt;color:#2E2620;margin-top:0.8mm;line-height:1.38;">
+            Keluarga muda membutuhkan sajian aman tanpa pedas (<strong>Level 0 Original</strong>), Ayam Karage tanpa tulang, Dimsum Kukus, dan Es Milo. Website menyediakan halaman <strong>Reservasi Meja</strong> khusus zona keluarga lengkap kursi balita (<em>high chair</em>) dan bebas uang muka di bawah 10 tamu.
+          </p>
+        </div>
+        <div class="clean-tint" style="padding:2.5mm 3mm;">
+          <div class="font-mono" style="font-size:6.8pt;font-weight:700;color:#EA580C;">SEGMEN 03 · PEKERJA KANTOR &amp; UMKM</div>
+          <p style="font-size:7.5pt;color:#2E2620;margin-top:0.8mm;line-height:1.38;">
+            Karyawan perkantoran dan pelaku niaga yang memiliki waktu istirahat terbatas pukul 12:00–13:00 WIB. Melalui fitur pesan-ambil web serta opsi <strong>Nasi Daun Jeruk Wangi</strong>, pesanan siap diambil hangat dalam 10–12 menit tanpa menunggu antrean kasir konvensional.
+          </p>
+        </div>
+        <div class="clean-tint" style="padding:2.5mm 3mm;">
+          <div class="font-mono" style="font-size:6.8pt;font-weight:700;color:#1B2B4B;">SEGMEN 04 · PANITIA ACARA &amp; INSTANSI (B2B)</div>
+          <p style="font-size:7.5pt;color:#2E2620;margin-top:0.8mm;line-height:1.38;">
+            Panitia pengajian, rapat dinas, arisan, dan studi wisata membutuhkan kejelasan harga sebelum pengajuan anggaran. Fitur <strong>Kalkulator Nasi Kotak</strong> langsung menghitung biaya 10–500 kotak lengkap diskon volume otomatis dan menerbitkan rincian pesan ke WhatsApp dapur cabang.
+          </p>
+        </div>
+      </div>
     </div>
 
-    <div class="clean-card" style="padding:2.4mm 3.4mm;">
-      <h3 class="sub-head" style="font-size:9.6pt;margin-bottom:0.8mm;"><span class="tag-num">6</span> Goal Project (Tujuan Project)</h3>
-      <table class="book-tbl ultra">
-        <thead>
-          <tr>
-            <th style="width:6%;">No</th>
-            <th style="width:32%;">Tujuan Proyek</th>
-            <th style="width:62%;">Indikator Keberhasilan pada Website Geprek Aja</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="font-mono"><strong>01</strong></td>
-            <td><strong>Digitalisasi Pemesanan</strong></td>
-            <td>Pelanggan memesan menu lebih awal tanpa antre pencatatan manual di kasir.</td>
-          </tr>
-          <tr>
-            <td class="font-mono"><strong>02</strong></td>
-            <td><strong>Transparansi Menu &amp; Harga</strong></td>
-            <td>27 menu tampil lengkap beserta foto nyata, porsi, harga Rupiah &amp; skala pedas Lv.0–5.</td>
-          </tr>
-          <tr>
-            <td class="font-mono"><strong>03</strong></td>
-            <td><strong>Pembayaran Non-Tunai QRIS</strong></td>
-            <td>Checkout menerbitkan kode QRIS EMVCo dinamis sesuai nominal tagihan + opsi VA/Tunai.</td>
-          </tr>
-          <tr>
-            <td class="font-mono"><strong>04</strong></td>
-            <td><strong>Otomasi Nasi Box &amp; Reservasi</strong></td>
-            <td>Kalkulator 10–500 kotak (diskon 5–10%) dan reservasi meja keluarga kapasitas 1–60 orang.</td>
-          </tr>
-          <tr>
-            <td class="font-mono"><strong>05</strong></td>
-            <td><strong>Kendali Mutu Layanan CS</strong></td>
-            <td>Fitur komplain ala Shopee memudahkan pilih produk, centang masalah &amp; unggah foto bukti.</td>
-          </tr>
-        </tbody>
-      </table>
+    <div class="clean-tint" style="padding:2.6mm 3.6mm;">
+      <h3 class="sub-head" style="margin-bottom:0.8mm;font-size:9.8pt;"><span class="tag-num">&#9733;</span> Keunggulan Kompetitif (Competitive Value Proposition)</h3>
+      <p style="font-size:7.6pt;color:#2E2620;line-height:1.42;">
+        Berbeda dari gerai geprek tradisional yang mengandalkan menu cetak statis, Geprek Aja menjamin <strong>ulekan sambal cobek batu mendadak</strong> untuk kesegaran rasa, <strong>sistem 4 opsi pembayaran dalam 1 layar</strong>, peta satelit penunjuk arah ketiga outlet Wonogiri, serta kendali mutu pasca-pembelian via formulir komplain terstruktur agar tingkat retensi pelanggan (<em>repeat order</em>) terjaga tinggi.
+      </p>
     </div>
   </main>
   ${renderBookFooter('4')}
 </section>
 
-<!-- ==================== HALAMAN 5: TABEL PRODUK & LAYANAN (BAGIAN 1) ==================== -->
+<!-- ==================== HALAMAN 5: PROPOSAL STRATEGI PRICING, PAYMENT PLAN, SISTEM & GOAL PROJECT ==================== -->
 <section class="book-page">
   ${renderBookHeader()}
-  <main class="page-content">
+  <main class="page-content" style="gap:2.6mm;">
     <div>
-      <h2 class="sec-title">Produk dan Layanan <span class="red">(Tabel Menu Geprek &amp; Paket)</span></h2>
+      <h2 class="sec-title">Proposal Bisnis: <span class="red">Pricing, Sistem</span> &amp; Goal Project</h2>
       <p class="sec-intro">
-        Daftar terstruktur seluruh sajian kategori Ayam Geprek (7 menu), Menu Paket (5 menu), beserta 6 layanan resmi outlet Geprek Aja.
+        Uraian rencana komersial mengenai strategi penetapan harga (<em>pricing model</em>), alur penyelesaian pembayaran, arsitektur sistem informasi aplikasi, serta indikator pencapaian tujuan proyek.
       </p>
     </div>
 
-    <table class="book-tbl">
-      <thead>
-        <tr>
-          <th style="width:5%;">No</th>
-          <th style="width:15%;">Menu</th>
-          <th style="width:21%;">Produk</th>
-          <th style="width:47%;">Penjelasan &amp; Deskripsi Detail</th>
-          <th style="width:12%;">Harga</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${frontTableRows
-          .map(
-            (item, idx) => `
-        <tr>
-          <td class="font-mono">${String(idx + 1).padStart(2, '0')}</td>
-          <td class="cat-text">${escapeHtml(item.categoryLabel)}</td>
-          <td><strong>${escapeHtml(item.name)}</strong><br /><span style="font-size:6.5pt;color:#6B6057;">${escapeHtml(item.shortSpec)}</span></td>
-          <td>${escapeHtml(item.description)}</td>
-          <td class="price-cell">${formatRp(item.price)}</td>
-        </tr>`
-          )
-          .join('')}
-      </tbody>
-    </table>
-
-    <div>
-      <h3 class="sub-head"><span class="tag-num">+</span> Ringkasan 6 Layanan Resmi (Services)</h3>
+    <div class="clean-card" style="padding:2.6mm 3.4mm;">
+      <h3 class="sub-head" style="margin-bottom:1mm;"><span class="tag-num">3</span> Harga (Pricing Structure &amp; Strategi Margin)</h3>
+      <p style="font-size:7.6pt;color:#2E2620;line-height:1.4;margin-bottom:1.6mm;">
+        Strategi harga disusun memakai pendekatan <em>Value-Based &amp; Tiered Bundling</em>: menawarkan harga masuk ekonomis untuk memacu volume kunjungan harian, lalu meningkatkan nilai transaksi rata-rata (<em>Average Order Value</em>) lewat paket kombinasi hemat Rp4.000–Rp5.000, opsi <em>upsell</em> sambal/nasi, dan diskon grosir katering.
+      </p>
       <table class="book-tbl compact">
         <thead>
           <tr>
-            <th style="width:28%;">Jenis Layanan</th>
-            <th style="width:46%;">Deskripsi Detail Layanan</th>
-            <th style="width:26%;">Kapasitas / Akses</th>
+            <th style="width:24%;">Lapisan Harga (Tier)</th>
+            <th style="width:26%;">Rentang Harga</th>
+            <th style="width:50%;">Strategi Bisnis &amp; Peran Komersial</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><strong>1. Dine-In Keluarga &amp; Anak</strong></td>
-            <td>Ruang indoor AC, kursi balita (<em>high chair</em>), sofa booth, musholla &amp; parkir luas.</td>
-            <td>3 Cabang · 10:00–22:00 WIB</td>
+            <td class="cat-text">Entry &amp; Penarik Trafik</td>
+            <td class="price-cell">Rp5.000 – Rp15.000</td>
+            <td>Minuman dasar (Le Minerale, Es Teh) &amp; Paket Pelajar (kartu KTM/Pelajar) guna menjaga arus pelanggan harian.</td>
           </tr>
           <tr>
-            <td><strong>2. Takeaway Kilat Web</strong></td>
-            <td>Pesanan dikemas hangat saat tiba di outlet menggunakan kode transaksi QRIS/Kasir.</td>
-            <td>Estimasi saji 10–12 menit</td>
+            <td class="cat-text">Core Menu &amp; Add-ons</td>
+            <td class="price-cell">Rp12.000 – Rp26.000</td>
+            <td>Tulang punggung margin utama dari 7 Ayam Geprek (Lv.0–4 gratis) &amp; 7 Olahan tanpa tulang; Lv.5 tambah Rp2.000.</td>
           </tr>
           <tr>
-            <td><strong>3. Pembayaran Digital QRIS</strong></td>
-            <td>QRIS dinamis nasional, E-Wallet, Virtual Account Bank, serta barcode tunai kasir.</td>
-            <td>Otomatis + konfirmasi WA</td>
+            <td class="cat-text">Bundling &amp; Upsell Nasi</td>
+            <td class="price-cell">Rp25.000 – Rp52.000</td>
+            <td>Paket Duo &amp; Promo hemat mendorong pembelian porsi lengkap plus upgrade Nasi Daun Jeruk (+Rp3.000/pesanan).</td>
           </tr>
           <tr>
-            <td><strong>4. Catering Nasi Box Acara</strong></td>
-            <td>Paket nasi kotak pengajian, sekolah &amp; rapat instansi dengan kalkulator diskon otomatis.</td>
-            <td>10–500 Kotak · Diskon 5–10%</td>
+            <td class="cat-text">B2B Nasi Kotak Acara</td>
+            <td class="price-cell">Rp20.000 – Rp28.000/box</td>
+            <td>Diskon otomatis <strong>5%</strong> (≥50 kotak) dan <strong>10%</strong> (≥100 kotak) mengikat omzet pesanan besar instansi &amp; acara.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="clean-card" style="padding:2.6mm 3.4mm;">
+      <h3 class="sub-head" style="margin-bottom:1mm;"><span class="tag-num">4</span> Plan Pembayaran (Payment Plan &amp; Rekonsiliasi)</h3>
+      <table class="book-tbl compact">
+        <thead>
+          <tr>
+            <th style="width:24%;">Metode Pembayaran</th>
+            <th style="width:42%;">Mekanisme Teknis pada Aplikasi</th>
+            <th style="width:34%;">Bukti &amp; Penyelesaian</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>QRIS Dinamis EMVCo</strong></td>
+            <td>Menyusun string standar QR Indonesia sesuai nominal akhir + ongkir secara instan.</td>
+            <td>Timer aktif 15 menit, tombol Unduh QRIS &amp; kirim konfirmasi WA.</td>
           </tr>
           <tr>
-            <td><strong>5. Reservasi Meja Online</strong></td>
-            <td>Booking meja keluarga &amp; rombongan tanpa DP (&lt;10 orang) dengan pilihan zona ruangan.</td>
-            <td>1–60 Tamu · Kode <span class="font-mono">RSV-*</span></td>
+            <td><strong>E-Wallet Terpadu</strong></td>
+            <td>Mendukung GoPay, OVO, DANA &amp; ShopeePay tujuan nomor merchant <span class="font-mono">083821846574</span>.</td>
+            <td>Salin nomor 1 klik + teruskan bukti transfer via WhatsApp.</td>
           </tr>
           <tr>
-            <td><strong>6. Pusat Komplain &amp; Garansi</strong></td>
-            <td>Layanan aduan berfoto ala marketplace (produk, staf/kasir, kemasan) respon maksimal 1×24 jam.</td>
-            <td>Tiket <span class="font-mono">CS-*</span> · Tukar / Refund</td>
+            <td><strong>Virtual Account Bank</strong></td>
+            <td>Pembuatan nomor rekening virtual otomatis untuk transfer BCA, BRI, Mandiri &amp; BNI.</td>
+            <td>Verifikasi kode pembayaran otomatis tanpa antre konfirmasi manual.</td>
+          </tr>
+          <tr>
+            <td><strong>Bayar Tunai di Kasir</strong></td>
+            <td>Menerbitkan tiket voucher <span class="font-mono">GPA-YYMMDD-XXXX</span> berikut barcode Code-39.</td>
+            <td>Pelanggan menunjukkan barcode saat membayar tunai di outlet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="clean-card" style="padding:2.6mm 3.4mm;">
+      <h3 class="sub-head" style="margin-bottom:1mm;"><span class="tag-num">5</span> Jenis Sistem (System Type &amp; Architecture)</h3>
+      <p style="font-size:7.6pt;color:#2E2620;line-height:1.4;margin-bottom:1.8mm;">
+        Sistem dibangun sebagai <strong>E-Commerce Food Ordering, Event Catering Estimator &amp; Customer Care Web Application</strong> dengan arsitektur <em>Single Page Application (SPA)</em> berbasis React 19, TypeScript, dan Tailwind CSS. Seluruh komputasi harga, CRC-16 QRIS, diskon Nasi Box, serta draf pesan WhatsApp dieksekusi deterministik di sisi klien agar cepat bahkan pada jaringan seluler standar, lalu dihosting di CDN Vercel beserta opsi paket HTML <em>offline</em>.
+      </p>
+      <svg viewBox="0 0 700 60" style="width:100%;height:auto;display:block;" role="img" aria-label="Diagram Arsitektur Sistem Website Geprek Aja">
+        <rect x="2" y="3" width="206" height="54" rx="6" fill="#FAF6F0" stroke="#D4C3AE" stroke-width="1.2"/>
+        <text x="14" y="18" font-family="JetBrains Mono" font-size="7.5" font-weight="700" fill="#B91C1C">LAPISAN ANTARMUKA (SPA)</text>
+        <text x="14" y="34" font-family="Bricolage Grotesque" font-size="10.8" font-weight="800" fill="#1E1915">React 19 + Tailwind CSS</text>
+        <text x="14" y="48" font-family="Plus Jakarta Sans" font-size="7.8" fill="#574D45">6 Rute Hash · 2 Video HD · Peta Satelit</text>
+
+        <path d="M214 30 H242 M235 24 L243 30 L235 36" stroke="#B91C1C" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+        <rect x="248" y="3" width="206" height="54" rx="6" fill="#1E1915"/>
+        <text x="260" y="18" font-family="JetBrains Mono" font-size="7.5" font-weight="700" fill="#FDBA74">MODUL LOGIKA BISNIS</text>
+        <text x="260" y="34" font-family="Bricolage Grotesque" font-size="10.8" font-weight="800" fill="#FFFFFF">TypeScript Teruji Unit</text>
+        <text x="260" y="48" font-family="JetBrains Mono" font-size="7.2" fill="#E5D9C8">order · qris · promo · reservasi · cs</text>
+
+        <path d="M460 30 H488 M481 24 L489 30 L481 36" stroke="#166534" stroke-width="2" fill="none" stroke-linecap="round"/>
+
+        <rect x="494" y="3" width="204" height="54" rx="6" fill="#ECFDF5" stroke="#86EFAC" stroke-width="1.2"/>
+        <text x="506" y="18" font-family="JetBrains Mono" font-size="7.5" font-weight="700" fill="#166534">EKSEKUSI OPERASIONAL</text>
+        <text x="506" y="34" font-family="Bricolage Grotesque" font-size="10.8" font-weight="800" fill="#1E1915">QRIS + WhatsApp Cabang</text>
+        <text x="506" y="48" font-family="Plus Jakarta Sans" font-size="7.8" fill="#166534">Live Vercel &amp; Paket Offline HTML</text>
+      </svg>
+    </div>
+
+    <div class="clean-card" style="padding:2.6mm 3.4mm;">
+      <h3 class="sub-head" style="margin-bottom:1mm;"><span class="tag-num">6</span> Goal Project (Tujuan Project &amp; Indikator Keberhasilan)</h3>
+      <table class="book-tbl compact">
+        <thead>
+          <tr>
+            <th style="width:6%;">No</th>
+            <th style="width:31%;">Tujuan Strategis Proyek</th>
+            <th style="width:63%;">Target Terukur &amp; Dampak Operasional</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="font-mono"><strong>01</strong></td>
+            <td><strong>Efisiensi Antrean Outlet</strong></td>
+            <td>Memangkas waktu pencatatan kasir karena rincian ayam, level pedas, dan opsi nasi sudah terkunci dari HP pelanggan.</td>
+          </tr>
+          <tr>
+            <td class="font-mono"><strong>02</strong></td>
+            <td><strong>Standarisasi Katalog &amp; Harga</strong></td>
+            <td>Menyajikan kejelasan rentang harga per kategori hingga spesifikasi detail 27 produk agar keputusan beli berlangsung cepat.</td>
+          </tr>
+          <tr>
+            <td class="font-mono"><strong>03</strong></td>
+            <td><strong>Akselerasi Transaksi Cashless</strong></td>
+            <td>Menyediakan QRIS Dinamis EMVCo, E-Wallet, dan Virtual Account sehingga rekonsiliasi omzet kasir menjadi lebih rapi.</td>
+          </tr>
+          <tr>
+            <td class="font-mono"><strong>04</strong></td>
+            <td><strong>Pertumbuhan Pesanan Rombongan</strong></td>
+            <td>Kalkulator Nasi Kotak (10–500 kotak) dan booking meja online mempermudah panitia acara mengonfirmasi jadwal dapur H-1.</td>
+          </tr>
+          <tr>
+            <td class="font-mono"><strong>05</strong></td>
+            <td><strong>Kendali Mutu &amp; Kepuasan CS</strong></td>
+            <td>Jalur komplain teks terstruktur bernomor tiket <span class="font-mono">CS-*</span> memastikan setiap keluhan ditindaklanjuti CS maks. 1×24 jam.</td>
           </tr>
         </tbody>
       </table>
@@ -1884,49 +2074,91 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   ${renderBookFooter('5')}
 </section>
 
-<!-- ==================== HALAMAN 6: LANJUTAN TABEL PRODUK & GAMBARAN HALAMAN SHOP ==================== -->
+<!-- ==================== HALAMAN 6: DAFTAR KATEGORI PRODUK (RENTANG HARGA), LAYANAN & HALAMAN SHOP ==================== -->
 <section class="book-page">
   ${renderBookHeader()}
-  <main class="page-content">
+  <main class="page-content" style="gap:1.8mm;">
     <div>
-      <h2 class="sec-title">Lanjutan Produk <span class="red">(Olahan, Minuman &amp; Halaman Shop)</span></h2>
-      <p class="sec-intro">
-        Kelanjutan tabel menu kategori Olahan &amp; Add-ons serta Minuman Pendamping beserta <strong>satu gambar inti</strong> halaman Shop (<code>#/menu</code>).
+      <h2 class="sec-title">Katalog Kategori <span class="red">(Rentang Harga Produk)</span> &amp; Halaman Shop</h2>
+      <p class="sec-intro" style="font-size:8.2pt;line-height:1.38;">
+        Ringkasan rentang harga seluruh kategori sajian Website Geprek Aja lengkap dengan foto perwakilan menu, ringkasan 6 layanan resmi outlet, serta tampilan halaman Shop (<code>#/menu</code>).
       </p>
     </div>
 
-    <table class="book-tbl ultra">
+    <table class="range-tbl">
       <thead>
         <tr>
-          <th style="width:5%;">No</th>
-          <th style="width:16%;">Menu</th>
-          <th style="width:21%;">Produk</th>
-          <th style="width:46%;">Penjelasan &amp; Deskripsi Detail</th>
-          <th style="width:12%;">Harga</th>
+          <th style="width:19%;">Kategori</th>
+          <th class="th-center" style="width:17%;">Foto Produk</th>
+          <th style="width:46%;">Deskripsi</th>
+          <th class="th-right" style="width:18%;">Rentang Harga</th>
         </tr>
       </thead>
       <tbody>
-        ${backTableRows
+        ${productCategoryRows
           .map(
-            (item, idx) => `
+            (row) => `
         <tr>
-          <td class="font-mono">${String(idx + 13).padStart(2, '0')}</td>
-          <td class="cat-text">${escapeHtml(item.categoryLabel)}</td>
-          <td><strong>${escapeHtml(item.name)}</strong></td>
-          <td>${escapeHtml(item.shortSpec)} — ${escapeHtml(item.description)}</td>
-          <td class="price-cell">${formatRp(item.price)}</td>
+          <td>
+            <div class="range-cat-name">${escapeHtml(row.category)}</div>
+            <div class="range-cat-count">${escapeHtml(row.countLabel)}</div>
+          </td>
+          <td>
+            <div class="range-photo-wrap">
+              <div class="range-photo-box">
+                <img src="${row.photoUri}" alt="${escapeHtml(row.featuredName)}" />
+              </div>
+              <div class="range-photo-cap">${escapeHtml(row.featuredName)}</div>
+            </div>
+          </td>
+          <td>
+            <div class="range-desc-main">${escapeHtml(row.description)}</div>
+            <div class="range-desc-items">${escapeHtml(row.itemList)}</div>
+          </td>
+          <td class="range-price-cell">
+            ${escapeHtml(row.range.min)} –<br />${escapeHtml(row.range.max)}
+          </td>
         </tr>`
           )
           .join('')}
       </tbody>
     </table>
 
+    <div>
+      <div class="srv-mini-grid">
+        <div class="srv-mini-card">
+          <strong>1. Dine-In Keluarga</strong>
+          <span>Indoor AC, kursi balita, sofa booth &amp; musholla di 3 cabang Wonogiri.</span>
+        </div>
+        <div class="srv-mini-card">
+          <strong>2. Takeaway Kilat Web</strong>
+          <span>Masak hangat saat tiba memakai tiket QRIS/Kasir (estimasi 10–12 menit).</span>
+        </div>
+        <div class="srv-mini-card">
+          <strong>3. Pembayaran QRIS Nasional</strong>
+          <span>QRIS dinamis EMVCo, GoPay/OVO/DANA, VA Bank &amp; tunai kasir.</span>
+        </div>
+        <div class="srv-mini-card">
+          <strong>4. Catering Nasi Box</strong>
+          <span>Kapasitas 10–500 kotak acara dengan diskon otomatis 5% &amp; 10%.</span>
+        </div>
+        <div class="srv-mini-card">
+          <strong>5. Reservasi Meja Online</strong>
+          <span>Booking 1–60 tamu bebas DP (&lt;10 orang) dengan kode <span class="font-mono">RSV-*</span>.</span>
+        </div>
+        <div class="srv-mini-card">
+          <strong>6. Layanan CS WhatsApp</strong>
+          <span>Komplain teks terstruktur via tiket <span class="font-mono">CS-*</span> langsung ke CS 0838-2184-6574.</span>
+        </div>
+      </div>
+    </div>
+
     ${renderAnnotatedShot(
       assets.shotMenuDataUri,
       'trio-marsukiyanto.vercel.app/#/menu · Halaman Shop (27 Produk)',
       'Tampilan Halaman Shop / Menu Website Geprek Aja dengan panah interaksi',
       shopCallouts,
-      106
+      86
     )}
 
     ${renderLegend(shopCallouts, 3)}
@@ -2078,21 +2310,21 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   ${renderBookFooter('12')}
 </section>
 
-<!-- ==================== HALAMAN 13: PANDUAN CONTACT US & KOMPLAIN ALA SHOPEE ==================== -->
+<!-- ==================== HALAMAN 13: PANDUAN CONTACT US & KOMPLAIN TEKS WHATSAPP ==================== -->
 <section class="book-page">
   ${renderBookHeader()}
   <main class="page-content">
     <div>
       <h2 class="sec-title">Panduan <span class="red">Contact Us &amp; Komplain</span> (#/contact)</h2>
       <p class="sec-intro">
-        Halaman <code>#/contact</code> menyediakan pusat komplain ala Shopee dengan tindak lanjut maksimal 1×24 jam: pelanggan bisa <strong>mengklik produk bermasalah</strong>, <strong>mencentang daftar keluhan</strong> sesuai kategori layanan, dan <strong>mengunggah foto bukti sendiri</strong> hingga 5 foto.
+        Halaman <code>#/contact</code> menyediakan pusat komplain terstruktur berbentuk teks dengan tindak lanjut maksimal 1×24 jam: pelanggan <strong>mengklik produk bermasalah</strong>, <strong>mencentang daftar keluhan</strong> sesuai kategori layanan, memilih solusi, dan mengirimkan pesan teks berformat tiket <code>CS-MMDD-XXXX</code> langsung ke WhatsApp Customer Service resmi (<code>0838-2184-6574</code>).
       </p>
     </div>
 
     ${renderAnnotatedShot(
       assets.shotContactDataUri,
-      'trio-marsukiyanto.vercel.app/#/contact · Formulir Komplain Ala Marketplace',
-      'Tampilan Halaman Contact Us dan Formulir Komplain Berfoto Pelanggan',
+      'trio-marsukiyanto.vercel.app/#/contact · Formulir Komplain Teks WhatsApp',
+      'Tampilan Halaman Contact Us dan Formulir Komplain Teks Langsung ke WhatsApp CS',
       contactCallouts,
       166
     )}

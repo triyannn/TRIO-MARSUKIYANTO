@@ -6,26 +6,32 @@ interface DishIllustrationProps {
   dishId: string;
   alt: string;
   className?: string;
+  priority?: boolean;
 }
 
 export const DishIllustration: React.FC<DishIllustrationProps> = ({
   dishId,
   alt,
   className = '',
+  priority = false,
 }) => {
   const [photoFailed, setPhotoFailed] = useState(false);
   const photoPath = getDishPhotoPath(dishId);
-  const svgMarkup = getDishSvgMarkup(dishId);
-  const svgFallbackUri = `data:image/svg+xml;utf8,${encodeURIComponent(svgMarkup)}`;
 
-  const resolvedSrc = !photoFailed && photoPath ? photoPath : svgFallbackUri;
+  const resolvedSrc =
+    !photoFailed && photoPath
+      ? photoPath
+      : `data:image/svg+xml;utf8,${encodeURIComponent(getDishSvgMarkup(dishId))}`;
 
   return (
     <img
       src={resolvedSrc}
       alt={alt}
-      loading="eager"
-      decoding="sync"
+      width={720}
+      height={540}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding="async"
+      fetchPriority={priority ? 'high' : 'auto'}
       referrerPolicy="no-referrer"
       onError={() => {
         if (!photoFailed) {

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion } from 'motion/react';
 import {
   ArrowRight,
   Maximize2,
@@ -36,8 +35,10 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
   onSelectDish,
   onGoToMenu,
 }) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(10);
@@ -46,18 +47,44 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
     .map((id) => MENU_ITEMS.find((item) => item.id === id))
     .filter((item): item is MenuItem => Boolean(item));
 
+  // Defer downloading multi-MB MP4 until user scrolls near the video player
   useEffect(() => {
+    const node = containerRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setShouldLoadVideo(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setShouldLoadVideo(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '250px 0px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!shouldLoadVideo) return;
     const el = videoRef.current;
     if (!el) return;
     const tryPlay = el.play();
     if (tryPlay && typeof tryPlay.catch === 'function') {
-      tryPlay.catch(() => {
-        setIsPlaying(false);
-      });
+      tryPlay
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
     }
-  }, [videoAsset.videoSrc]);
+  }, [shouldLoadVideo, videoAsset.videoSrc]);
 
   const togglePlay = () => {
+    if (!shouldLoadVideo) {
+      setShouldLoadVideo(true);
+      return;
+    }
     const el = videoRef.current;
     if (!el) return;
     if (el.paused) {
@@ -73,11 +100,12 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
   };
 
   const toggleMute = () => {
-    const el = videoRef.current;
-    if (!el) return;
     const nextMuted = !isMuted;
-    el.muted = nextMuted;
     setIsMuted(nextMuted);
+    const el = videoRef.current;
+    if (el) {
+      el.muted = nextMuted;
+    }
   };
 
   const handleFullscreen = () => {
@@ -93,7 +121,10 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
     featuredDishes.length >= 3 ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2';
 
   const innerContent = (
-    <div className={embedded ? 'max-w-5xl mx-auto space-y-6' : 'max-w-5xl mx-auto px-4 sm:px-6 space-y-6'}>
+    <div
+      ref={containerRef}
+      className={embedded ? 'max-w-5xl mx-auto space-y-6' : 'max-w-5xl mx-auto px-4 sm:px-6 space-y-6'}
+    >
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="max-w-2xl space-y-1.5">
           <p className="text-xs font-semibold text-[#C81E1E]">
@@ -127,25 +158,18 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
       </div>
 
       {/* Full Crisp 16:9 HD Cinema Player */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.15 }}
-        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-        className="bg-[#FAF7F2] border border-[#E8DFD1] rounded-2xl overflow-hidden shadow-[0_10px_28px_rgba(30,25,21,0.06)]"
-      >
+      <div className="bg-[#FAF7F2] border border-[#E8DFD1] rounded-2xl overflow-hidden shadow-[0_10px_28px_rgba(30,25,21,0.06)]">
         <div className="aspect-video w-full bg-[#1E1915] relative overflow-hidden">
           <video
             ref={videoRef}
-            src={videoAsset.videoSrc}
+            src={shouldLoadVideo ? videoAsset.videoSrc : undefined}
             poster={videoAsset.posterSrc}
             width={videoAsset.width}
             height={videoAsset.height}
-            autoPlay
             muted={isMuted}
             loop
             playsInline
-            preload="auto"
+            preload={shouldLoadVideo ? 'metadata' : 'none'}
             aria-label={videoAsset.title}
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
@@ -162,7 +186,7 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
         <div className="px-4 sm:px-6 py-3.5 border-t border-[#E8DFD1] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-[#5B5149]">
             <span className="font-semibold text-[#1E1915]">
-              {isPlaying ? 'Sedang diputar' : 'Dijeda'}
+              {isPlaying ? 'Sedang diputar' : 'Siap diputar'}
             </span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">
@@ -214,7 +238,7 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
             </button>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Quick Order Strip for the Dishes Featured in the Video */}
       <div className={`grid ${dishGridCols} gap-4`}>

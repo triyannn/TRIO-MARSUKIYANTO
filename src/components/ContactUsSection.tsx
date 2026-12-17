@@ -1,18 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
-  Camera,
   Check,
   CheckCircle2,
   ChevronDown,
   Clock,
-  ImagePlus,
-  Loader2,
   MapPin,
   MessageCircle,
   PackageCheck,
   Send,
   Star,
-  Trash2,
 } from 'lucide-react';
 import { DISH_PHOTO_PATHS } from '../data/dishPhotos';
 import {
@@ -21,14 +17,12 @@ import {
   PLATFORM_LINKS,
   type MenuCategory,
 } from '../data/menuData';
-import { composeComplaintEvidencePng } from '../utils/complaintMedia';
 import {
   buildCustomerServiceWaUrl,
   COMPLAINT_RESOLUTION_OPTIONS,
-  MAX_COMPLAINT_PHOTOS,
+  generateCsTicketCode,
   resolveSelectedComplaints,
   SERVICE_COMPLAINT_GROUPS,
-  validateComplaintPhotoFiles,
   validateFeedbackPayload,
   type ComplaintResolutionOption,
   type FeedbackCategory,
@@ -54,8 +48,8 @@ const PRODUCT_FILTER_TABS: { id: 'all' | MenuCategory; label: string }[] = [
 
 const FAQ_ITEMS = [
   {
-    q: 'Bagaimana alur ajukan komplain produk & pelayanan ala Shopee?',
-    a: 'Klik satu atau beberapa produk bermasalah, pilih kategori keluhan (Produk, Pelayanan Kasir, Pesanan, atau Kebersihan & Lainnya), unggah foto bukti Anda sendiri, lalu pilih solusi Tukar Baru atau Refund.',
+    q: 'Bagaimana alur ajukan komplain produk & pelayanan via WhatsApp?',
+    a: 'Pilih satu atau beberapa produk yang dikeluhkan, centang detail keluhan (Kasir & Staf, Makanan & Minuman, Pesanan & Antrean, atau Kebersihan & Bayar), pilih solusi Tukar Baru atau Refund, lalu klik kirim agar pesan teks terstruktur langsung mengarah ke WhatsApp CS 0838-2184-6574.',
   },
   {
     q: 'Apakah tersedia menu yang aman dan tidak pedas untuk anak-anak?',
@@ -67,24 +61,18 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Berapa lama tindak lanjut komplain & penggantian pesanan?',
-    a: 'Setiap tiket bernomor CS-MMDD-XXXX langsung diteruskan ke Manager Cabang Wonogiri untuk solusi atau penggantian menu maksimal 1×24 jam.',
+    a: 'Setiap tiket bernomor CS-MMDD-XXXX langsung tercatat di pesan WhatsApp ke Customer Service Wonogiri untuk solusi atau penggantian menu maksimal 1×24 jam.',
   },
 ];
 
-interface CustomerUploadedPhoto {
-  id: string;
-  name: string;
-  sizeKb: number;
-  dataUrl: string;
-  file: File;
-}
-
-interface SubmittedComplaintSnapshot extends FeedbackSubmissionRecord {
-  photoPreviews: CustomerUploadedPhoto[];
-  waSent: boolean;
-  provider: string;
-  targetNumberDisplay: string;
-  dispatchDetail: string;
+function triggerWhatsAppLink(url: string) {
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
 }
 
 export const ContactUsSection: React.FC = () => {
@@ -99,48 +87,15 @@ export const ContactUsSection: React.FC = () => {
   const [resolutionRequest, setResolutionRequest] =
     useState<ComplaintResolutionOption>(COMPLAINT_RESOLUTION_OPTIONS[0]);
   const [orderRef, setOrderRef] = useState('');
-  const [uploadedPhotos, setUploadedPhotos] = useState<CustomerUploadedPhoto[]>(
-    []
-  );
-  const [photoError, setPhotoError] = useState('');
   const [outletName, setOutletName] = useState<string>(OUTLETS[0].name);
   const [rating, setRating] = useState<number>(5);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
   const [message, setMessage] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submittedRecord, setSubmittedRecord] =
-    useState<SubmittedComplaintSnapshot | null>(null);
+    useState<FeedbackSubmissionRecord | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const prebuiltEvidenceRef = useRef<{ blob: Blob; dataUrl: string } | null>(
-    null
-  );
-
-  useEffect(() => {
-    let cancelled = false;
-    if (uploadedPhotos.length === 0) {
-      prebuiltEvidenceRef.current = null;
-      return;
-    }
-    composeComplaintEvidencePng({
-      photos: uploadedPhotos.map((p) => ({ name: p.name, dataUrl: p.dataUrl })),
-    })
-      .then((res) => {
-        if (!cancelled) {
-          prebuiltEvidenceRef.current = res;
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          prebuiltEvidenceRef.current = null;
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [uploadedPhotos]);
 
   const activeServiceGroup =
     SERVICE_COMPLAINT_GROUPS.find((g) => g.id === activeServiceId) ??
@@ -167,54 +122,8 @@ export const ContactUsSection: React.FC = () => {
     );
   };
 
-  const handlePhotoSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const fileList = e.target.files ? Array.from(e.target.files) : [];
-    e.target.value = '';
-    if (fileList.length === 0) return;
-
-    const validationErr = validateComplaintPhotoFiles(
-      fileList,
-      uploadedPhotos.length
-    );
-    if (validationErr) {
-      setPhotoError(validationErr);
-      return;
-    }
-
-    setPhotoError('');
-    try {
-      const readPromises = fileList.map(
-        (file, idx) =>
-          new Promise<CustomerUploadedPhoto>((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => {
-              resolve({
-                id: `${Date.now()}-${idx}-${file.name}`,
-                name: file.name,
-                sizeKb: Math.max(1, Math.round(file.size / 1024)),
-                dataUrl: String(reader.result ?? ''),
-                file,
-              });
-            };
-            reader.onerror = () => reject(new Error('Gagal membaca file foto'));
-            reader.readAsDataURL(file);
-          })
-      );
-      const nextPhotos = await Promise.all(readPromises);
-      setUploadedPhotos((prev) => [...prev, ...nextPhotos]);
-    } catch {
-      setPhotoError('Gagal memuat foto dari perangkat Anda. Coba ulangi.');
-    }
-  };
-
-  const removePhoto = (photoId: string) => {
-    setUploadedPhotos((prev) => prev.filter((p) => p.id !== photoId));
-    setPhotoError('');
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (isSubmitting) return;
 
     const isComplaint = category === 'Kritik & Keluhan';
     const payload = {
@@ -223,9 +132,6 @@ export const ContactUsSection: React.FC = () => {
       complainedProducts: isComplaint ? selectedProducts : undefined,
       orderRef: isComplaint ? orderRef.trim() || undefined : undefined,
       resolutionRequest: isComplaint ? resolutionRequest : undefined,
-      uploadedPhotoNames: isComplaint
-        ? uploadedPhotos.map((p) => p.name)
-        : undefined,
       outletName,
       rating,
       customerName: customerName.trim(),
@@ -238,83 +144,23 @@ export const ContactUsSection: React.FC = () => {
       return;
     }
 
+    const record: FeedbackSubmissionRecord = {
+      ...payload,
+      ticketCode: generateCsTicketCode(new Date()),
+      submittedAt: new Date().toISOString(),
+    };
+
     setErrorMsg('');
-    setIsSubmitting(true);
-
-    try {
-      const photosSnapshot = isComplaint ? [...uploadedPhotos] : [];
-      const readyEvidence = isComplaint ? prebuiltEvidenceRef.current : null;
-
-      const response = await fetch('/api/complaints', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...payload,
-          photos: photosSnapshot.map((p) => ({
-            name: p.name,
-            dataUrl: p.dataUrl,
-          })),
-          evidencePngDataUrl: readyEvidence?.dataUrl ?? undefined,
-        }),
-      });
-
-      const contentType = response.headers.get('content-type') || '';
-      if (!contentType.includes('application/json')) {
-        throw new Error(
-          'Server pengiriman otomatis belum aktif pada hosting statis ini. Jalankan server aplikasi untuk mengirim komplain & foto otomatis.'
-        );
-      }
-
-      const result = (await response.json()) as {
-        ok?: boolean;
-        error?: string;
-        ticketCode?: string;
-        submittedAt?: string;
-        delivery?: {
-          waSent?: boolean;
-          provider?: string;
-          targetNumberDisplay?: string;
-          detail?: string;
-        };
-      };
-
-      if (!response.ok || !result.ok || !result.ticketCode) {
-        throw new Error(
-          result.error || 'Gagal mengirim komplain ke sistem CS Geprek Aja.'
-        );
-      }
-
-      const record: SubmittedComplaintSnapshot = {
-        ...payload,
-        ticketCode: result.ticketCode,
-        submittedAt: result.submittedAt || new Date().toISOString(),
-        photoPreviews: photosSnapshot,
-        waSent: Boolean(result.delivery?.waSent),
-        provider: result.delivery?.provider || 'inbox_only',
-        targetNumberDisplay:
-          result.delivery?.targetNumberDisplay || '0838-2184-6574',
-        dispatchDetail:
-          result.delivery?.detail ||
-          'Komplain & foto bukti berhasil terkirim langsung ke CS Geprek Aja.',
-      };
-
-      setSubmittedRecord(record);
-      setMessage('');
-      if (isComplaint) {
-        setSelectedComplaints([]);
-        setSelectedProducts([]);
-        setOrderRef('');
-        setUploadedPhotos([]);
-      }
-    } catch (submitErr: unknown) {
-      setErrorMsg(
-        submitErr instanceof Error
-          ? submitErr.message
-          : 'Terjadi kendala saat mengirim laporan. Silakan coba lagi.'
-      );
-    } finally {
-      setIsSubmitting(false);
+    setSubmittedRecord(record);
+    setMessage('');
+    if (isComplaint) {
+      setSelectedComplaints([]);
+      setSelectedProducts([]);
+      setOrderRef('');
     }
+
+    const waUrl = buildCustomerServiceWaUrl(PLATFORM_LINKS.whatsappMain, record);
+    triggerWhatsAppLink(waUrl);
   };
 
   const submittedComplaints = submittedRecord
@@ -343,11 +189,11 @@ export const ContactUsSection: React.FC = () => {
             </span>
           </h1>
           <p className="text-sm sm:text-base text-[#5B5149] leading-relaxed">
-            Ajukan komplain produk, pelayanan kasir, pengemasan, maupun kendala lainnya secara terstruktur seperti aplikasi marketplace: klik produk yang bermasalah, centang detail keluhan, dan unggah foto bukti langsung dari galeri Anda.
+            Ajukan komplain produk, pelayanan kasir, pengemasan, maupun kendala lainnya secara ringkas via teks: klik produk yang bermasalah, centang detail keluhan, lalu kirim langsung ke WhatsApp Customer Service resmi (0838-2184-6574).
           </p>
         </div>
 
-        {/* Main 2-Column Workspace: Shopee-Style Complaint Form + Calm Contact Rail */}
+        {/* Main 2-Column Workspace: Structured Text Complaint Form + Calm Contact Rail */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left: Form Layanan & Pengaduan */}
           <div className="lg:col-span-7 bg-white border border-[#E8DFD1] rounded-2xl p-6 sm:p-8 space-y-6">
@@ -357,7 +203,7 @@ export const ContactUsSection: React.FC = () => {
                   Formulir Komplain &amp; Layanan Pelanggan
                 </h2>
                 <p className="text-xs text-[#5B5149] mt-1">
-                  Setiap laporan tercatat dengan nomor tiket resmi &amp; langsung ditinjau pengelola cabang.
+                  Laporan berbentuk pesan teks terstruktur dengan nomor tiket resmi &amp; langsung diteruskan ke WhatsApp CS 0838-2184-6574.
                 </p>
               </div>
               {category === 'Kritik & Keluhan' && (
@@ -381,12 +227,10 @@ export const ContactUsSection: React.FC = () => {
                   <div className="text-xs sm:text-sm space-y-1.5 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <p className="font-bold text-[#166534]">
-                        Terkirim! Terima kasih, {submittedRecord.customerName} ({submittedRecord.ticketCode}).
+                        Tiket Siap Dikirim! Terima kasih, {submittedRecord.customerName} ({submittedRecord.ticketCode}).
                       </p>
                       <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-white border border-[#86EFAC] text-[#166534]">
-                        {submittedRecord.waSent
-                          ? `Terkirim ke WhatsApp CS ${submittedRecord.targetNumberDisplay}`
-                          : `Masuk Sistem CS ${submittedRecord.targetNumberDisplay} · Tanpa Login WA`}
+                        Tujuan: WhatsApp CS 0838-2184-6574
                       </span>
                     </div>
                     <p className="text-[#14532D]">
@@ -394,12 +238,6 @@ export const ContactUsSection: React.FC = () => {
                       {submittedRecord.orderRef
                         ? ` · Ref: ${submittedRecord.orderRef}`
                         : ''}
-                    </p>
-                    <p
-                      data-testid="cs-wa-dispatch-notice"
-                      className="text-xs font-medium text-[#14532D] bg-white/85 border border-[#BBF7D0] rounded-lg px-2.5 py-2 leading-relaxed"
-                    >
-                      {submittedRecord.dispatchDetail}
                     </p>
                     {submittedRecord.complainedProducts &&
                       submittedRecord.complainedProducts.length > 0 && (
@@ -420,33 +258,12 @@ export const ContactUsSection: React.FC = () => {
                         {submittedRecord.resolutionRequest}
                       </p>
                     )}
-                    {submittedRecord.photoPreviews.length > 0 && (
-                      <div className="pt-1 space-y-2">
-                        <p className="text-xs font-semibold text-[#166534]">
-                          Foto bukti pelanggan berhasil dikirim ({submittedRecord.photoPreviews.length} foto):
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {submittedRecord.photoPreviews.map((photo) => (
-                            <img
-                              key={photo.id}
-                              src={photo.dataUrl}
-                              alt={`Bukti ${photo.name}`}
-                              className="w-14 h-14 object-cover rounded-lg border border-[#86EFAC]"
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                    <p className="text-xs text-[#14532D]">
+                      <strong>Catatan teks:</strong> {submittedRecord.message}
+                    </p>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 pt-1">
-                  <button
-                    type="button"
-                    onClick={() => setSubmittedRecord(null)}
-                    className="inline-flex items-center gap-1.5 bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors cursor-pointer"
-                  >
-                    Buat Laporan Baru
-                  </button>
                   <a
                     href={buildCustomerServiceWaUrl(
                       PLATFORM_LINKS.whatsappMain,
@@ -454,11 +271,19 @@ export const ContactUsSection: React.FC = () => {
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#166534] hover:underline py-2"
+                    data-testid="cs-open-wa-link"
+                    className="inline-flex items-center gap-1.5 bg-[#166534] hover:bg-[#14532D] text-white text-xs font-semibold px-4 py-2 rounded-lg transition-colors"
                   >
                     <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Buka WhatsApp Web (Opsional)</span>
+                    <span>Buka WhatsApp CS (0838-2184-6574)</span>
                   </a>
+                  <button
+                    type="button"
+                    onClick={() => setSubmittedRecord(null)}
+                    className="text-xs font-semibold text-[#166534] hover:underline py-2 cursor-pointer"
+                  >
+                    Buat Laporan Baru
+                  </button>
                 </div>
               </div>
             )}
@@ -500,7 +325,7 @@ export const ContactUsSection: React.FC = () => {
                 </div>
               </fieldset>
 
-              {/* Shopee-Style Complaint Flow */}
+              {/* Structured Text Complaint Flow */}
               {category === 'Kritik & Keluhan' && (
                 <div className="space-y-5 pt-1">
                   {/* Step 1: Select Multiple Complained Products */}
@@ -727,7 +552,7 @@ export const ContactUsSection: React.FC = () => {
                     )}
                   </fieldset>
 
-                  {/* Step 3: Expected Solution & Order Reference (Shopee-style) */}
+                  {/* Step 3: Expected Solution & Order Reference */}
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-start">
                     <fieldset className="sm:col-span-7 space-y-2">
                       <legend className="text-xs font-bold text-[#1E1915]">
@@ -775,96 +600,6 @@ export const ContactUsSection: React.FC = () => {
                       </p>
                     </div>
                   </div>
-
-                  {/* Step 4: Customer-Uploaded Evidence Photo Picker (Shopee-style) */}
-                  <fieldset
-                    data-testid="cs-photo-uploader"
-                    className="bg-[#FAF7F2] border border-[#E8DFD1] rounded-2xl p-4 space-y-3"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <Camera
-                          className="w-4 h-4 text-[#EA580C] shrink-0"
-                          aria-hidden="true"
-                        />
-                        <legend className="text-xs font-bold text-[#1E1915]">
-                          4. Upload Foto Bukti dari Pelanggan (Maks. {MAX_COMPLAINT_PHOTOS} Foto)
-                        </legend>
-                      </div>
-                      <span className="font-mono text-[11px] font-bold text-[#5B5149]">
-                        {uploadedPhotos.length}/{MAX_COMPLAINT_PHOTOS} foto
-                      </span>
-                    </div>
-
-                    <p className="text-xs text-[#5B5149] leading-relaxed">
-                      Tambahkan foto kondisi produk, kemasan, atau struk langsung dari HP/komputer Anda. Saat tombol kirim ditekan, pesan keluhan dan foto bukti langsung dikirim otomatis ke CS Geprek Aja (0838-2184-6574) tanpa login WhatsApp atau menyimpan file.
-                    </p>
-
-                    <input
-                      ref={fileInputRef}
-                      id="cs-photo-upload"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp,image/gif"
-                      multiple
-                      onChange={handlePhotoSelect}
-                      className="sr-only"
-                    />
-
-                    {photoError && (
-                      <p
-                        role="alert"
-                        className="text-xs font-semibold text-[#C81E1E]"
-                      >
-                        {photoError}
-                      </p>
-                    )}
-
-                    <div className="flex flex-wrap items-center gap-3">
-                      <label
-                        htmlFor="cs-photo-upload"
-                        className={`inline-flex flex-col items-center justify-center w-24 h-24 rounded-xl border-2 border-dashed transition-colors cursor-pointer text-center px-2 ${
-                          uploadedPhotos.length >= MAX_COMPLAINT_PHOTOS
-                            ? 'border-[#D8CBB8] text-[#9A8D7F] cursor-not-allowed'
-                            : 'border-[#C81E1E] bg-white text-[#C81E1E] hover:bg-[#FEF2F2]'
-                        }`}
-                      >
-                        <ImagePlus className="w-5 h-5 mb-1" aria-hidden="true" />
-                        <span className="text-[11px] font-bold leading-tight">
-                          Tambah Foto
-                        </span>
-                      </label>
-
-                      {uploadedPhotos.map((photo) => (
-                        <div
-                          key={photo.id}
-                          className="relative w-24 h-24 rounded-xl border border-[#E8DFD1] bg-white overflow-hidden group"
-                        >
-                          <img
-                            src={photo.dataUrl}
-                            alt={`Foto bukti ${photo.name}`}
-                            className="w-full h-full object-cover"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => removePhoto(photo.id)}
-                            aria-label={`Hapus foto ${photo.name}`}
-                            className="absolute top-1 right-1 w-6 h-6 rounded-full bg-[#1E1915]/85 hover:bg-[#C81E1E] text-white inline-flex items-center justify-center cursor-pointer"
-                          >
-                            <Trash2 className="w-3 h-3" aria-hidden="true" />
-                          </button>
-                          <span className="absolute bottom-0 inset-x-0 bg-[#1E1915]/75 text-white text-[9px] font-mono px-1.5 py-0.5 truncate">
-                            {photo.sizeKb} KB
-                          </span>
-                        </div>
-                      ))}
-
-                      {uploadedPhotos.length === 0 && (
-                        <p className="text-xs text-[#786B5E]">
-                          Format JPG, PNG, atau WEBP (maks. 5 MB per foto).
-                        </p>
-                      )}
-                    </div>
-                  </fieldset>
                 </div>
               )}
 
@@ -964,7 +699,7 @@ export const ContactUsSection: React.FC = () => {
                   className="block text-xs font-semibold text-[#1E1915] mb-1.5"
                 >
                   {category === 'Kritik & Keluhan'
-                    ? 'Ceritakan Detail Keluhan Anda (Waktu Kejadian & Kondisi Produk/Pelayanan)'
+                    ? 'Ceritakan Detail Keluhan Anda via Teks (Waktu Kejadian & Kondisi Produk/Pelayanan)'
                     : 'Pertanyaan atau Pesan Anda'}
                 </label>
                 <textarea
@@ -984,22 +719,14 @@ export const ContactUsSection: React.FC = () => {
 
               <button
                 type="submit"
-                disabled={isSubmitting}
-                className="w-full bg-[#C81E1E] hover:bg-[#991B1B] disabled:opacity-65 text-white font-semibold text-sm py-3 px-5 rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                data-testid="cs-submit-btn"
+                className="w-full bg-[#C81E1E] hover:bg-[#991B1B] text-white font-semibold text-sm py-3 px-5 rounded-xl inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                {isSubmitting ? (
-                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
-                ) : (
-                  <Send className="w-4 h-4" aria-hidden="true" />
-                )}
+                <Send className="w-4 h-4" aria-hidden="true" />
                 <span>
-                  {isSubmitting
-                    ? 'Mengirim Otomatis ke CS (0838-2184-6574)...'
-                    : category === 'Kritik & Keluhan'
-                    ? uploadedPhotos.length > 0
-                      ? `Kirim Otomatis Komplain + ${uploadedPhotos.length} Foto ke CS`
-                      : 'Kirim Otomatis Komplain ke CS'
-                    : 'Kirim Otomatis ke Customer Service'}
+                  {category === 'Kritik & Keluhan'
+                    ? 'Kirim Komplain Teks ke WhatsApp CS'
+                    : 'Kirim Pesan ke WhatsApp CS'}
                 </span>
               </button>
             </form>
@@ -1076,7 +803,7 @@ export const ContactUsSection: React.FC = () => {
                 Garansi Kualitas &amp; Pelayanan
               </p>
               <p className="text-xs text-[#5B5149] leading-relaxed">
-                Laporan produk tidak sesuai, kemasan bocor, atau sikap pelayanan kasir langsung diprioritaskan Manager Cabang untuk penggantian menu atau solusi terbaik maksimal 1×24 jam.
+                Laporan produk tidak sesuai, kemasan bocor, atau sikap pelayanan kasir langsung diprioritaskan Manager Cabang untuk penggantian menu atau solusi terbaik maksimal 1×24 jam via WhatsApp resmi.
               </p>
             </div>
 

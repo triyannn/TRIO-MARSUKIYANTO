@@ -20,14 +20,14 @@ export const BrandMascotHero: React.FC = () => {
 
   return (
     <div className="relative w-full h-full min-h-0 sm:min-h-[340px] rounded-3xl overflow-hidden border border-[#E8DFD1] bg-gradient-to-br from-[#FFF9F1] via-[#FFFDF9] to-[#ECFDF5]/75 flex flex-col justify-between p-4 sm:p-6 shadow-[0_14px_38px_rgba(30,25,21,0.06)]">
-      {/* Subtle warm radial background accent behind the mascot */}
+      {/* Lightweight soft radial accents behind the mascot (no multi-pass CSS blur) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-20 -left-16 w-72 h-72 rounded-full bg-gradient-to-br from-[#FDBA74]/30 via-[#FEF3C7]/40 to-transparent blur-2xl"
+        className="pointer-events-none absolute -top-20 -left-16 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(253,186,116,0.28)_0%,rgba(254,243,199,0.22)_45%,transparent_72%)]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 right-0 w-72 h-72 rounded-full bg-gradient-to-tl from-[#BBF7D0]/30 via-[#FED7AA]/20 to-transparent blur-2xl"
+        className="pointer-events-none absolute -bottom-24 right-0 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(187,247,208,0.3)_0%,rgba(254,215,170,0.16)_45%,transparent_72%)]"
       />
 
       <div className="relative z-10 grid grid-cols-12 gap-4 sm:gap-5 items-center flex-1">
@@ -60,12 +60,10 @@ export const BrandMascotHero: React.FC = () => {
               />
             </svg>
 
-            {/* Warm breathing glow backdrop */}
-            <motion.div
+            {/* Static soft radial glow backdrop (eliminates continuous blur repaint) */}
+            <div
               aria-hidden="true"
-              animate={{ scale: [0.94, 1.06, 0.94], opacity: [0.55, 0.85, 0.55] }}
-              transition={{ duration: 3.4, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-gradient-to-tr from-[#FED7AA]/55 via-[#FEF9C3]/50 to-[#BBF7D0]/45 blur-md absolute pointer-events-none"
+              className="w-40 h-40 sm:w-48 sm:h-48 rounded-full bg-[radial-gradient(circle,rgba(254,215,170,0.55)_0%,rgba(254,249,195,0.4)_48%,transparent_72%)] absolute pointer-events-none"
             />
 
             <motion.button
@@ -87,13 +85,17 @@ export const BrandMascotHero: React.FC = () => {
                       }
                     : { y: 0, scale: 1, rotate: 0 }
                 }
-                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
               >
                 <img
                   src="/assets/aistudio/Logo_Ayam_Ceria_Geprek_Aja_1cb8013f.png"
                   alt="Maskot Ayam Ceria Geprek Aja menyapa pelanggan"
+                  width={420}
+                  height={280}
+                  loading="eager"
                   decoding="async"
-                  className="w-40 min-[400px]:w-44 sm:w-44 md:w-48 max-w-full h-auto drop-shadow-[0_12px_20px_rgba(30,25,21,0.14)] mx-auto select-none"
+                  fetchPriority="high"
+                  className="w-40 min-[400px]:w-44 sm:w-44 md:w-48 max-w-full h-auto drop-shadow-[0_10px_16px_rgba(30,25,21,0.12)] mx-auto select-none"
                 />
               </motion.div>
             </motion.button>
@@ -102,13 +104,13 @@ export const BrandMascotHero: React.FC = () => {
           {/* Ground shadow pulsing smoothly with float */}
           <div
             aria-hidden="true"
-            className="w-28 h-2.5 rounded-full bg-[#1E1915] blur-sm mt-1 animate-mascot-shadow"
+            className="w-28 h-2 rounded-full bg-[#1E1915]/20 mt-1 animate-mascot-shadow"
           />
         </div>
 
         {/* Right: Animated Greeting Card + Prominent Aesthetic Resto Outlet Photo */}
         <div className="col-span-12 sm:col-span-7 flex flex-col gap-3">
-          <div className="bg-white/95 backdrop-blur-sm border border-[#E8DFD1] rounded-2xl p-3.5 text-left shadow-[0_6px_18px_rgba(30,25,21,0.04)]">
+          <div className="bg-white border border-[#E8DFD1] rounded-2xl p-3.5 text-left shadow-[0_6px_18px_rgba(30,25,21,0.04)]">
             <div className="flex items-center justify-between gap-2">
               <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#166534]">
                 <MessageCircle className="w-3.5 h-3.5 text-[#EA580C]" aria-hidden="true" />
@@ -129,7 +131,7 @@ export const BrandMascotHero: React.FC = () => {
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                 className="text-xs sm:text-[13px] text-[#1E1915] leading-relaxed mt-1.5 min-h-[38px]"
               >
                 {MASCOT_GREETINGS[greetingIndex]}
@@ -138,15 +140,15 @@ export const BrandMascotHero: React.FC = () => {
           </div>
 
           {/* Authentic Aesthetic Geprek Aja Restaurant Outlet Photo */}
-          <motion.div
-            whileHover={{ y: -2 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="group aspect-[4/3] w-full rounded-2xl overflow-hidden border border-[#E8DFD1] bg-[#F5EFE6] relative shadow-[0_10px_26px_rgba(30,25,21,0.10)]"
-          >
+          <div className="group aspect-[4/3] w-full rounded-2xl overflow-hidden border border-[#E8DFD1] bg-[#F5EFE6] relative shadow-[0_10px_26px_rgba(30,25,21,0.10)] transition-transform duration-200 hover:-translate-y-0.5">
             <img
               src={heroOutletPhoto}
               alt="Tampak depan outlet restoran Geprek Aja yang modern dan hangat di Kabupaten Wonogiri"
+              width={900}
+              height={672}
+              loading="eager"
               decoding="async"
+              fetchPriority="high"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
             />
@@ -165,7 +167,7 @@ export const BrandMascotHero: React.FC = () => {
               </div>
               <MapPin className="w-4 h-4 text-[#FDBA74] shrink-0" aria-hidden="true" />
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
 

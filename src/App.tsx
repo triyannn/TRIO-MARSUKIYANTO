@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import {
   ArrowRight,
@@ -33,17 +33,40 @@ import { FacilitiesSection } from './components/FacilitiesSection';
 import { CustomerTrustSection } from './components/CustomerTrustSection';
 import { RiceShowcaseSection } from './components/RiceShowcaseSection';
 import { DishIllustration } from './components/DishIllustration';
-import { CustomizeModal } from './components/CustomizeModal';
-import { CartDrawer } from './components/CartDrawer';
-import { PaymentVoucherModal } from './components/PaymentVoucherModal';
-import { LocationMapSection } from './components/LocationMapSection';
 import { HomeLocationPlugin } from './components/HomeLocationPlugin';
-import { GaleriPromoSection } from './components/GaleriPromoSection';
-import { ContactUsSection } from './components/ContactUsSection';
 import { FloatingPromoDock } from './components/FloatingPromoDock';
-import { ReservasiSection } from './components/ReservasiSection';
 import { VideoShowcaseSection } from './components/VideoShowcaseSection';
 import { PROMO_BUNDLES, promoBundleToCartItem } from './utils/promoLogic';
+
+const loadCustomizeModal = () => import('./components/CustomizeModal');
+const loadCartDrawer = () => import('./components/CartDrawer');
+const loadPaymentVoucherModal = () => import('./components/PaymentVoucherModal');
+const loadLocationMapSection = () => import('./components/LocationMapSection');
+const loadGaleriPromoSection = () => import('./components/GaleriPromoSection');
+const loadContactUsSection = () => import('./components/ContactUsSection');
+const loadReservasiSection = () => import('./components/ReservasiSection');
+
+const CustomizeModal = lazy(() =>
+  loadCustomizeModal().then((m) => ({ default: m.CustomizeModal }))
+);
+const CartDrawer = lazy(() =>
+  loadCartDrawer().then((m) => ({ default: m.CartDrawer }))
+);
+const PaymentVoucherModal = lazy(() =>
+  loadPaymentVoucherModal().then((m) => ({ default: m.PaymentVoucherModal }))
+);
+const LocationMapSection = lazy(() =>
+  loadLocationMapSection().then((m) => ({ default: m.LocationMapSection }))
+);
+const GaleriPromoSection = lazy(() =>
+  loadGaleriPromoSection().then((m) => ({ default: m.GaleriPromoSection }))
+);
+const ContactUsSection = lazy(() =>
+  loadContactUsSection().then((m) => ({ default: m.ContactUsSection }))
+);
+const ReservasiSection = lazy(() =>
+  loadReservasiSection().then((m) => ({ default: m.ReservasiSection }))
+);
 
 const ORDERS_STORAGE_KEY = 'geprek_aja_orders_v1';
 const CART_STORAGE_KEY = 'geprek_aja_cart_v1';
@@ -104,6 +127,36 @@ export default function App() {
     }
   }, [cart]);
 
+  // Warm up secondary page chunks on idle so tab switches happen instantaneously
+  useEffect(() => {
+    const prefetchAll = () => {
+      void loadGaleriPromoSection();
+      void loadReservasiSection();
+      void loadContactUsSection();
+      void loadCustomizeModal();
+      void loadCartDrawer();
+      void loadLocationMapSection();
+      void loadPaymentVoucherModal();
+    };
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(prefetchAll, { timeout: 1500 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(prefetchAll, 900);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const prefetchPage = useCallback((page: AppPage) => {
+    if (page === 'promo') void loadGaleriPromoSection();
+    else if (page === 'reservasi') void loadReservasiSection();
+    else if (page === 'lokasi') void loadLocationMapSection();
+    else if (page === 'contact') void loadContactUsSection();
+  }, []);
+
   const navigateTo = (page: AppPage, optionalFilter?: FilterTab) => {
     if (optionalFilter) {
       setFilter(optionalFilter);
@@ -119,6 +172,7 @@ export default function App() {
   };
 
   const navigateToPromoSection = (target: 'top' | 'nasibox') => {
+    void loadGaleriPromoSection();
     setActivePage('promo');
     if (typeof window !== 'undefined') {
       const targetHash = '#/promo';
@@ -138,15 +192,26 @@ export default function App() {
     }
   };
 
-  const filteredMenu = MENU_ITEMS.filter(
-    (item) => filter === 'all' || item.category === filter
+  const filteredMenu = useMemo(
+    () =>
+      MENU_ITEMS.filter(
+        (item) => filter === 'all' || item.category === filter
+      ),
+    [filter]
   );
 
-  const featuredMenuPreview = MENU_ITEMS.filter((item) =>
-    ['geprek-mozza', 'geprek-lombok-ijo', 'paket-duo'].includes(item.id)
+  const featuredMenuPreview = useMemo(
+    () =>
+      MENU_ITEMS.filter((item) =>
+        ['geprek-mozza', 'geprek-lombok-ijo', 'paket-duo'].includes(item.id)
+      ),
+    []
   );
 
-  const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const totalCartCount = useMemo(
+    () => cart.reduce((sum, item) => sum + item.quantity, 0),
+    [cart]
+  );
 
   const activeSpiceInfo =
     SPICE_LEVELS.find((lvl) => lvl.level === previewSpiceLevel) ?? SPICE_LEVELS[2];
@@ -195,19 +260,16 @@ export default function App() {
   };
 
   const renderMenuCard = (item: MenuItem, idx = 0) => (
-    <motion.article
+    <article
       key={item.id}
-      initial={{ opacity: 1, y: 0 }}
-      animate={{ opacity: 1, y: 0 }}
-      whileHover={{ y: -3 }}
-      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-      className="group bg-white border border-[#E8DFD1] hover:border-[#D97706] rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.08)] transition-all"
+      className="group bg-white border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.08)] transition-all"
     >
       <div>
         <div className="aspect-[4/3] w-full border-b border-[#E8DFD1] bg-[#F5EFE6] relative overflow-hidden">
           <DishIllustration
             dishId={item.id}
             alt={item.name}
+            priority={idx < 3}
             className="transition-transform duration-500 ease-out group-hover:scale-[1.04]"
           />
         </div>
@@ -239,19 +301,18 @@ export default function App() {
           {formatRupiah(item.price)}
         </span>
 
-        <motion.button
+        <button
           type="button"
-          whileTap={{ scale: 0.96 }}
           onClick={() => setCustomizingItem(item)}
-          className="inline-flex items-center gap-1.5 bg-[#1E1915] hover:bg-[#C81E1E] text-white text-xs font-semibold px-3.5 sm:px-4 py-2.5 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1.5 bg-[#1E1915] hover:bg-[#C81E1E] active:scale-[0.97] text-white text-xs font-semibold px-3.5 sm:px-4 py-2.5 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
         >
           <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
           <span>
             {item.isSpicyCustomizable ? 'Pilih Level & Pesan' : 'Pilih & Tambah'}
           </span>
-        </motion.button>
+        </button>
       </div>
-    </motion.article>
+    </article>
   );
 
   return (
@@ -277,28 +338,17 @@ export default function App() {
           activePage={activePage}
           cartCount={totalCartCount}
           onNavigate={(page) => navigateTo(page)}
+          onPrefetchPage={prefetchPage}
           onOpenCart={() => setCartOpen(true)}
         />
 
         <main className="flex-1">
-          <AnimatePresence mode="wait" initial={false}>
-            {/* PAGE 1: BERANDA */}
-            {activePage === 'beranda' && (
-              <motion.div
-                key="page-beranda"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <section id="beranda" className="py-10 sm:py-14 bg-white border-b border-[#E8DFD1]">
-                  <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-                    <motion.div
-                      initial={{ opacity: 0.9, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                      className="lg:col-span-6 flex flex-col justify-between gap-6 py-2"
-                    >
+          {/* PAGE 1: BERANDA */}
+          {activePage === 'beranda' && (
+            <div key="page-beranda">
+              <section id="beranda" className="py-10 sm:py-14 bg-white border-b border-[#E8DFD1]">
+                <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+                  <div className="lg:col-span-6 flex flex-col justify-between gap-6 py-2">
                       <div className="space-y-4">
                         <p className="text-xs font-semibold text-[#166534]">
                           Geprek Aja · Kabupaten Wonogiri
@@ -434,7 +484,7 @@ export default function App() {
                           </button>
                         </div>
                       </div>
-                    </motion.div>
+                  </div>
 
                     <div className="lg:col-span-6">
                       <BrandMascotHero />
@@ -499,19 +549,15 @@ export default function App() {
                   onSelectOutlet={setSelectedOutletId}
                   onOpenFullLocation={() => navigateTo('lokasi')}
                 />
-              </motion.div>
+              </div>
             )}
 
             {/* PAGE 2: MENU & PAKET */}
             {activePage === 'menu' && (
-              <motion.section
+              <section
                 key="page-menu"
                 id="menu"
                 aria-labelledby="menu-heading"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                 className="py-10 sm:py-14"
               >
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
@@ -742,22 +788,18 @@ export default function App() {
                     </a>
                   </div>
                 </div>
-              </motion.section>
+              </section>
             )}
 
             {/* PAGE 3: LOKASI WONOGIRI */}
             {activePage === 'lokasi' && (
-              <motion.div
-                key="page-lokasi"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <LocationMapSection
-                  selectedOutletId={selectedOutletId}
-                  onSelectOutlet={setSelectedOutletId}
-                />
+              <div key="page-lokasi">
+                <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-sm text-[#5B5149]">Memuat peta lokasi cabang...</div>}>
+                  <LocationMapSection
+                    selectedOutletId={selectedOutletId}
+                    onSelectOutlet={setSelectedOutletId}
+                  />
+                </Suspense>
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
                   <div className="bg-white border border-[#E8DFD1] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="flex items-start gap-3">
@@ -781,56 +823,43 @@ export default function App() {
                     </button>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             )}
 
             {/* PAGE 4: GALERI & PROMO NASI BOX */}
             {activePage === 'promo' && (
-              <motion.div
-                key="page-promo"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <GaleriPromoSection
-                  onAddBundle={handleAddToCart}
-                  onSelectDish={(item) => setCustomizingItem(item)}
-                  onGoToMenu={() => navigateTo('menu', 'all')}
-                />
-              </motion.div>
+              <div key="page-promo">
+                <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-sm text-[#5B5149]">Memuat galeri &amp; promo...</div>}>
+                  <GaleriPromoSection
+                    onAddBundle={handleAddToCart}
+                    onSelectDish={(item) => setCustomizingItem(item)}
+                    onGoToMenu={() => navigateTo('menu', 'all')}
+                  />
+                </Suspense>
+              </div>
             )}
 
             {/* PAGE 5: RESERVASI MEJA & ACARA OUTLET */}
             {activePage === 'reservasi' && (
-              <motion.div
-                key="page-reservasi"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <ReservasiSection
-                  selectedOutletId={selectedOutletId}
-                  onSelectOutlet={setSelectedOutletId}
-                  onGoToMenu={() => navigateTo('menu', 'all')}
-                />
-              </motion.div>
+              <div key="page-reservasi">
+                <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-sm text-[#5B5149]">Memuat halaman reservasi...</div>}>
+                  <ReservasiSection
+                    selectedOutletId={selectedOutletId}
+                    onSelectOutlet={setSelectedOutletId}
+                    onGoToMenu={() => navigateTo('menu', 'all')}
+                  />
+                </Suspense>
+              </div>
             )}
 
             {/* PAGE 6: CONTACT US & CUSTOMER SERVICE */}
             {activePage === 'contact' && (
-              <motion.div
-                key="page-contact"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <ContactUsSection />
-              </motion.div>
+              <div key="page-contact">
+                <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-sm text-[#5B5149]">Memuat layanan pelanggan...</div>}>
+                  <ContactUsSection />
+                </Suspense>
+              </div>
             )}
-          </AnimatePresence>
         </main>
 
         <footer className="bg-white border-t border-[#E8DFD1] py-8">
@@ -839,6 +868,10 @@ export default function App() {
               <img
                 src="/assets/aistudio/Logo_Ayam_Ceria_Geprek_Aja_1cb8013f.png"
                 alt="Logo Geprek Aja"
+                width={28}
+                height={28}
+                loading="lazy"
+                decoding="async"
                 className="w-7 h-7 object-contain shrink-0"
               />
               <div>
@@ -948,28 +981,36 @@ export default function App() {
           </div>
         </footer>
 
-        <CustomizeModal
-          item={customizingItem}
-          onClose={() => setCustomizingItem(null)}
-          onAddToCart={handleAddToCart}
-        />
+        {customizingItem && (
+          <Suspense fallback={null}>
+            <CustomizeModal
+              item={customizingItem}
+              onClose={() => setCustomizingItem(null)}
+              onAddToCart={handleAddToCart}
+            />
+          </Suspense>
+        )}
 
-        <CartDrawer
-          open={cartOpen}
-          items={cart}
-          fulfillment={fulfillment}
-          riceOption={riceOption}
-          onChangeFulfillment={setFulfillment}
-          onChangeRiceOption={setRiceOption}
-          onClose={() => setCartOpen(false)}
-          onUpdateQty={handleUpdateQty}
-          onRemoveItem={handleRemoveItem}
-          onQuickAddDrink={handleAddToCart}
-          onProceedCheckout={() => {
-            setCartOpen(false);
-            setCheckoutOpen(true);
-          }}
-        />
+        {cartOpen && (
+          <Suspense fallback={null}>
+            <CartDrawer
+              open={cartOpen}
+              items={cart}
+              fulfillment={fulfillment}
+              riceOption={riceOption}
+              onChangeFulfillment={setFulfillment}
+              onChangeRiceOption={setRiceOption}
+              onClose={() => setCartOpen(false)}
+              onUpdateQty={handleUpdateQty}
+              onRemoveItem={handleRemoveItem}
+              onQuickAddDrink={handleAddToCart}
+              onProceedCheckout={() => {
+                setCartOpen(false);
+                setCheckoutOpen(true);
+              }}
+            />
+          </Suspense>
+        )}
 
         <FloatingPromoDock
           visible={
@@ -983,16 +1024,20 @@ export default function App() {
           onGoNasiBox={() => navigateToPromoSection('nasibox')}
         />
 
-        <PaymentVoucherModal
-          open={checkoutOpen}
-          items={cart}
-          fulfillment={fulfillment}
-          selectedOutletId={selectedOutletId}
-          riceOption={riceOption}
-          onChangeRiceOption={setRiceOption}
-          onClose={() => setCheckoutOpen(false)}
-          onVoucherCreated={handleVoucherCreated}
-        />
+        {checkoutOpen && (
+          <Suspense fallback={null}>
+            <PaymentVoucherModal
+              open={checkoutOpen}
+              items={cart}
+              fulfillment={fulfillment}
+              selectedOutletId={selectedOutletId}
+              riceOption={riceOption}
+              onChangeRiceOption={setRiceOption}
+              onClose={() => setCheckoutOpen(false)}
+              onVoucherCreated={handleVoucherCreated}
+            />
+          </Suspense>
+        )}
       </div>
     </MotionConfig>
   );

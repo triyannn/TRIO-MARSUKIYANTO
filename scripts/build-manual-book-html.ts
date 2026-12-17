@@ -32,6 +32,11 @@ function main() {
     shotContactDataUri: toDataUri('.playwright-cli/book-shots/08-contact.png'),
     coverTabletDataUri: toDataUri('.playwright-cli/book-shots/cover-tablet.png'),
     coverMobileDataUri: toDataUri('.playwright-cli/book-shots/cover-mobile.png'),
+    catAyamDataUri: toDataUri('src/assets/images/menu_geprek_mozza_1795491821457.jpg'),
+    catPaketDataUri: toDataUri('src/assets/images/menu_paket_duo_1795491824760.jpg'),
+    catOlahanDataUri: toDataUri('src/assets/images/menu_ayam_karage_1795491823652.jpg'),
+    catMinumanDataUri: toDataUri('src/assets/images/menu_es_teh_manis_1795491825217.jpg'),
+    catNasiBoxDataUri: toDataUri('src/assets/images/galeri_nasi_box_acara_1795591715531.jpg'),
   };
 
   const html = buildManualBookHtml(assets);

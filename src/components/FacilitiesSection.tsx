@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
 import { Baby, CheckCircle2, UtensilsCrossed } from 'lucide-react';
 import { OUTLET_FACILITIES, type OutletFacility } from '../data/facilityData';
 
@@ -21,6 +20,8 @@ const FacilityImage: React.FC<{ facility: OutletFacility }> = ({ facility }) => 
     <img
       src={facility.imagePath}
       alt={`${facility.title} — ${facility.subtitle}`}
+      width={720}
+      height={450}
       loading="lazy"
       decoding="async"
       referrerPolicy="no-referrer"
@@ -77,15 +78,10 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
           data-testid="facilities-grid"
           className="grid grid-cols-1 md:grid-cols-3 gap-6"
         >
-          {OUTLET_FACILITIES.map((facility, idx) => (
-            <motion.article
+          {OUTLET_FACILITIES.map((facility) => (
+            <article
               key={facility.id}
-              initial={{ opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.15 }}
-              whileHover={{ y: -4 }}
-              transition={{ duration: 0.3, delay: idx * 0.07, ease: [0.16, 1, 0.3, 1] }}
-              className="group bg-[#FAF7F2] border border-[#E8DFD1] hover:border-[#D97706] rounded-3xl overflow-hidden flex flex-col justify-between shadow-[0_6px_22px_rgba(30,25,21,0.04)] hover:shadow-[0_14px_32px_rgba(30,25,21,0.08)] transition-all"
+              className="group bg-[#FAF7F2] border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-1 rounded-3xl overflow-hidden flex flex-col justify-between shadow-[0_6px_22px_rgba(30,25,21,0.04)] hover:shadow-[0_14px_32px_rgba(30,25,21,0.08)] transition-all"
             >
               <div>
                 <div className="aspect-[16/10] w-full border-b border-[#E8DFD1] bg-[#F5EFE6] relative overflow-hidden">
@@ -128,7 +124,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
                   </li>
                 ))}
               </ul>
-            </motion.article>
+            </article>
           ))}
         </div>
       </div>
