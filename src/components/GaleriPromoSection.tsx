@@ -7,13 +7,17 @@ import {
   MessageCircle,
   Package,
   ShoppingBag,
+  Users,
 } from 'lucide-react';
 import { OUTLETS, type MenuItem } from '../data/menuData';
 import { GALERI_SHOWCASE_VIDEO } from '../data/videoData';
 import { formatRupiah, type CartItem } from '../utils/orderLogic';
 import {
+  buildEventBundleWhatsAppUrl,
   buildNasiBoxWhatsAppUrl,
   calculateNasiBoxEstimate,
+  EVENT_BUNDLING_COMBOS,
+  eventBundleToCartItem,
   GALERI_HIGHLIGHTS,
   NASI_BOX_DRINK_OPTIONS,
   NASI_BOX_PACKAGING_GALLERY,
@@ -233,31 +237,31 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
         </div>
       </section>
 
-      {/* Section 3: Kalkulator & Pemesanan Nasi Box Acara (Full 100% Width) */}
+      {/* Section 3: Paket Bundling Event & Kalkulator Nasi Box (Full 100% Width) */}
       <section
         aria-labelledby="nasibox-heading"
         className="py-12 sm:py-14 bg-white"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
-          {/* Full-Width Info, 3-Photo Bundling/Tumpeng Showcase & Packages */}
+          {/* Full-Width Info, 3-Photo Packaging & McD-Style Event Bundling Combos */}
           <div className="w-full bg-[#FAF7F2] border border-[#E8DFD1] rounded-2xl p-6 sm:p-8 space-y-6">
             <div className="space-y-2.5 max-w-3xl">
               <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#EA580C]">
                 <Package className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Layanan Nasi Box &amp; Tumpeng Acara · Minimal 10 Kotak</span>
+                <span>Layanan Paket Bundling &amp; Box Acara · 4 s/d 500 Orang</span>
               </p>
               <h2
                 id="nasibox-heading"
                 className="font-display text-2xl sm:text-3xl font-extrabold text-[#1E1915]"
               >
-                Pesan Nasi Kotak &amp; Tumpeng Rombongan
+                Paket Bundling Event &amp; Nasi Box Rombongan
               </h2>
               <p className="text-sm text-[#5B5149] leading-relaxed">
-                Cocok untuk pengajian, rapat instansi, acara sekolah, hingga syukuran keluarga di Wonogiri. Pemesanan minimal 50 box otomatis mendapat potongan 5%, dan 100+ box mendapat diskon 10%.
+                Praktis seperti paket sharing resto cepat saji: pilih bundling siap santap untuk 4 hingga 20 orang (lengkap ayam geprek, nasi putih, snack sharing, dan minuman dingin), atau hitung kebutuhan box satuan hingga 500 kotak dengan diskon otomatis 5% (50+ box) dan 10% (100+ box).
               </p>
             </div>
 
-            {/* Visual Kemasan, Bundling & Tumpeng Acara (3 Foto Full Width) */}
+            {/* Visual Kemasan & Bundling Event (3 Foto Full Width) */}
             <div
               data-testid="nasibox-packaging-showcase"
               className="grid grid-cols-1 md:grid-cols-3 gap-5"
@@ -294,33 +298,166 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
               ))}
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-              {NASI_BOX_PACKAGES.map((pkg) => {
-                const active = pkg.id === selectedPkgId;
-                return (
-                  <button
-                    key={pkg.id}
-                    type="button"
-                    onClick={() => setSelectedPkgId(pkg.id)}
-                    aria-pressed={active}
-                    className={`w-full text-left p-4 rounded-xl border transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-white border-[#C81E1E] ring-1 ring-[#C81E1E]/20'
-                        : 'bg-white/75 border-[#E8DFD1] hover:border-[#1E1915]'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-sm font-bold text-[#1E1915]">
-                        {pkg.name}
-                      </span>
-                      <span className="font-mono text-sm font-bold text-[#C81E1E] tabular-nums">
-                        {formatRupiah(pkg.basePrice)}/box
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#5B5149] mt-1">{pkg.contents}</p>
-                  </button>
-                );
-              })}
+            {/* McD-Style Event Bundling Combos (4, 6, 10, 20 Orang) */}
+            <div className="space-y-4 pt-2 border-t border-[#E8DFD1]">
+              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+                <div className="space-y-1">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#C81E1E]">
+                    <Users className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Bundling Sharing Siap Pesan</span>
+                  </p>
+                  <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#1E1915]">
+                    Pilih Paket Bundling Rombongan
+                  </h3>
+                </div>
+                <p className="text-xs text-[#5B5149]">
+                  Semua paket termasuk sambal terpisah Lv. 0–5 &amp; snack sharing.
+                </p>
+              </div>
+
+              <div
+                data-testid="event-bundling-combos"
+                className="grid grid-cols-1 md:grid-cols-2 gap-5"
+              >
+                {EVENT_BUNDLING_COMBOS.map((combo, idx) => {
+                  const savings = combo.normalPrice - combo.bundlePrice;
+                  const perPax = Math.round(combo.bundlePrice / combo.paxCount);
+                  const isFeatured = idx === 0;
+                  return (
+                    <article
+                      key={combo.id}
+                      className={`group bg-white border hover:border-[#C81E1E]/60 rounded-2xl overflow-hidden shadow-[0_4px_14px_rgba(30,25,21,0.04)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.08)] transition-all ${
+                        isFeatured
+                          ? 'md:col-span-2 md:grid md:grid-cols-12 border-[#EA580C]/45'
+                          : 'flex flex-col h-full border-[#E8DFD1]'
+                      }`}
+                    >
+                      <div
+                        className={`overflow-hidden bg-[#F5EFE6] border-[#E8DFD1] ${
+                          isFeatured
+                            ? 'md:col-span-6 aspect-[4/3] md:aspect-auto md:min-h-[300px] border-b md:border-b-0 md:border-r'
+                            : 'aspect-[16/9] w-full border-b'
+                        }`}
+                      >
+                        <img
+                          src={combo.imagePath}
+                          alt={combo.name}
+                          width={720}
+                          height={405}
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                      </div>
+
+                      <div
+                        className={`p-5 sm:p-6 flex-1 flex flex-col gap-4 ${
+                          isFeatured ? 'md:col-span-6' : ''
+                        }`}
+                      >
+                        <div className="space-y-1">
+                          <p className="text-xs font-medium text-[#5B5149]">
+                            <span className="font-semibold text-[#EA580C]">
+                              {combo.paxCount} Orang
+                            </span>
+                            <span aria-hidden="true"> · </span>
+                            <span>{combo.occasion}</span>
+                          </p>
+                          <h4 className="font-display text-lg sm:text-xl font-extrabold text-[#1E1915] leading-snug">
+                            {combo.name}
+                          </h4>
+                          <p className="text-xs text-[#166534] font-semibold">
+                            Hemat {formatRupiah(savings)} · {combo.highlightNote}
+                          </p>
+                        </div>
+
+                        <ul className="space-y-1.5 text-xs sm:text-sm text-[#4A413A] flex-1">
+                          {combo.includes.map((entry) => (
+                            <li key={entry} className="flex items-start gap-2">
+                              <CheckCircle2
+                                className="w-4 h-4 text-[#166534] shrink-0 mt-0.5"
+                                aria-hidden="true"
+                              />
+                              <span>{entry}</span>
+                            </li>
+                          ))}
+                        </ul>
+
+                        <div className="pt-4 border-t border-[#F0E9DC] flex flex-col sm:flex-row sm:items-end justify-between gap-3 mt-auto">
+                          <div>
+                            <span className="block font-mono text-xs text-[#786B5E] line-through tabular-nums">
+                              {formatRupiah(combo.normalPrice)}
+                            </span>
+                            <div className="flex items-baseline gap-2">
+                              <span className="font-mono text-lg sm:text-xl font-extrabold text-[#C81E1E] tabular-nums">
+                                {formatRupiah(combo.bundlePrice)}
+                              </span>
+                              <span className="text-[11px] text-[#5B5149] tabular-nums">
+                                ~{formatRupiah(perPax)}/org
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            <a
+                              href={buildEventBundleWhatsAppUrl(combo)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center justify-center gap-1.5 bg-[#FAF7F2] hover:bg-[#ECFDF5] border border-[#E8DFD1] hover:border-[#166534] text-[#1E1915] hover:text-[#166534] text-xs font-semibold px-3 py-2.5 rounded-xl transition-colors whitespace-nowrap"
+                            >
+                              <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Pesan WA</span>
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => onAddBundle(eventBundleToCartItem(combo))}
+                              className="inline-flex items-center justify-center gap-1.5 bg-[#C81E1E] hover:bg-[#991B1B] text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+                            >
+                              <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Tambah Paket</span>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-3 pt-2 border-t border-[#E8DFD1]">
+              <p className="text-xs font-semibold text-[#5B5149]">
+                Butuh jumlah custom 10–500 kotak? Pilih paket satuan box acara untuk simulasi di bawah:
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                {NASI_BOX_PACKAGES.map((pkg) => {
+                  const active = pkg.id === selectedPkgId;
+                  return (
+                    <button
+                      key={pkg.id}
+                      type="button"
+                      onClick={() => setSelectedPkgId(pkg.id)}
+                      aria-pressed={active}
+                      className={`w-full text-left p-4 rounded-xl border transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-white border-[#C81E1E] ring-1 ring-[#C81E1E]/20'
+                          : 'bg-white/75 border-[#E8DFD1] hover:border-[#1E1915]'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-display text-sm font-bold text-[#1E1915]">
+                          {pkg.name}
+                        </span>
+                        <span className="font-mono text-sm font-bold text-[#C81E1E] tabular-nums">
+                          {formatRupiah(pkg.basePrice)}/box
+                        </span>
+                      </div>
+                      <p className="text-xs text-[#5B5149] mt-1">{pkg.contents}</p>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-[#5B5149] pt-3 border-t border-[#E8DFD1]">
@@ -341,50 +478,75 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
             </ul>
           </div>
 
-          {/* Full-Width 100% Interactive Calculator Form with Bundling/Tumpeng Visual */}
+          {/* Full-Width 100% Interactive Calculator Form with Bundling Visual */}
           <div className="w-full bg-white border border-[#E8DFD1] rounded-2xl overflow-hidden shadow-[0_8px_24px_rgba(30,25,21,0.04)]">
-            {/* Visual Banner inside Form: Bundling Box Rombongan & Tumpeng */}
+            {/* Visual Banner inside Form: Clickable Package Switcher + Live Preview */}
             <div className="grid grid-cols-1 md:grid-cols-12 border-b border-[#E8DFD1] bg-[#FAF7F2]">
-              <div className="md:col-span-5 aspect-[16/10] md:aspect-auto md:min-h-[210px] overflow-hidden bg-[#F5EFE6]">
+              <div className="md:col-span-5 aspect-[16/10] md:aspect-auto md:min-h-[240px] relative overflow-hidden bg-[#F5EFE6]">
                 <img
-                  src="/src/assets/images/nasi_box_tumpeng_acara_1798028250060.jpg"
-                  alt="Bundling Tumpeng Mini Ayam Geprek dan Box Rombongan Acara Geprek Aja"
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover"
+                  key={selectedPkg.id}
+                  src={selectedPkg.imagePath}
+                  alt={`${selectedPkg.name} — Ayam Geprek khas Geprek Aja`}
+                  className="w-full h-full object-cover transition-all duration-300 ease-out"
                 />
               </div>
               <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center gap-3">
-                <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#166534]">
-                  <CalendarCheck2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Simulasi &amp; Kirim Pesanan Acara</span>
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#166534]">
+                    <CalendarCheck2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Simulasi &amp; Kirim Pesanan Acara</span>
+                  </p>
+                  <span className="font-mono text-xs sm:text-sm font-bold text-[#C81E1E] tabular-nums">
+                    {formatRupiah(estimate.unitPrice)} / box
+                  </span>
+                </div>
                 <h3 className="font-display text-xl sm:text-2xl font-extrabold text-[#1E1915]">
-                  Hitung Estimasi Nasi Box &amp; Bundling Tumpeng
+                  Hitung Estimasi Nasi Box &amp; Bundling Acara
                 </h3>
                 <p className="text-xs sm:text-sm text-[#5B5149] leading-relaxed">
-                  Lengkapi jumlah kotak, pilihan paket ({selectedPkg.name}), dan jadwal acara di bawah ini. Sistem langsung menghitung diskon rombongan otomatis dan menyiapkan pesan WhatsApp resmi ke dapur Wonogiri.
+                  Klik salah satu paket di bawah untuk mengganti foto &amp; menghitung ulang harga otomatis. Saat ini terpilih{' '}
+                  <strong className="text-[#1E1915]">{selectedPkg.name}</strong> ({selectedPkg.contents}).
                 </p>
-                <div className="flex flex-wrap items-center gap-2 pt-1">
-                  {NASI_BOX_PACKAGING_GALLERY.map((thumb) => (
-                    <div
-                      key={`form-thumb-${thumb.id}`}
-                      className="flex items-center gap-2 bg-white border border-[#E8DFD1] rounded-xl pr-3 overflow-hidden"
-                    >
-                      <img
-                        src={thumb.imagePath}
-                        alt={thumb.title}
-                        className="w-11 h-10 object-cover shrink-0"
-                      />
-                      <span className="text-[11px] font-semibold text-[#1E1915] whitespace-nowrap">
-                        {thumb.id === 'wadah-bungkus'
-                          ? 'Box Berlogo'
-                          : thumb.id === 'menu-geprek-box'
-                            ? 'Isi Lengkap'
-                            : 'Tumpeng Acara'}
-                      </span>
-                    </div>
-                  ))}
+                <div
+                  role="group"
+                  aria-label="Pilih paket box acara"
+                  data-testid="nasibox-banner-switcher"
+                  className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1"
+                >
+                  {NASI_BOX_PACKAGES.map((pkg) => {
+                    const active = pkg.id === selectedPkgId;
+                    return (
+                      <button
+                        key={`form-thumb-${pkg.id}`}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setSelectedPkgId(pkg.id)}
+                        className={`flex items-center gap-2.5 text-left rounded-xl p-1.5 pr-3 border transition-all cursor-pointer ${
+                          active
+                            ? 'bg-white border-[#C81E1E] ring-2 ring-[#C81E1E]/15 shadow-sm'
+                            : 'bg-white/80 border-[#E8DFD1] hover:border-[#1E1915] hover:bg-white'
+                        }`}
+                      >
+                        <img
+                          src={pkg.imagePath}
+                          alt={pkg.name}
+                          className="w-12 h-11 rounded-lg object-cover shrink-0"
+                        />
+                        <span className="min-w-0 flex-1">
+                          <span className="block text-[11px] font-bold text-[#1E1915] truncate">
+                            {pkg.shortLabel}
+                          </span>
+                          <span
+                            className={`block font-mono text-[11px] font-semibold tabular-nums ${
+                              active ? 'text-[#C81E1E]' : 'text-[#5B5149]'
+                            }`}
+                          >
+                            {formatRupiah(pkg.basePrice)}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             </div>

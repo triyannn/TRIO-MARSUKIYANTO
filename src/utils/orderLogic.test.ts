@@ -48,10 +48,14 @@ import {
   SPICE_LEVELS,
 } from '../data/menuData';
 import {
+  buildEventBundleWhatsAppUrl,
   buildNasiBoxWhatsAppUrl,
   calculateNasiBoxEstimate,
+  EVENT_BUNDLING_COMBOS,
+  eventBundleToCartItem,
   GALERI_HIGHLIGHTS,
   NASI_BOX_PACKAGING_GALLERY,
+  NASI_BOX_PACKAGES,
   PROMO_BUNDLES,
   promoBundleToCartItem,
 } from './promoLogic';
@@ -149,7 +153,10 @@ test('menu contains all required Geprek varieties, combos (incl. Paket Spesial/D
   assert.equal(ids.includes('air-mineral'), false);
   assert.equal(ids.includes('kopi-hitam-mbok-sri'), false);
   assert.equal(MENU_ITEMS.filter((m) => m.category === 'minuman').length, 8);
-  assert.equal(MENU_ITEMS.length, 27);
+  assert.equal(MENU_ITEMS.length, 30);
+  assert.ok(ids.includes('bundling-ayam-utuh'));
+  assert.ok(ids.includes('kentang-goreng'));
+  assert.ok(ids.includes('mix-platter'));
   assert.equal(PLATFORM_LINKS.whatsappMain, '6283821846574');
   assert.ok(OUTLETS.every((o) => o.district.includes('Wonogiri')));
 });
@@ -197,15 +204,16 @@ test('calculateCartTotals computes subtotal, delivery fee, and item count', () =
   assert.equal(deliveryTotals.riceUpgradeFee, 0);
   assert.equal(deliveryTotals.total, 66000);
 
-  const daunJerukTotals = calculateCartTotals(
+  const nasiPutihTotals = calculateCartTotals(
     sampleItems,
     'pickup',
-    'nasi-daun-jeruk'
+    'nasi-putih'
   );
-  assert.equal(daunJerukTotals.riceUpgradeFee, 3000);
-  assert.equal(daunJerukTotals.total, 61000);
-  assert.equal(RICE_OPTIONS.length, 2);
-  assert.ok(RICE_OPTIONS[1].toppings.length >= 3);
+  assert.equal(nasiPutihTotals.riceUpgradeFee, 0);
+  assert.equal(nasiPutihTotals.total, 58000);
+  assert.equal(RICE_OPTIONS.length, 1);
+  assert.equal(RICE_OPTIONS[0].id, 'nasi-putih');
+  assert.ok(RICE_OPTIONS[0].toppings.length >= 3);
 });
 
 test('generateVoucherCode produces deterministic GPA-YYMMDD-XXXX format', () => {
@@ -225,8 +233,8 @@ test('buildWhatsAppOrderUrl encodes order details cleanly for 083821846574', () 
     customerName: 'Siti',
     outletName: 'Outlet Wonogiri Kota (Pusat)',
     voucherCode: 'GPA-261119-0042',
-    riceLabel: 'Nasi Daun Jeruk Wangi (+Rp 3.000)',
-    total: 29000,
+    riceLabel: 'Nasi Putih Pulen Hangat (Standar Gratis)',
+    total: 26000,
     items: [
       {
         cartKey: 'k1',
@@ -249,7 +257,7 @@ test('buildWhatsAppOrderUrl encodes order details cleanly for 083821846574', () 
   const decoded = decodeURIComponent(url.split('?text=')[1]);
   assert.match(decoded, /GPA-261119-0042/);
   assert.match(decoded, /Wonogiri/);
-  assert.match(decoded, /Nasi Daun Jeruk/);
+  assert.match(decoded, /Nasi Putih Pulen Hangat/);
 });
 
 test('buildGitHubStaticFiles produces assets/, packages/, pages/ structure with root index.html & README.md and no lokasi.html', async () => {
@@ -528,6 +536,35 @@ test('promoLogic provides gallery highlights, promo cart bundles, and tiered Nas
 
   assert.equal(NASI_BOX_PACKAGING_GALLERY.length, 3);
   assert.ok(NASI_BOX_PACKAGING_GALLERY.every((p) => /\.(jpe?g|png|webp)$/i.test(p.imagePath)));
+  assert.equal(
+    /tumpeng|nasi kuning/i.test(JSON.stringify(NASI_BOX_PACKAGING_GALLERY)),
+    false
+  );
+  assert.equal(
+    /tumpeng|nasi kuning/i.test(JSON.stringify(NASI_BOX_PACKAGES)),
+    false
+  );
+  assert.equal(new Set(NASI_BOX_PACKAGES.map((p) => p.imagePath)).size, 3);
+  for (const pkg of NASI_BOX_PACKAGES) {
+    assert.ok(pkg.imagePath.endsWith('.jpg'));
+    assert.ok(pkg.shortLabel.trim().length > 0);
+  }
+
+  // McD-style event bundling combos (Ayam Utuh 1 Ekor + 4, 6, 10, 20 orang)
+  assert.equal(EVENT_BUNDLING_COMBOS.length, 5);
+  const comboImgs = new Set(EVENT_BUNDLING_COMBOS.map((c) => c.imagePath));
+  assert.equal(comboImgs.size, 5);
+  for (const combo of EVENT_BUNDLING_COMBOS) {
+    assert.ok(combo.bundlePrice < combo.normalPrice);
+    assert.ok(combo.paxCount >= 4);
+    assert.ok(combo.includes.length >= 4);
+    assert.equal(/tumpeng|nasi kuning/i.test(JSON.stringify(combo)), false);
+  }
+  const comboCart = eventBundleToCartItem(EVENT_BUNDLING_COMBOS[0]);
+  assert.equal(comboCart.unitPrice, EVENT_BUNDLING_COMBOS[0].bundlePrice);
+  const comboWa = buildEventBundleWhatsAppUrl(EVENT_BUNDLING_COMBOS[0]);
+  assert.ok(comboWa.startsWith('https://wa.me/6283821846574?text='));
+  assert.match(decodeURIComponent(comboWa), /PAKET BUNDLING EVENT/);
 
   assert.equal(PROMO_BUNDLES.length, 3);
   const firstCartBundle = promoBundleToCartItem(PROMO_BUNDLES[0]);
@@ -627,7 +664,8 @@ test('buildOfflinePages produces 5 self-contained offline index.html pages witho
   assert.ok(menuPage.html.includes('Paket Spesial'));
   assert.ok(menuPage.html.includes('Paket Dower'));
   assert.ok(menuPage.html.includes('Chicken Katsu Geprek'));
-  assert.ok(menuPage.html.includes('Nasi Daun Jeruk Wangi'));
+  assert.ok(menuPage.html.includes('Nasi Putih Pulen Hangat'));
+  assert.equal(/nasi daun jeruk/i.test(menuPage.html), false);
   assert.ok(menuPage.html.includes('Isian &amp; Topping yang Didapat'));
   assert.ok(menuPage.html.includes('ga-rice-option'));
   assert.ok(menuPage.html.includes('Lv.5'));
@@ -641,7 +679,8 @@ test('buildOfflinePages produces 5 self-contained offline index.html pages witho
   const promoPage = pages.find((p) => p.pageId === 'promo')!;
   assert.ok(promoPage.html.includes('nasibox-heading'));
   assert.ok(promoPage.html.includes('Box Kraft Cetak Geprek Aja'));
-  assert.ok(promoPage.html.includes('Ayam Geprek Sambal Ulek &amp; Nasi Bungkus Rapi'));
+  assert.ok(promoPage.html.includes('Ayam Geprek Sambal Ulek &amp; Nasi Putih Rapi'));
+  assert.equal(/tumpeng|nasi kuning/i.test(promoPage.html), false);
   assert.equal(promoPage.html.includes('id="ga-dock-card"'), false);
 
   const reservasiPage = pages.find((p) => p.pageId === 'reservasi')!;
@@ -804,7 +843,7 @@ test('manualBookBuilder builds a 20-page book with Front/Back covers, dedicated 
   const annotatedShots = html.match(/class="shot-frame"/g) ?? [];
   assert.equal(annotatedShots.length, 11);
   const galleryCards = html.match(/class="mp-card/g) ?? [];
-  assert.equal(galleryCards.length, 29);
+  assert.equal(galleryCards.length, 32);
 });
 
 test('Contact Us identity validators and multi-topic optional CS message builder', () => {

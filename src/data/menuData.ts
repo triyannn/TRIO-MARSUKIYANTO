@@ -1,6 +1,6 @@
 export type MenuCategory = 'ayam' | 'paket' | 'olahan' | 'minuman';
 
-export type RiceOptionId = 'nasi-putih' | 'nasi-daun-jeruk';
+export type RiceOptionId = 'nasi-putih';
 
 export interface MenuItem {
   id: string;
@@ -114,6 +114,8 @@ export const CHICKEN_ADDONS: ChickenAddOn[] = [
   { id: 'dimsum-ayam-2', name: 'Ekstra Dimsum Ayam (2 pcs)', price: 9000 },
   { id: 'kulit-tahu-ekstra', name: 'Ekstra Kulit & Tahu Krispi', price: 8000 },
   { id: 'keju-mozza-torch', name: 'Ekstra Keju Mozzarella Torch', price: 6000 },
+  { id: 'kentang-goreng', name: 'Ekstra Kentang Goreng Krispi', price: 12000 },
+  { id: 'mix-platter', name: 'Ekstra Mix Platter (Kentang, Karage & Dimsum)', price: 22000 },
 ];
 
 export const RICE_OPTIONS: RiceOption[] = [
@@ -121,32 +123,16 @@ export const RICE_OPTIONS: RiceOption[] = [
     id: 'nasi-putih',
     name: 'Nasi Putih Pulen Hangat',
     shortLabel: 'Nasi Putih',
-    tagline: 'Pulen Hangat · Gratis Bawaan Paket',
+    tagline: 'Pulen Hangat · Gratis Semua Paket',
     priceDelta: 0,
     priceLabel: 'Standar Rp 0',
     description:
-      'Nasi putih pulen hangat dari beras pilihan lokal yang disajikan segar lengkap dengan taburan bawang goreng dan lalapan mentimun-kemangi.',
+      'Seluruh pesanan ayam geprek maupun paket di Geprek Aja disajikan dengan nasi putih pulen hangat dari beras pilihan lokal, lengkap dengan taburan bawang goreng dan lalapan mentimun-kemangi segar.',
     imagePath: '/src/assets/images/nasi_putih_geprek_1795870096253.jpg',
     toppings: [
       'Nasi putih pulen porsi kenyang hangat',
       'Taburan bawang merah goreng renyah',
       'Lalapan irisan mentimun & daun kemangi segar',
-    ],
-  },
-  {
-    id: 'nasi-daun-jeruk',
-    name: 'Nasi Daun Jeruk Wangi',
-    shortLabel: 'Nasi Daun Jeruk',
-    tagline: 'Harum Daun Jeruk & Teri Krispi',
-    priceDelta: 3000,
-    priceLabel: '+Rp 3.000',
-    description:
-      'Nasi gurih berbumbu bawang putih tumis dengan irisan tipis daun jeruk segar aromatik, taburan kremes gurih, dan lalapan pelengkap.',
-    imagePath: '/src/assets/images/nasi_daun_jeruk_1795870096403.jpg',
-    toppings: [
-      'Nasi gurih tumisan irisan daun jeruk wangi',
-      'Taburan bawang goreng & kremes renyah',
-      'Lalapan mentimun segar & serundeng gurih',
     ],
   },
 ];
@@ -242,7 +228,25 @@ export const MENU_ITEMS: MenuItem[] = [
     defaultCutOptions: ['Dada', 'Paha Atas', 'Paha Bawah'],
   },
 
-  // Kategori Menu Paket (5)
+  // Kategori Menu Paket (6)
+  {
+    id: 'bundling-ayam-utuh',
+    name: 'Bundling Ayam Utuh 1 Ekor (4–5 Orang)',
+    category: 'paket',
+    categoryLabel: 'Menu Paket',
+    price: 115000,
+    shortSpec: '1 Ekor Ayam Utuh + 4 Nasi Putih + 4 Es Teh / Le Minerale',
+    description:
+      'Paket sharing ramean berisi 1 ekor ayam geprek krispi utuh bumbu pedas gurih (bisa utuh atau dipotong 8), 4 nasi putih hangat bungkus rapi, sambal ulek segar terpisah, lalapan mentimun, dan 4 minuman pilihan Es Teh Manis atau Le Minerale 600ml.',
+    featuredTag: 'Favorit Rombongan',
+    isSpicyCustomizable: true,
+    defaultCutOptions: [
+      'Ayam Utuh + Es Teh Manis',
+      'Ayam Utuh + Le Minerale',
+      'Ayam Utuh + Mix (2 Es Teh + 2 Le Minerale)',
+      'Potong 8 + Mix Minuman',
+    ],
+  },
   {
     id: 'paket-duo',
     name: 'Paket Duo Berdua',
@@ -392,6 +396,32 @@ export const MENU_ITEMS: MenuItem[] = [
       'Mie goreng kenyal tumis bumbu gurih dilengkapi topping ayam krispi suwir, telur ceplok, dan sambal ulek pilihan.',
     isSpicyCustomizable: true,
     defaultCutOptions: ['Mie Goreng Original', 'Mie Pedas Nyemek'],
+  },
+  {
+    id: 'kentang-goreng',
+    name: 'Kentang Goreng Krispi',
+    category: 'olahan',
+    categoryLabel: 'Olahan & Add-ons',
+    price: 14000,
+    shortSpec: 'French Fries Renyah + Saus Sambal & Keju',
+    description:
+      'Kentang goreng shoestring keemasan dengan taburan bumbu gurih ringan, lengkap dengan cocolan saus sambal dan saus keju creamy.',
+    featuredTag: 'Favorit Add-on',
+    isSpicyCustomizable: false,
+    defaultCutOptions: ['Original Gurih', 'Tabur Keju', 'Cocol Saus Pedas'],
+  },
+  {
+    id: 'mix-platter',
+    name: 'Mix Platter Sharing',
+    category: 'olahan',
+    categoryLabel: 'Olahan & Add-ons',
+    price: 28000,
+    shortSpec: 'Kentang + Karage + Dimsum + Kulit & Tahu Krispi',
+    description:
+      'Satu papan camilan lengkap untuk dinikmati bersama: kentang goreng, ayam karage, dimsum kukus, kulit ayam krispi, tahu krispi, plus 3 saus cocol.',
+    featuredTag: 'Pas Sharing',
+    isSpicyCustomizable: false,
+    defaultCutOptions: ['Original + 3 Saus Mix', 'Sambal Geprek Pisah'],
   },
 
   // Kategori Minuman (8)

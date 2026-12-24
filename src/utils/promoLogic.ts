@@ -26,9 +26,11 @@ export interface PromoBundle {
 export interface NasiBoxPackage {
   id: 'box-hemat' | 'box-spesial' | 'box-komplit';
   name: string;
+  shortLabel: string;
   basePrice: number;
   contents: string;
   includesDrinkByDefault: boolean;
+  imagePath: string;
 }
 
 export interface NasiBoxDrinkOption {
@@ -49,30 +51,30 @@ export interface NasiBoxEstimate {
 export const GALERI_HIGHLIGHTS: GaleriHighlight[] = [
   {
     id: 'krispi-harian',
-    kicker: 'Teknik Masak · Marinasi Rempah',
-    title: 'Kulit Renyah & Daging Juicy',
+    kicker: 'Signature Geprek Aja · Sambal Korek',
+    title: 'Ayam Geprek Krispi & Sambal Korek Segar',
     description:
-      'Setiap potong ayam digoreng dalam minyak bersih bersuhu terkontrol sesaat sebelum digeprek agar kerenyahan bertahan lama.',
-    imagePath: '/src/assets/images/galeri_dapur_krispi_1795591702434.jpg',
-    captionSpec: 'Renyah di Luar, Lembut di Dalam',
+      'Ayam goreng tepung keemasan yang digeprek hangat dengan sambal korek bawang merah-putih berkilau, nasi putih pulen, lalapan segar, dan es lemon tea.',
+    imagePath: '/src/assets/images/galeri_geprek_korek_estetik_1798088024796.jpg',
+    captionSpec: 'Renyah di Luar, Pedas Gurih Meresap',
   },
   {
     id: 'ulekan-cobek',
-    kicker: 'Sambal Ulek · Cabai Pilihan',
-    title: 'Diulek Langsung di Cobek Batu',
+    kicker: 'Varian Favorit · Mozza & Lombok Ijo',
+    title: 'Paduan Mozza Lumer & Lombok Ijo',
     description:
-      'Cabai rawit merah, cabai hijau, bawang putih, dan minyak panas diracik mendadak sesuai level pedas pilihan Anda dari 0 hingga 5.',
-    imagePath: '/src/assets/images/galeri_sambal_cobek_1795591701661.jpg',
-    captionSpec: 'Level 0–5 · Tanpa Pengawet',
+      'Nikmati dua ikon terlaris Geprek Aja: balutan keju mozzarella bakar yang gurih lembut dan sambal cabai hijau segar ulekan dadakan (Level 0–5).',
+    imagePath: '/src/assets/images/galeri_geprek_mozza_ijo_estetik_1798088025721.jpg',
+    captionSpec: 'Level 0–5 · Dibuat Fresh Saat Dipesan',
   },
   {
     id: 'nasi-box-acara',
-    kicker: 'Pesanan Rombongan · Wonogiri',
-    title: 'Kemasan Rapi untuk Segala Acara',
+    kicker: 'Box Acara & Sharing · Wonogiri',
+    title: 'Ayam Geprek Estetik dalam Box Rapi',
     description:
-      'Kemasan kraft food-grade higienis lengkap dengan nasi hangat, lalapan pilihan, sambal terpisah, dan pilihan minuman dingin.',
-    imagePath: '/src/assets/images/galeri_nasi_box_acara_1795591715531.jpg',
-    captionSpec: 'Kapasitas 15–500 Box/Hari',
+      'Kemasan kraft food-grade bersih dengan ayam geprek pilihan, nasi putih hangat, tahu krispi, lalapan segar, dan minuman dingin siap santap.',
+    imagePath: '/src/assets/images/galeri_geprek_box_estetik_1798088026916.jpg',
+    captionSpec: 'Kapasitas 4–500 Porsi · Siap Antar',
   },
 ];
 
@@ -116,10 +118,23 @@ export const PROMO_BUNDLES: PromoBundle[] = [
 ];
 
 export interface NasiBoxPackagingShowcase {
-  id: 'wadah-bungkus' | 'menu-geprek-box' | 'tumpeng-bundling';
+  id: 'wadah-bungkus' | 'menu-geprek-box' | 'bundling-party-box';
   label: string;
   title: string;
   description: string;
+  imagePath: string;
+}
+
+export interface EventBundlingCombo {
+  id: string;
+  linkedMenuId: string;
+  name: string;
+  paxCount: number;
+  occasion: string;
+  normalPrice: number;
+  bundlePrice: number;
+  includes: string[];
+  highlightNote: string;
   imagePath: string;
 }
 
@@ -135,18 +150,110 @@ export const NASI_BOX_PACKAGING_GALLERY: NasiBoxPackagingShowcase[] = [
   {
     id: 'menu-geprek-box',
     label: 'Isi & Penyajian Estetik',
-    title: 'Ayam Geprek Sambal Ulek & Nasi Bungkus Rapi',
+    title: 'Ayam Geprek Sambal Ulek & Nasi Putih Rapi',
     description:
       'Ayam geprek krispi, nasi putih hangat terbungkus kertas food-grade, tahu & lalapan segar dalam 1 kotak.',
     imagePath: '/src/assets/images/packaging_menu_geprekaja_1795956416526.jpg',
   },
   {
-    id: 'tumpeng-bundling',
-    label: 'Bundling Tumpeng & Box Rombongan',
-    title: 'Paket Tumpeng Mini & Box Acara Lengkap',
+    id: 'bundling-party-box',
+    label: 'Bundling Sharing & Event Rombongan',
+    title: 'Combo Ramean, Snack Platter & Minuman Segar',
     description:
-      'Sajian tumpeng nasi kuning ayam geprek dengan sambal korek & lombok ijo plus tumpukan box rombongan dan es lemon tea siap antar.',
-    imagePath: '/src/assets/images/nasi_box_tumpeng_acara_1798028250060.jpg',
+      'Konsep paket bundling praktis ala resto cepat saji: ayam geprek pilihan, nasi putih hangat, snack sharing, sambal terpisah, dan es teh atau es jeruk.',
+    imagePath: '/src/assets/images/bundling_party_combo_berempat_1798086702255.jpg',
+  },
+];
+
+export const EVENT_BUNDLING_COMBOS: EventBundlingCombo[] = [
+  {
+    id: 'bundling-ayam-utuh-4-5',
+    linkedMenuId: 'bundling-ayam-utuh',
+    name: 'Bundling Ayam Utuh 1 Ekor (4–5 Orang)',
+    paxCount: 5,
+    occasion: 'Makan Keluarga & Rombongan Kecil',
+    normalPrice: 138000,
+    bundlePrice: 115000,
+    includes: [
+      '1 Ekor Ayam Geprek Utuh Krispi (bisa utuh / potong 8)',
+      '4 Nasi Putih Hangat Bungkus Rapi',
+      'Sambal Ulek Cobek Terpisah (Level 0–5) & Lalapan Segar',
+      '4 Minuman Pilihan (Es Teh Manis / Le Minerale 600ml)',
+    ],
+    highlightNote: 'Paling favorit untuk makan bareng 4–5 orang — bebas pilih Es Teh atau Le Minerale.',
+    imagePath: '/src/assets/images/bundling_ayam_utuh_esteh_mineral_1798089375716.jpg',
+  },
+  {
+    id: 'combo-ramean-4',
+    linkedMenuId: 'geprek-pedas-nagih',
+    name: 'Combo Ramean 4 Orang',
+    paxCount: 4,
+    occasion: 'Nongkrong & Makan Keluarga Kecil',
+    normalPrice: 114000,
+    bundlePrice: 96000,
+    includes: [
+      '4 Ayam Geprek Pilihan (mix Lv. 0–5)',
+      '4 Nasi Putih Hangat Bungkus Rapi',
+      '1 Tray Kulit, Karage & Tahu Krispi Sharing',
+      '4 Cup Sambal Terpisah (Korek / Ijo / Matah)',
+      '4 Es Teh Manis atau Lemon Tea Dingin',
+    ],
+    highlightNote: 'Paling pas buat patungan berempat.',
+    imagePath: '/src/assets/images/bundling_party_combo_berempat_1798086702255.jpg',
+  },
+  {
+    id: 'combo-bukber-6',
+    linkedMenuId: 'geprek-mozza',
+    name: 'Combo Bukber & Kumpul 6 Orang',
+    paxCount: 6,
+    occasion: 'Bukber, Rapat Tim & Arisan',
+    normalPrice: 178000,
+    bundlePrice: 149000,
+    includes: [
+      '6 Ayam Geprek Mix (Original, Mozza, Matah)',
+      '6 Nasi Putih Hangat dalam Box Higienis',
+      '1 Porsi Dimsum Ayam (6 pcs) + 1 Karage Sharing',
+      '6 Cup Sambal Terpisah (bebas atur level)',
+      '6 Es Teh Manis, Lemon Tea, atau Es Jeruk',
+    ],
+    highlightNote: 'Lengkap lauk utama plus camilan meja.',
+    imagePath: '/src/assets/images/bundling_event_bucket_acara_1798086702762.jpg',
+  },
+  {
+    id: 'party-box-10',
+    linkedMenuId: 'paket-spesial',
+    name: 'Party Box Kantor & Kelas 10 Orang',
+    paxCount: 10,
+    occasion: 'Makan Siang Kantor, Kelas & Ulang Tahun',
+    normalPrice: 285000,
+    bundlePrice: 239000,
+    includes: [
+      '10 Box Ayam Geprek Pilihan (bebas mix varian)',
+      '10 Nasi Putih Hangat + Lalapan Segar',
+      '2 Porsi Ayam Karage + 2 Kulit Krispi Sharing',
+      'Gratis 2 Cup Sambal Ekstra (Lv. 1–5)',
+      '10 Le Minerale 600ml atau Es Teh Dingin',
+    ],
+    highlightNote: 'Siap dibagikan rapi untuk 1 tim atau 1 kelas.',
+    imagePath: '/src/assets/images/galeri_geprek_box_estetik_1798088026916.jpg',
+  },
+  {
+    id: 'event-mega-20',
+    linkedMenuId: 'paket-hemat',
+    name: 'Event Mega Combo 20 Orang',
+    paxCount: 20,
+    occasion: 'Gathering, Seminar, Pengajian & Komunitas',
+    normalPrice: 560000,
+    bundlePrice: 465000,
+    includes: [
+      '20 Box Ayam Geprek Mix (bisa request tanpa cabai)',
+      '20 Nasi Putih Hangat + Tahu Krispi di Tiap Box',
+      '4 Snack Sharing Platter (Karage, Dimsum, Kulit)',
+      'Gratis Alat Makan Kayu, Tisu & Sambal Terpisah',
+      '20 Minuman Segar (Lemon Tea / Es Jeruk / Air)',
+    ],
+    highlightNote: 'Harga paling hemat per orang untuk acara besar.',
+    imagePath: '/src/assets/images/packaging_menu_geprekaja_1795956416526.jpg',
   },
 ];
 
@@ -154,23 +261,29 @@ export const NASI_BOX_PACKAGES: NasiBoxPackage[] = [
   {
     id: 'box-hemat',
     name: 'Box Geprek Hemat',
+    shortLabel: 'Box Hemat',
     basePrice: 20000,
-    contents: 'Ayam Geprek Pedas Nagih / Lombok Ijo + Nasi Hangat + Sambal Cup + Lalapan',
+    contents: 'Ayam Geprek Pedas Nagih / Lombok Ijo + Nasi Putih + Sambal Cup + Lalapan',
     includesDrinkByDefault: false,
+    imagePath: '/src/assets/images/galeri_geprek_korek_estetik_1798088024796.jpg',
   },
   {
     id: 'box-spesial',
     name: 'Box Geprek Mozza / Matah',
+    shortLabel: 'Box Mozza',
     basePrice: 25000,
-    contents: 'Ayam Geprek Mozza atau Sambal Matah + Nasi Hangat + Tahu Krispi + Lalapan',
+    contents: 'Ayam Geprek Mozza atau Sambal Matah + Nasi Putih + Tahu Krispi + Lalapan',
     includesDrinkByDefault: false,
+    imagePath: '/src/assets/images/galeri_geprek_mozza_ijo_estetik_1798088025721.jpg',
   },
   {
     id: 'box-komplit',
     name: 'Box Komplit Acara + Minum',
+    shortLabel: 'Box Komplit',
     basePrice: 28000,
-    contents: 'Ayam Geprek Pilihan + Nasi + Kulit/Tahu Geprek + Le Minerale 600ml / Es Teh',
+    contents: 'Ayam Geprek Pilihan + Nasi Putih + Kulit/Tahu Geprek + Le Minerale 600ml / Es Teh',
     includesDrinkByDefault: true,
+    imagePath: '/src/assets/images/galeri_geprek_box_estetik_1798088026916.jpg',
   },
 ];
 
@@ -202,6 +315,47 @@ export function promoBundleToCartItem(bundle: PromoBundle): CartItem {
     addOnNames: [],
     note: 'Paket Promo Spesial',
   };
+}
+
+export function eventBundleToCartItem(combo: EventBundlingCombo): CartItem {
+  const summary = `${combo.paxCount} porsi · Mix sambal Lv. 0–5 & snack sharing`;
+  return {
+    cartKey: buildCartKey(
+      `event-bundle:${combo.id}`,
+      2,
+      summary,
+      [],
+      'Paket Bundling Event'
+    ),
+    menuId: combo.linkedMenuId,
+    name: combo.name,
+    basePrice: combo.normalPrice,
+    unitPrice: combo.bundlePrice,
+    quantity: 1,
+    spiceLevel: 2,
+    spiceLabel: 'Mix Level 0–5 (Sambal Terpisah)',
+    optionChoice: summary,
+    addOnIds: [],
+    addOnNames: [],
+    note: 'Paket Bundling Event Rombongan',
+  };
+}
+
+export function buildEventBundleWhatsAppUrl(combo: EventBundlingCombo): string {
+  const savings = combo.normalPrice - combo.bundlePrice;
+  const perPax = Math.round(combo.bundlePrice / combo.paxCount);
+  const lines = [
+    '*PESAN PAKET BUNDLING EVENT — GEPREK AJA WONOGIRI*',
+    `Paket: ${combo.name} (${combo.paxCount} orang)`,
+    `Harga Bundling: *${formatRupiah(combo.bundlePrice)}* (hemat ${formatRupiah(savings)} · ~${formatRupiah(perPax)}/orang)`,
+    'Isi Paket:',
+    ...combo.includes.map((item) => `- ${item}`),
+    '',
+    'Mohon konfirmasi jadwal penyiapan & pilihan level pedas. Terima kasih.',
+  ];
+  return `https://wa.me/${PLATFORM_LINKS.whatsappMain}?text=${encodeURIComponent(
+    lines.join('\n')
+  )}`;
 }
 
 export function calculateNasiBoxEstimate(

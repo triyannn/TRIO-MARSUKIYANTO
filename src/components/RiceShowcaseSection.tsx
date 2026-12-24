@@ -33,23 +33,19 @@ export const RiceShowcaseSection: React.FC<RiceShowcaseSectionProps> = ({
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="max-w-2xl space-y-1.5">
             <p className="text-xs font-semibold text-[#166534]">
-              Pilihan Nasi Saat Checkout · Disajikan Hangat &amp; Wangi
+              Standar Semua Paket · Disajikan Hangat &amp; Pulen
             </p>
             <h2
               id={isBeranda ? 'rice-heading-beranda' : 'rice-heading-menu'}
               className="font-display text-2xl sm:text-3xl font-extrabold text-[#1E1915] tracking-tight"
             >
-              Pilih{' '}
+              Semua Menu Disajikan dengan{' '}
               <span className="font-editorial italic text-[#EA580C]">
-                Nasi Putih
-              </span>{' '}
-              atau{' '}
-              <span className="font-editorial italic text-[#166534]">
-                Nasi Daun Jeruk
+                Nasi Putih Pulen
               </span>
             </h2>
             <p className="text-sm text-[#5B5149] leading-relaxed">
-              Setiap pesanan ayam geprek maupun paket bisa disesuaikan jenis nasinya saat checkout — lengkap dengan racikan taburan dan lalapan segar khas dapur Geprek Aja.
+              Setiap pesanan ayam geprek maupun paket di Geprek Aja menggunakan nasi putih hangat berkualitas, lengkap dengan taburan bawang goreng dan lalapan segar tanpa biaya tambahan.
             </p>
           </div>
 
@@ -65,66 +61,53 @@ export const RiceShowcaseSection: React.FC<RiceShowcaseSectionProps> = ({
           )}
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-6">
           {RICE_OPTIONS.map((rice) => {
             const isSelected = selectedRice === rice.id;
-            const isDaunJeruk = rice.id === 'nasi-daun-jeruk';
             return (
               <article
                 key={rice.id}
-                className={`group rounded-2xl overflow-hidden border transition-all flex flex-col justify-between hover:-translate-y-0.5 ${
-                  isSelected
-                    ? isDaunJeruk
-                      ? 'border-[#166534] bg-[#F7FCF9] shadow-[0_12px_28px_rgba(22,101,52,0.10)]'
-                      : 'border-[#EA580C] bg-[#FFFBF7] shadow-[0_12px_28px_rgba(234,88,12,0.09)]'
-                    : 'border-[#E8DFD1] bg-[#FAF7F2] hover:border-[#D97706] shadow-[0_4px_16px_rgba(30,25,21,0.03)]'
-                }`}
+                className="group rounded-2xl overflow-hidden border border-[#EA580C]/40 bg-[#FFFBF7] shadow-[0_10px_24px_rgba(234,88,12,0.07)] grid grid-cols-1 md:grid-cols-12"
               >
-                <div>
-                  <div className="aspect-[4/3] w-full overflow-hidden border-b border-[#E8DFD1] bg-[#F5EFE6] relative">
-                    <img
-                      src={rice.imagePath}
-                      alt={`${rice.name} — ${rice.tagline}`}
-                      width={720}
-                      height={540}
-                      loading="lazy"
-                      decoding="async"
-                      referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 py-3 text-white flex items-end justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-[11px] font-medium text-white/85">
-                          {isDaunJeruk ? 'Aromatik Gurih Spesial' : 'Klasik Hangat Favorit'}
-                        </p>
-                        <p className="font-display text-sm font-bold truncate">
-                          {rice.tagline}
-                        </p>
-                      </div>
-                      <span className="font-mono text-xs font-bold tabular-nums shrink-0 text-[#FDE68A]">
-                        {rice.priceLabel}
-                      </span>
+                <div className="md:col-span-5 aspect-[4/3] md:aspect-auto w-full overflow-hidden border-b md:border-b-0 md:border-r border-[#E8DFD1] bg-[#F5EFE6] relative">
+                  <img
+                    src={rice.imagePath}
+                    alt={`${rice.name} — ${rice.tagline}`}
+                    width={720}
+                    height={540}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 py-3 text-white flex items-end justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-medium text-white/85">
+                        Klasik Hangat Favorit
+                      </p>
+                      <p className="font-display text-sm font-bold truncate">
+                        {rice.tagline}
+                      </p>
                     </div>
+                    <span className="font-mono text-xs font-bold tabular-nums shrink-0 text-[#FDE68A]">
+                      {rice.priceLabel}
+                    </span>
                   </div>
+                </div>
 
-                  <div className="p-5 space-y-4">
+                <div className="md:col-span-7 p-5 sm:p-6 flex flex-col justify-between gap-5">
+                  <div className="space-y-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p
-                          className={`text-xs font-semibold ${
-                            isDaunJeruk ? 'text-[#166534]' : 'text-[#EA580C]'
-                          }`}
-                        >
-                          {isDaunJeruk
-                            ? 'Rekomendasi Upgrade Wangi'
-                            : 'Termasuk di Semua Paket Nasi'}
+                        <p className="text-xs font-semibold text-[#EA580C]">
+                          Termasuk di Semua Paket Nasi
                         </p>
-                        <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#1E1915] mt-0.5">
+                        <h3 className="font-display text-lg sm:text-2xl font-extrabold text-[#1E1915] mt-0.5">
                           {rice.name}
                         </h3>
                       </div>
-                      <span className="font-mono text-sm font-bold text-[#1E1915] tabular-nums shrink-0">
-                        {rice.priceDelta > 0 ? '+Rp 3.000' : 'Rp 0'}
+                      <span className="font-mono text-sm font-bold text-[#166534] tabular-nums shrink-0">
+                        Rp 0
                       </span>
                     </div>
 
@@ -135,9 +118,7 @@ export const RiceShowcaseSection: React.FC<RiceShowcaseSectionProps> = ({
                     <div className="pt-3 border-t border-[#E8DFD1] space-y-2">
                       <p className="text-xs font-bold text-[#1E1915] flex items-center gap-1.5">
                         <Sparkles
-                          className={`w-3.5 h-3.5 ${
-                            isDaunJeruk ? 'text-[#166534]' : 'text-[#EA580C]'
-                          }`}
+                          className="w-3.5 h-3.5 text-[#EA580C]"
                           aria-hidden="true"
                         />
                         <span>Isian &amp; Topping yang Didapat:</span>
@@ -146,11 +127,7 @@ export const RiceShowcaseSection: React.FC<RiceShowcaseSectionProps> = ({
                         {rice.toppings.map((topping) => (
                           <li key={topping} className="flex items-center gap-2">
                             <CheckCircle2
-                              className={`w-4 h-4 shrink-0 ${
-                                isDaunJeruk
-                                  ? 'text-[#166534]'
-                                  : 'text-[#EA580C]'
-                              }`}
+                              className="w-4 h-4 shrink-0 text-[#EA580C]"
                               aria-hidden="true"
                             />
                             <span>{topping}</span>
@@ -159,29 +136,15 @@ export const RiceShowcaseSection: React.FC<RiceShowcaseSectionProps> = ({
                       </ul>
                     </div>
                   </div>
-                </div>
 
-                <div className="px-5 pb-5 pt-2 flex items-center justify-between gap-3">
                   <button
                     type="button"
                     onClick={() => onSelectRice(rice.id)}
                     aria-pressed={isSelected}
-                    className={`w-full py-2.5 px-4 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-                      isSelected
-                        ? isDaunJeruk
-                          ? 'bg-[#166534] text-white'
-                          : 'bg-[#EA580C] text-white'
-                        : 'bg-white border border-[#E8DFD1] hover:border-[#1E1915] text-[#1E1915]'
-                    }`}
+                    className="w-full sm:w-auto sm:self-start py-2.5 px-5 rounded-xl text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-2 bg-[#EA580C] text-white cursor-pointer"
                   >
-                    {isSelected ? (
-                      <>
-                        <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
-                        <span>Dipilih untuk Checkout ({rice.shortLabel})</span>
-                      </>
-                    ) : (
-                      <span>Pilih {rice.shortLabel} untuk Checkout</span>
-                    )}
+                    <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>Standar Semua Pesanan ({rice.shortLabel})</span>
                   </button>
                 </div>
               </article>

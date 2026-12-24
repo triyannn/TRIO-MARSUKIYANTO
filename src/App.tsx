@@ -19,6 +19,7 @@ import {
   type MenuItem,
   type RiceOptionId,
 } from './data/menuData';
+import { getDishPhotoPath } from './data/dishPhotos';
 import {
   formatRupiah,
   type CartItem,
@@ -729,6 +730,65 @@ export default function App() {
                           </div>
                         ))}
                       </div>
+
+                      {(() => {
+                        const wholeChickenItem = MENU_ITEMS.find(
+                          (m) => m.id === 'bundling-ayam-utuh'
+                        );
+                        if (!wholeChickenItem) return null;
+                        const wholeChickenPhoto = getDishPhotoPath(
+                          wholeChickenItem.id
+                        );
+                        return (
+                          <div className="bg-white border border-[#EA580C]/45 rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 shadow-[0_8px_22px_rgba(234,88,12,0.08)]">
+                            <div className="md:col-span-5 aspect-[4/3] md:aspect-auto w-full overflow-hidden border-b md:border-b-0 md:border-r border-[#E8DFD1] bg-[#FAF7F2]">
+                              {wholeChickenPhoto && (
+                                <img
+                                  src={wholeChickenPhoto}
+                                  alt={wholeChickenItem.name}
+                                  width={720}
+                                  height={540}
+                                  loading="lazy"
+                                  decoding="async"
+                                  referrerPolicy="no-referrer"
+                                  className="w-full h-full object-cover"
+                                />
+                              )}
+                            </div>
+                            <div className="md:col-span-7 p-4 sm:p-5 flex flex-col justify-between gap-3">
+                              <div className="space-y-1.5">
+                                <p className="text-[11px] font-bold text-[#C81E1E]">
+                                  Favorit Rombongan · Hemat Rp 23.000 (~Rp 23.000/org)
+                                </p>
+                                <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#1E1915]">
+                                  {wholeChickenItem.name}
+                                </h3>
+                                <p className="text-xs sm:text-sm text-[#5B5149] leading-relaxed">
+                                  {wholeChickenItem.description}
+                                </p>
+                              </div>
+                              <div className="pt-3 border-t border-[#F5EFE6] flex flex-wrap items-center justify-between gap-3">
+                                <div>
+                                  <span className="block font-mono text-xs text-[#786B5E] line-through tabular-nums">
+                                    Rp 138.000
+                                  </span>
+                                  <span className="font-mono text-lg font-extrabold text-[#C81E1E] tabular-nums">
+                                    {formatRupiah(wholeChickenItem.price)}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setCustomizingItem(wholeChickenItem)}
+                                  className="inline-flex items-center gap-2 bg-[#C81E1E] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                                >
+                                  <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+                                  <span>Pilih Level &amp; Minuman</span>
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })()}
                     </section>
                   )}
 

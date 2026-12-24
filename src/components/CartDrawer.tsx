@@ -168,41 +168,22 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
               <fieldset>
                 <legend className="text-xs font-semibold text-[#5B5149] mb-2">
-                  Pilihan Nasi Pendamping
+                  Nasi Pendamping
                 </legend>
-                <div className="grid grid-cols-2 gap-2">
-                  {RICE_OPTIONS.map((rice) => {
-                    const active = riceOption === rice.id;
-                    return (
-                      <button
-                        key={rice.id}
-                        type="button"
-                        onClick={() => onChangeRiceOption(rice.id)}
-                        aria-pressed={active}
-                        className={`p-2 rounded-xl border text-left transition-colors flex items-center gap-2 cursor-pointer ${
-                          active
-                            ? 'border-[#166534] bg-[#ECFDF5]'
-                            : 'border-[#E8DFD1] bg-white hover:border-[#1E1915]'
-                        }`}
-                      >
-                        <img
-                          src={rice.imagePath}
-                          alt={rice.shortLabel}
-                          className="w-10 h-10 rounded-lg object-cover shrink-0 border border-[#E8DFD1]"
-                        />
-                        <div className="min-w-0">
-                          <span className="block text-xs font-bold text-[#1E1915] truncate">
-                            {rice.shortLabel}
-                          </span>
-                          <span className="block font-mono text-[11px] text-[#5B5149] tabular-nums">
-                            {rice.priceDelta > 0
-                              ? `+${formatRupiah(rice.priceDelta)}`
-                              : 'Gratis'}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
+                <div className="p-2.5 rounded-xl border border-[#166534]/40 bg-[#ECFDF5] flex items-center gap-2.5">
+                  <img
+                    src={selectedRiceObj.imagePath}
+                    alt={selectedRiceObj.shortLabel}
+                    className="w-10 h-10 rounded-lg object-cover shrink-0 border border-[#E8DFD1]"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <span className="block text-xs font-bold text-[#1E1915] truncate">
+                      {selectedRiceObj.name}
+                    </span>
+                    <span className="block font-mono text-[11px] text-[#166534] tabular-nums">
+                      Standar Gratis · Semua Paket
+                    </span>
+                  </div>
                 </div>
               </fieldset>
 
@@ -309,7 +290,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
               {riceUpgradeFee > 0 && (
                 <div className="flex justify-between text-[#166534]">
-                  <span>Upgrade Nasi Daun Jeruk</span>
+                  <span>Nasi Pendamping</span>
                   <span className="font-mono tabular-nums">
                     +{formatRupiah(riceUpgradeFee)}
                   </span>

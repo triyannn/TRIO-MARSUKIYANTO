@@ -22,7 +22,10 @@ export type DishVisualId =
   | 'lemon-tea'
   | 'es-jeruk'
   | 'es-milo'
-  | 'es-teh-tarik';
+  | 'es-teh-tarik'
+  | 'bundling-ayam-utuh'
+  | 'kentang-goreng'
+  | 'mix-platter';
 
 const SVG_HEADER =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" width="480" height="340">';
@@ -892,6 +895,44 @@ export function getDishSvgMarkup(dishId: string): string {
   <circle cx="294" cy="64" r="24" fill="#15803D"/>
   <circle cx="294" cy="64" r="18" fill="#BEF264"/>
   <line x1="264" y1="20" x2="236" y2="232" stroke="#D97706" stroke-width="6.5" stroke-linecap="round"/>
+</svg>`;
+
+    case 'bundling-ayam-utuh':
+      return `${SVG_HEADER}
+  <rect width="480" height="340" fill="#FAF7F2"/>
+  <ellipse cx="240" cy="180" rx="168" ry="102" fill="#E8DFD1"/>
+  <ellipse cx="240" cy="172" rx="160" ry="96" fill="#FFFFFF" stroke="#D6CCC2" stroke-width="3"/>
+  <ellipse cx="204" cy="166" rx="68" ry="44" fill="#D97706"/>
+  <ellipse cx="282" cy="176" rx="60" ry="40" fill="#B45309"/>
+  <ellipse cx="240" cy="158" rx="54" ry="28" fill="#DC2626"/>
+  <circle cx="118" cy="108" r="26" fill="#FFFFFF" stroke="#166534" stroke-width="3"/>
+  <circle cx="362" cy="108" r="26" fill="#FFFFFF" stroke="#166534" stroke-width="3"/>
+  <circle cx="118" cy="244" r="26" fill="#FFFFFF" stroke="#166534" stroke-width="3"/>
+  <circle cx="362" cy="244" r="26" fill="#FFFFFF" stroke="#166534" stroke-width="3"/>
+</svg>`;
+
+    case 'kentang-goreng':
+      return `${SVG_HEADER}
+  <rect width="480" height="340" fill="#FEF7EC"/>
+  <ellipse cx="220" cy="212" rx="116" ry="72" fill="#FFFFFF" stroke="#D6CCC2" stroke-width="3"/>
+  <rect x="164" y="110" width="16" height="106" rx="6" fill="#F59E0B" transform="rotate(-14 172 163)"/>
+  <rect x="194" y="96" width="16" height="118" rx="6" fill="#FBBF24" transform="rotate(-4 202 155)"/>
+  <rect x="224" y="102" width="16" height="112" rx="6" fill="#D97706" transform="rotate(8 232 158)"/>
+  <rect x="256" y="116" width="16" height="98" rx="6" fill="#F59E0B" transform="rotate(18 264 165)"/>
+  <circle cx="372" cy="222" r="32" fill="#DC2626" stroke="#FFFFFF" stroke-width="4"/>
+  <circle cx="372" cy="144" r="30" fill="#FACC15" stroke="#FFFFFF" stroke-width="4"/>
+</svg>`;
+
+    case 'mix-platter':
+      return `${SVG_HEADER}
+  <rect width="480" height="340" fill="#F8F3EC"/>
+  <rect x="52" y="64" width="376" height="214" rx="22" fill="#92400E" stroke="#78350F" stroke-width="4"/>
+  <rect x="74" y="88" width="106" height="162" rx="14" fill="#FBBF24"/>
+  <circle cx="242" cy="134" r="40" fill="#D97706"/>
+  <circle cx="242" cy="214" r="34" fill="#FDE68A" stroke="#F59E0B" stroke-width="3"/>
+  <rect x="304" y="92" width="96" height="72" rx="12" fill="#B45309"/>
+  <circle cx="332" cy="212" r="24" fill="#DC2626"/>
+  <circle cx="384" cy="212" r="24" fill="#FACC15"/>
 </svg>`;
 
     default:

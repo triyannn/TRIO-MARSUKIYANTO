@@ -27,6 +27,9 @@ export const DISH_PHOTO_PATHS: Record<string, string> = {
   'es-teh-tarik': '/src/assets/images/menu_es_teh_tarik_1795578692338.jpg',
   'es-kopi-gula-aren': '/src/assets/images/menu_es_kopi_susu_mbok_sri_1795870693952.jpg',
   'es-seger-mbok-sri': '/src/assets/images/menu_es_seger_mbok_sri_1795870694763.jpg',
+  'bundling-ayam-utuh': '/src/assets/images/bundling_ayam_utuh_esteh_mineral_1798089375716.jpg',
+  'kentang-goreng': '/src/assets/images/menu_kentang_goreng_estetik_1798088545377.jpg',
+  'mix-platter': '/src/assets/images/menu_mix_platter_estetik_1798088547250.jpg',
 };
 
 export function getDishPhotoPath(dishId: string): string | undefined {

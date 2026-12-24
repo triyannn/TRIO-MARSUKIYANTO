@@ -452,7 +452,7 @@ ${buildFloatingDock(activePage, images)}
   var activeFilter = 'all';
   var activeOutletId = OUTLETS[0].id;
   var activeRiceId = 'nasi-putih';
-  try{ var savedRice=localStorage.getItem(RICE_KEY); if(savedRice==='nasi-daun-jeruk'||savedRice==='nasi-putih')activeRiceId=savedRice; }catch(e){}
+  try{ localStorage.setItem(RICE_KEY,'nasi-putih'); }catch(e){}
   var modalState = null;
 
   function loadCart(){
@@ -973,13 +973,13 @@ function buildRiceShowcaseHtml(images: OfflineImageMap, isBeranda: boolean): str
     <div class="container">
       <div class="section-head">
         <div>
-          <p class="kicker">Pilihan Nasi Saat Checkout · Disajikan Hangat &amp; Wangi</p>
-          <h2>Pilih <span class="font-editorial">Nasi Putih</span> atau <span class="font-editorial" style="color:var(--green);">Nasi Daun Jeruk</span></h2>
-          <p class="lead">Tentukan pilihan nasimu saat checkout lengkap dengan racikan taburan dan lalapan segar khas Geprek Aja.</p>
+          <p class="kicker">Standar Semua Paket · Disajikan Hangat &amp; Pulen</p>
+          <h2>Semua Menu Disajikan dengan <span class="font-editorial">Nasi Putih Pulen</span></h2>
+          <p class="lead">Setiap pesanan ayam geprek maupun paket menggunakan nasi putih hangat lengkap dengan racikan taburan dan lalapan segar khas Geprek Aja.</p>
         </div>
         ${isBeranda ? '<a href="../menu/index.html" class="btn btn-green btn-sm">Pesan Menu Sekarang →</a>' : ''}
       </div>
-      <div class="grid-2">
+      <div class="grid-1" style="display:grid;grid-template-columns:1fr;gap:20px;">
         ${RICE_OPTIONS.map(
           (r) => `
         <article class="card">

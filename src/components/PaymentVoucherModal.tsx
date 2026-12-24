@@ -254,56 +254,28 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
 
               <fieldset>
                 <legend className="text-sm font-semibold text-[#1E1915] mb-2">
-                  Pilih Nasi Pendamping
+                  Nasi Pendamping
                 </legend>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  {RICE_OPTIONS.map((rice) => {
-                    const active = riceOption === rice.id;
-                    const isDaunJeruk = rice.id === 'nasi-daun-jeruk';
-                    return (
-                      <button
-                        key={rice.id}
-                        type="button"
-                        onClick={() => onChangeRiceOption(rice.id)}
-                        aria-pressed={active}
-                        className={`text-left p-2.5 rounded-xl border flex items-start gap-2.5 transition-colors cursor-pointer ${
-                          active
-                            ? isDaunJeruk
-                              ? 'border-[#166534] bg-[#ECFDF5]'
-                              : 'border-[#EA580C] bg-[#FFF7ED]'
-                            : 'border-[#E8DFD1] bg-white hover:border-[#D8CBB8]'
-                        }`}
-                      >
-                        <img
-                          src={rice.imagePath}
-                          alt={rice.name}
-                          referrerPolicy="no-referrer"
-                          className="w-11 h-11 rounded-lg object-cover shrink-0 border border-[#E8DFD1] mt-0.5"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-baseline justify-between gap-x-1.5 gap-y-0.5">
-                            <span className="text-xs font-bold text-[#1E1915] leading-tight">
-                              {rice.shortLabel}
-                            </span>
-                            <span
-                              className={`font-mono text-[11px] font-bold tabular-nums shrink-0 ${
-                                rice.priceDelta > 0
-                                  ? 'text-[#166534]'
-                                  : 'text-[#5B5149]'
-                              }`}
-                            >
-                              {rice.priceDelta > 0
-                                ? `+${formatRupiah(rice.priceDelta)}`
-                                : 'Gratis'}
-                            </span>
-                          </div>
-                          <p className="text-[11px] text-[#5B5149] line-clamp-2 mt-1 leading-snug">
-                            {rice.tagline}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
+                <div className="text-left p-2.5 rounded-xl border border-[#EA580C]/40 bg-[#FFF7ED] flex items-center gap-3">
+                  <img
+                    src={selectedRiceObj.imagePath}
+                    alt={selectedRiceObj.name}
+                    referrerPolicy="no-referrer"
+                    className="w-11 h-11 rounded-lg object-cover shrink-0 border border-[#E8DFD1]"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+                      <span className="text-xs font-bold text-[#1E1915]">
+                        {selectedRiceObj.name}
+                      </span>
+                      <span className="font-mono text-[11px] font-bold text-[#166534] tabular-nums shrink-0">
+                        Standar Gratis
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-[#5B5149] mt-0.5 leading-snug">
+                      {selectedRiceObj.tagline}
+                    </p>
+                  </div>
                 </div>
               </fieldset>
 

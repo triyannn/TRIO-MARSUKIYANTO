@@ -892,7 +892,7 @@ export const ContactUsSection: React.FC = () => {
                 htmlFor="cs-nasikotak-note"
                 className="block text-xs font-bold text-[#1E1915]"
               >
-                Kebutuhan Nasi Kotak / Tumpeng Acara (Opsional)
+                Kebutuhan Nasi Kotak / Paket Bundling Acara (Opsional)
               </label>
               <textarea
                 id="cs-nasikotak-note"

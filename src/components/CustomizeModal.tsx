@@ -197,7 +197,11 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({
           {(item.defaultCutOptions || item.drinkTempOptions) && (
             <fieldset>
               <legend className="text-sm font-semibold text-[#1E1915] mb-2">
-                {item.defaultCutOptions ? 'Pilih Potongan Ayam' : 'Pilih Penyajian Minuman'}
+                {item.defaultCutOptions
+                  ? item.category === 'olahan' || item.id === 'bundling-ayam-utuh'
+                    ? 'Pilih Varian / Penyajian'
+                    : 'Pilih Potongan Ayam'
+                  : 'Pilih Penyajian Minuman'}
               </legend>
               <div className="flex flex-wrap gap-2">
                 {(item.defaultCutOptions ?? item.drinkTempOptions ?? []).map(
