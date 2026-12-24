@@ -26,7 +26,7 @@ const FacilityImage: React.FC<{ facility: OutletFacility }> = ({ facility }) => 
       decoding="async"
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
-      className="w-full h-full object-cover block transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+      className="w-full h-full object-cover block transition-transform duration-300 ease-out group-hover:scale-[1.03]"
     />
   );
 };
@@ -81,7 +81,7 @@ export const FacilitiesSection: React.FC<FacilitiesSectionProps> = ({
           {OUTLET_FACILITIES.map((facility) => (
             <article
               key={facility.id}
-              className="group bg-[#FAF7F2] border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-1 rounded-3xl overflow-hidden flex flex-col justify-between shadow-[0_6px_22px_rgba(30,25,21,0.04)] hover:shadow-[0_14px_32px_rgba(30,25,21,0.08)] transition-all"
+              className="group bg-[#FAF7F2] border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-3xl overflow-hidden flex flex-col justify-between shadow-[0_6px_22px_rgba(30,25,21,0.04)] hover:shadow-[0_14px_32px_rgba(30,25,21,0.08)] transition-[transform,border-color,box-shadow] duration-200 ease-out"
             >
               <div>
                 <div className="aspect-[16/10] w-full border-b border-[#E8DFD1] bg-[#F5EFE6] relative overflow-hidden">

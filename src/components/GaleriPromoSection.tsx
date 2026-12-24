@@ -112,7 +112,7 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
             {GALERI_HIGHLIGHTS.map((item) => (
               <article
                 key={item.id}
-                className="group bg-[#FAF7F2] border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.07)] transition-all"
+                className="group bg-[#FAF7F2] border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.07)] transition-[transform,border-color,box-shadow] duration-200 ease-out"
               >
                 <div className="aspect-[4/3] w-full overflow-hidden border-b border-[#E8DFD1] bg-[#F5EFE6]">
                   <img
@@ -123,7 +123,7 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
                     loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                   />
                 </div>
                 <div className="p-5 space-y-2 flex-1 flex flex-col justify-between">
@@ -184,7 +184,7 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
             {PROMO_BUNDLES.map((bundle) => (
               <article
                 key={bundle.id}
-                className="group bg-white border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.08)] transition-all"
+                className="group bg-white border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.08)] transition-[transform,border-color,box-shadow] duration-200 ease-out"
               >
                 <div>
                   <div className="aspect-[4/3] w-full overflow-hidden border-b border-[#E8DFD1] bg-[#F5EFE6]">
@@ -196,7 +196,7 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                     />
                   </div>
                   <div className="p-5 space-y-2">
@@ -280,7 +280,7 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                     />
                   </div>
                   <figcaption className="p-4 space-y-1 flex-1">
@@ -326,7 +326,7 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
                   return (
                     <article
                       key={combo.id}
-                      className={`group bg-white border hover:border-[#C81E1E]/60 rounded-2xl overflow-hidden shadow-[0_4px_14px_rgba(30,25,21,0.04)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.08)] transition-all ${
+                      className={`group bg-white border hover:border-[#C81E1E]/60 rounded-2xl overflow-hidden shadow-[0_4px_14px_rgba(30,25,21,0.04)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.08)] transition-[transform,border-color,box-shadow] duration-200 ease-out ${
                         isFeatured
                           ? 'md:col-span-2 md:grid md:grid-cols-12 border-[#EA580C]/45'
                           : 'flex flex-col h-full border-[#E8DFD1]'
@@ -347,7 +347,7 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
                           loading="lazy"
                           decoding="async"
                           referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                          className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
                         />
                       </div>
 
@@ -487,7 +487,7 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
                   key={selectedPkg.id}
                   src={selectedPkg.imagePath}
                   alt={`${selectedPkg.name} — Ayam Geprek khas Geprek Aja`}
-                  className="w-full h-full object-cover transition-all duration-300 ease-out"
+                  className="w-full h-full object-cover transition-opacity duration-200 ease-out"
                 />
               </div>
               <div className="md:col-span-7 p-6 sm:p-8 flex flex-col justify-center gap-3">
@@ -521,7 +521,7 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
                         type="button"
                         aria-pressed={active}
                         onClick={() => setSelectedPkgId(pkg.id)}
-                        className={`flex items-center gap-2.5 text-left rounded-xl p-1.5 pr-3 border transition-all cursor-pointer ${
+                        className={`flex items-center gap-2.5 text-left rounded-xl p-1.5 pr-3 border transition-[border-color,background-color,box-shadow] duration-150 ease-out cursor-pointer ${
                           active
                             ? 'bg-white border-[#C81E1E] ring-2 ring-[#C81E1E]/15 shadow-sm'
                             : 'bg-white/80 border-[#E8DFD1] hover:border-[#1E1915] hover:bg-white'

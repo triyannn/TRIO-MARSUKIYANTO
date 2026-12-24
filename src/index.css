@@ -74,23 +74,24 @@
 }
 
 .animate-mascot-float {
-  animation: mascotFloat 3.6s ease-in-out infinite;
-  will-change: transform;
+  animation: mascotFloat 4s ease-in-out infinite;
 }
 
 .animate-mascot-shadow {
-  animation: mascotShadowPulse 3.6s ease-in-out infinite;
-  will-change: transform, opacity;
+  animation: mascotShadowPulse 4s ease-in-out infinite;
 }
 
 .animate-promo-shimmer {
-  animation: promoShimmer 4.2s ease-in-out infinite;
-  will-change: transform;
+  animation: promoShimmer 4.6s ease-in-out infinite;
 }
 
 .animate-spin-slow {
-  animation: spinSlow 28s linear infinite;
-  will-change: transform;
+  animation: spinSlow 36s linear infinite;
+}
+
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
 }
 
 @media (prefers-reduced-motion: reduce) {

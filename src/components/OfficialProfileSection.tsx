@@ -120,7 +120,7 @@ export const OfficialProfileSection: React.FC = () => {
               return (
                 <div
                   key={pillar.title}
-                  className={`bg-white border border-[#E8DFD1] ${pillar.borderHover} hover:-translate-y-0.5 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4 transition-all shadow-[0_4px_14px_rgba(30,25,21,0.03)] hover:shadow-[0_10px_24px_rgba(30,25,21,0.06)]`}
+                  className={`bg-white border border-[#E8DFD1] ${pillar.borderHover} hover:-translate-y-0.5 rounded-2xl p-4 sm:p-5 flex items-start gap-3.5 sm:gap-4 transition-[transform,border-color,box-shadow] duration-200 ease-out shadow-[0_4px_14px_rgba(30,25,21,0.03)] hover:shadow-[0_10px_24px_rgba(30,25,21,0.06)]`}
                 >
                   <div className={`p-2.5 rounded-xl border ${pillar.bgAccent} shrink-0`}>
                     <Icon className={`w-5 h-5 ${pillar.color}`} aria-hidden="true" />
@@ -161,7 +161,7 @@ export const OfficialProfileSection: React.FC = () => {
               return (
                 <div
                   key={step.num}
-                  className="bg-[#FAF7F2] hover:bg-white hover:-translate-y-0.5 border border-[#E8DFD1] hover:border-[#D97706] rounded-2xl p-4 space-y-2.5 transition-all"
+                  className="bg-[#FAF7F2] hover:bg-white hover:-translate-y-0.5 border border-[#E8DFD1] hover:border-[#D97706] rounded-2xl p-4 space-y-2.5 transition-[transform,background-color,border-color] duration-200 ease-out"
                 >
                   <div className="flex items-center justify-between">
                     <span

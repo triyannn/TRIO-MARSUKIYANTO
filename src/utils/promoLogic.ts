@@ -69,12 +69,12 @@ export const GALERI_HIGHLIGHTS: GaleriHighlight[] = [
   },
   {
     id: 'nasi-box-acara',
-    kicker: 'Box Acara & Sharing · Wonogiri',
-    title: 'Ayam Geprek Estetik dalam Box Rapi',
+    kicker: 'Sajian Piring Estetik · Dine-In Hangat',
+    title: 'Ayam Geprek Sambal Ulek di Piring Keramik',
     description:
-      'Kemasan kraft food-grade bersih dengan ayam geprek pilihan, nasi putih hangat, tahu krispi, lalapan segar, dan minuman dingin siap santap.',
-    imagePath: '/src/assets/images/galeri_geprek_box_estetik_1798088026916.jpg',
-    captionSpec: 'Kapasitas 4–500 Porsi · Siap Antar',
+      'Setiap sajian dine-in ditata rapi di piring keramik hangat lengkap nasi putih pulen bawang goreng, tahu krispi, lalapan segar, dan es lemon tea dingin.',
+    imagePath: '/src/assets/images/galeri_geprek_piring_estetik_1798122436147.jpg',
+    captionSpec: 'Siap Santap di Tempat · Juga Tersedia Box Acara',
   },
 ];
 
@@ -181,7 +181,7 @@ export const EVENT_BUNDLING_COMBOS: EventBundlingCombo[] = [
       '4 Minuman Pilihan (Es Teh Manis / Le Minerale 600ml)',
     ],
     highlightNote: 'Paling favorit untuk makan bareng 4–5 orang — bebas pilih Es Teh atau Le Minerale.',
-    imagePath: '/src/assets/images/bundling_ayam_utuh_esteh_mineral_1798089375716.jpg',
+    imagePath: '/src/assets/images/bundling_ayam_utuh_estetik_plated_1798123384186.jpg',
   },
   {
     id: 'combo-ramean-4',

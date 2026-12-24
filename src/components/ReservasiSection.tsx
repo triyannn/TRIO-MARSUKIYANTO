@@ -139,7 +139,7 @@ export const ReservasiSection: React.FC<ReservasiSectionProps> = ({
               &amp; Acara Outlet
             </h1>
             <p className="text-sm sm:text-base text-[#5B5149] leading-relaxed">
-              Lihat suasana ruangan outlet kami terlebih dahulu melalui cuplikan Room Tour, lalu amankan meja di cabang Wonogiri Kota, Selogiri, atau Baturetno lengkap dengan kursi makan anak, sofa AC, hingga gabungan meja rombongan.
+              Lihat suasana ruangan outlet kami terlebih dahulu melalui video Room Tour, lalu amankan meja di cabang Wonogiri Kota, Selogiri, atau Baturetno lengkap dengan kursi makan anak, sofa AC, hingga gabungan meja rombongan.
             </p>
           </div>
 
@@ -154,7 +154,7 @@ export const ReservasiSection: React.FC<ReservasiSectionProps> = ({
           </button>
         </div>
 
-        {/* Interactive 6-Spot Room Tour Sebelum Formulir */}
+        {/* Video Room Tour Sebelum Formulir */}
         <RoomTourShowcase onSelectBookingArea={handleSelectBookingArea} />
 
         {/* Full-Width 100% Reservation Form */}

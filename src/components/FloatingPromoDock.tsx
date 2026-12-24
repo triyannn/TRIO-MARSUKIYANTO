@@ -181,7 +181,7 @@ export const FloatingPromoDock: React.FC<FloatingPromoDockProps> = ({
                 <button
                   type="button"
                   onClick={onGoPromo}
-                  className="group relative overflow-hidden w-full text-left bg-gradient-to-r from-[#C81E1E] to-[#EA580C] hover:from-[#B91C1C] hover:to-[#C2410C] hover:-translate-y-0.5 active:scale-[0.98] text-white rounded-2xl p-3 shadow-[0_10px_22px_rgba(200,30,30,0.22)] transition-all cursor-pointer flex items-center gap-3"
+                  className="group relative overflow-hidden w-full text-left bg-gradient-to-r from-[#C81E1E] to-[#EA580C] hover:from-[#B91C1C] hover:to-[#C2410C] hover:-translate-y-0.5 active:scale-[0.98] text-white rounded-2xl p-3 shadow-[0_10px_22px_rgba(200,30,30,0.22)] transition-[transform,opacity,background-color] duration-150 ease-out cursor-pointer flex items-center gap-3"
                 >
                   <span className="relative w-10 h-10 rounded-xl bg-white/18 inline-flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                     <Flame className="w-5 h-5 text-white" aria-hidden="true" />
@@ -203,7 +203,7 @@ export const FloatingPromoDock: React.FC<FloatingPromoDockProps> = ({
                 <button
                   type="button"
                   onClick={onGoNasiBox}
-                  className="group w-full text-left bg-white hover:bg-[#ECFDF5] hover:-translate-y-0.5 active:scale-[0.98] border border-[#E8DFD1] hover:border-[#166534] rounded-2xl p-3 shadow-xs transition-all cursor-pointer flex items-center gap-3"
+                  className="group w-full text-left bg-white hover:bg-[#ECFDF5] hover:-translate-y-0.5 active:scale-[0.98] border border-[#E8DFD1] hover:border-[#166534] rounded-2xl p-3 shadow-xs transition-[transform,border-color,background-color] duration-150 ease-out cursor-pointer flex items-center gap-3"
                 >
                   <span className="w-10 h-10 rounded-xl bg-[#166534] text-white inline-flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                     <Package className="w-5 h-5" aria-hidden="true" />

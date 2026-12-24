@@ -118,7 +118,7 @@ export const Header: React.FC<HeaderProps> = ({
             type="button"
             onClick={onOpenCart}
             aria-label={`Buka keranjang pesanan, ${cartCount} item`}
-            className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#C81E1E] hover:bg-[#991B1B] active:scale-[0.97] text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-4 py-2 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer shadow-[0_4px_12px_rgba(200,30,30,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C81E1E]"
+            className="inline-flex items-center gap-1.5 sm:gap-2 bg-[#C81E1E] hover:bg-[#991B1B] active:scale-[0.97] text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-4 py-2 rounded-xl transition-[transform,background-color] duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer shadow-[0_4px_12px_rgba(200,30,30,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C81E1E]"
           >
             <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>Keranjang</span>

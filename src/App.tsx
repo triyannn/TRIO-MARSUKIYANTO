@@ -191,12 +191,17 @@ export default function App() {
     }
   };
 
+  const isWholeChickenBannerVisible = filter === 'all' || filter === 'paket';
+
   const filteredMenu = useMemo(
     () =>
-      MENU_ITEMS.filter(
-        (item) => filter === 'all' || item.category === filter
-      ),
-    [filter]
+      MENU_ITEMS.filter((item) => {
+        if (isWholeChickenBannerVisible && item.id === 'bundling-ayam-utuh') {
+          return false;
+        }
+        return filter === 'all' || item.category === filter;
+      }),
+    [filter, isWholeChickenBannerVisible]
   );
 
   const featuredMenuPreview = useMemo(
@@ -268,7 +273,7 @@ export default function App() {
   const renderMenuCard = (item: MenuItem, idx = 0) => (
     <article
       key={item.id}
-      className="group bg-white border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.08)] transition-all"
+      className="group bg-white border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.08)] transition-[transform,border-color,box-shadow] duration-200 ease-out"
     >
       <div>
         <div className="aspect-[4/3] w-full border-b border-[#E8DFD1] bg-[#F5EFE6] relative overflow-hidden">
@@ -276,7 +281,7 @@ export default function App() {
             dishId={item.id}
             alt={item.name}
             priority={idx < 3}
-            className="transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+            className="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
           />
         </div>
 
@@ -310,7 +315,7 @@ export default function App() {
         <button
           type="button"
           onClick={() => setCustomizingItem(item)}
-          className="inline-flex items-center gap-1.5 bg-[#1E1915] hover:bg-[#C81E1E] active:scale-[0.97] text-white text-xs font-semibold px-3.5 sm:px-4 py-2.5 rounded-xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-1.5 bg-[#1E1915] hover:bg-[#C81E1E] active:scale-[0.97] text-white text-xs font-semibold px-3.5 sm:px-4 py-2.5 rounded-xl transition-[transform,background-color] duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer"
         >
           <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
           <span>
@@ -354,10 +359,10 @@ export default function App() {
           {activePage === 'beranda' && (
             <motion.div
               key="page-beranda"
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
             >
               <section id="beranda" className="py-10 sm:py-14 bg-white border-b border-[#E8DFD1]">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
@@ -414,7 +419,7 @@ export default function App() {
                                   role="tab"
                                   aria-selected={selected}
                                   onClick={() => setPreviewSpiceLevel(lvl.level)}
-                                  className={`py-1.5 px-2 rounded-xl text-xs font-mono font-bold border transition-all cursor-pointer ${
+                                  className={`py-1.5 px-2 rounded-xl text-xs font-mono font-bold border transition-[transform,background-color,border-color,color] duration-150 ease-out cursor-pointer ${
                                     selected
                                       ? `${activeColor} shadow-xs scale-[1.03]`
                                       : 'bg-white text-[#5B5149] border-[#E8DFD1] hover:border-[#1E1915] hover:text-[#1E1915]'
@@ -547,21 +552,27 @@ export default function App() {
                   </div>
                 </section>
 
-                <FacilitiesSection
-                  onNavigateContact={() => navigateTo('reservasi')}
-                />
+                <div className="cv-auto">
+                  <FacilitiesSection
+                    onNavigateContact={() => navigateTo('reservasi')}
+                  />
+                </div>
 
-                <CustomerTrustSection
-                  onGoToContact={() => navigateTo('contact')}
-                  onGoToMenu={() => navigateTo('menu', 'all')}
-                />
+                <div className="cv-auto">
+                  <CustomerTrustSection
+                    onGoToContact={() => navigateTo('contact')}
+                    onGoToMenu={() => navigateTo('menu', 'all')}
+                  />
+                </div>
 
                 {/* Plugin Lokasi Ringkas di bagian bawah Beranda */}
-                <HomeLocationPlugin
-                  selectedOutletId={selectedOutletId}
-                  onSelectOutlet={setSelectedOutletId}
-                  onOpenFullLocation={() => navigateTo('reservasi')}
-                />
+                <div className="cv-auto">
+                  <HomeLocationPlugin
+                    selectedOutletId={selectedOutletId}
+                    onSelectOutlet={setSelectedOutletId}
+                    onOpenFullLocation={() => navigateTo('reservasi')}
+                  />
+                </div>
               </motion.div>
             )}
 
@@ -571,10 +582,10 @@ export default function App() {
                 key="page-menu"
                 id="menu"
                 aria-labelledby="menu-heading"
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
                 className="py-10 sm:py-14"
               >
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
@@ -658,7 +669,7 @@ export default function App() {
                   </div>
 
                   {/* Promo Hemat Hari Ini on Menu Page */}
-                  {(filter === 'all' || filter === 'paket') && (
+                  {isWholeChickenBannerVisible && (
                     <section
                       aria-labelledby="menu-promo-hemat-heading"
                       className="bg-gradient-to-br from-[#FFF7ED] via-white to-[#FEF2F2] border border-[#FED7AA] rounded-2xl p-4 sm:p-6 space-y-4"
@@ -693,7 +704,7 @@ export default function App() {
                         {PROMO_BUNDLES.map((bundle) => (
                           <div
                             key={bundle.id}
-                            className="h-full bg-white border border-[#E8DFD1] hover:border-[#EA580C] hover:-translate-y-0.5 rounded-xl p-4 flex flex-col justify-between gap-3 transition-all"
+                            className="h-full bg-white border border-[#E8DFD1] hover:border-[#EA580C] hover:-translate-y-0.5 rounded-xl p-4 flex flex-col justify-between gap-3 transition-[transform,border-color] duration-200 ease-out"
                           >
                             <div className="space-y-1 flex-1">
                               <p className="text-[11px] font-bold text-[#EA580C]">
@@ -883,10 +894,10 @@ export default function App() {
             {activePage === 'promo' && (
               <motion.div
                 key="page-promo"
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
               >
                 <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-sm text-[#5B5149]">Memuat galeri &amp; promo...</div>}>
                   <GaleriPromoSection
@@ -902,10 +913,10 @@ export default function App() {
             {activePage === 'reservasi' && (
               <motion.div
                 key="page-reservasi"
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
               >
                 <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-sm text-[#5B5149]">Memuat halaman reservasi...</div>}>
                   <ReservasiSection
@@ -921,10 +932,10 @@ export default function App() {
             {activePage === 'contact' && (
               <motion.div
                 key="page-contact"
-                initial={{ opacity: 0, y: 8 }}
+                initial={{ opacity: 0, y: 5 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -6 }}
-                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
               >
                 <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-sm text-[#5B5149]">Memuat layanan pelanggan...</div>}>
                   <ContactUsSection />
