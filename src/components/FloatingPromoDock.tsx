@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowUpRight,
@@ -21,6 +21,8 @@ const MASCOT_CALLOUTS = [
   'Tap aku buat lihat kejutan!',
 ];
 
+const AUTO_CLOSE_MS = 3500;
+
 export const FloatingPromoDock: React.FC<FloatingPromoDockProps> = ({
   visible,
   onGoPromo,
@@ -29,6 +31,16 @@ export const FloatingPromoDock: React.FC<FloatingPromoDockProps> = ({
   const [collapsed, setCollapsed] = useState(false);
   const [calloutIdx, setCalloutIdx] = useState(0);
   const [hopCount, setHopCount] = useState(0);
+  const hasAutoClosedRef = useRef(false);
+
+  useEffect(() => {
+    if (!visible || collapsed || hasAutoClosedRef.current) return;
+    const autoCloseTimer = window.setTimeout(() => {
+      hasAutoClosedRef.current = true;
+      setCollapsed(true);
+    }, AUTO_CLOSE_MS);
+    return () => window.clearTimeout(autoCloseTimer);
+  }, [visible, collapsed]);
 
   useEffect(() => {
     if (!visible) return;
@@ -93,7 +105,7 @@ export const FloatingPromoDock: React.FC<FloatingPromoDockProps> = ({
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 16, scale: 0.94 }}
               transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-[224px] bg-gradient-to-b from-[#FFFDF9] via-[#FFF9F2] to-[#FFF2E2] border-2 border-[#FDBA74]/85 rounded-3xl p-3 pt-[68px] shadow-[0_18px_38px_rgba(30,25,21,0.16)]"
+              className="relative w-[208px] bg-gradient-to-b from-[#FFFDF9] via-[#FFF9F2] to-[#FFF2E2] border-2 border-[#FDBA74]/85 rounded-3xl p-2.5 pt-[60px] shadow-[0_18px_38px_rgba(30,25,21,0.16)]"
             >
               {/* Minimize Button */}
               <button

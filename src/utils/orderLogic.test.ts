@@ -21,20 +21,25 @@ import {
   generatePaymentRef,
 } from './qrisBuilder';
 import {
+  buildCombinedCustomerServiceWaMessage,
   buildComplaintEvidenceFilename,
   buildCustomerServiceWaMessage,
   buildCustomerServiceWaUrl,
   COMPLAINT_RESOLUTION_OPTIONS,
+  detectFilledCsTopics,
   generateCsTicketCode,
   MAX_COMPLAINT_PHOTOS,
   SERVICE_COMPLAINT_GROUPS,
   SERVICE_ISSUE_OPTIONS,
   validateComplaintPhotoFiles,
+  validateCustomerEmail,
+  validateCustomerName,
+  validateCustomerPhone,
   validateFeedbackPayload,
 } from './feedbackLogic';
 import { calculateEvidenceCollageLayout } from './complaintMedia';
 import { DISH_PHOTO_PATHS } from '../data/dishPhotos';
-import { OUTLET_FACILITIES } from '../data/facilityData';
+import { OUTLET_FACILITIES, ROOM_TOUR_SPOTS } from '../data/facilityData';
 import {
   MENU_ITEMS,
   OUTLETS,
@@ -247,24 +252,26 @@ test('buildWhatsAppOrderUrl encodes order details cleanly for 083821846574', () 
   assert.match(decoded, /Nasi Daun Jeruk/);
 });
 
-test('buildGitHubStaticFiles produces connected multi-page HTML/CSS/JS, unique dish SVGs, Outfit typography, and zero WordPress files', async () => {
+test('buildGitHubStaticFiles produces assets/, packages/, pages/ structure with root index.html & README.md and no lokasi.html', async () => {
   const ghFiles = buildGitHubStaticFiles();
   const ghPaths = ghFiles.map((f) => f.path);
   for (const requiredGh of [
     'geprek-aja-github/index.html',
-    'geprek-aja-github/menu.html',
-    'geprek-aja-github/lokasi.html',
-    'geprek-aja-github/mitra.html',
-    'geprek-aja-github/voucher.html',
+    'geprek-aja-github/README.md',
     'geprek-aja-github/assets/css/geprek-style.css',
     'geprek-aja-github/assets/js/geprek-order.js',
-    'geprek-aja-github/.github/workflows/deploy-pages.yml',
-    'geprek-aja-github/package.json',
-    'geprek-aja-github/.gitignore',
-    'geprek-aja-github/README.md',
+    'geprek-aja-github/packages/package.json',
+    'geprek-aja-github/packages/menu-data.json',
+    'geprek-aja-github/packages/spice-levels.json',
+    'geprek-aja-github/packages/addons.json',
+    'geprek-aja-github/packages/outlets.json',
+    'geprek-aja-github/pages/menu.html',
+    'geprek-aja-github/pages/mitra.html',
+    'geprek-aja-github/pages/voucher.html',
   ]) {
     assert.ok(ghPaths.includes(requiredGh), `Missing GH file: ${requiredGh}`);
   }
+  assert.equal(ghPaths.some((p) => p.includes('lokasi.html')), false);
 
   for (const file of ghFiles) {
     assert.equal(
@@ -275,11 +282,12 @@ test('buildGitHubStaticFiles produces connected multi-page HTML/CSS/JS, unique d
   }
 
   const indexHtml = ghFiles.find((f) => f.path === 'geprek-aja-github/index.html');
-  assert.ok(indexHtml && indexHtml.content.includes('href="menu.html"'));
-  assert.ok(indexHtml && indexHtml.content.includes('href="lokasi.html"'));
-  assert.ok(indexHtml && indexHtml.content.includes('href="mitra.html"'));
-  assert.ok(indexHtml && indexHtml.content.includes('href="voucher.html"'));
+  assert.ok(indexHtml && indexHtml.content.includes('href="pages/menu.html"'));
+  assert.ok(indexHtml && indexHtml.content.includes('href="pages/mitra.html"'));
+  assert.ok(indexHtml && indexHtml.content.includes('href="pages/voucher.html"'));
+  assert.equal(indexHtml?.content.includes('lokasi.html'), false);
   assert.ok(indexHtml && indexHtml.content.includes('Bricolage+Grotesque'));
+  assert.ok(indexHtml && indexHtml.content.includes('2027'));
 
   const cssFile = ghFiles.find((f) => f.path === 'geprek-aja-github/assets/css/geprek-style.css');
   assert.ok(cssFile && cssFile.content.includes('--ga-bg: #FAF7F2'));
@@ -351,6 +359,15 @@ test('OUTLET_FACILITIES includes kids dining area and 3 curated unique facility 
   assert.equal(imgPaths.size, 3);
   for (const fac of OUTLET_FACILITIES) {
     assert.ok(fac.imagePath.endsWith('.jpg'), `Facility image must be .jpg: ${fac.id}`);
+  }
+
+  assert.equal(ROOM_TOUR_SPOTS.length, 6);
+  const tourImgPaths = new Set(ROOM_TOUR_SPOTS.map((s) => s.imagePath));
+  assert.equal(tourImgPaths.size, 6);
+  for (const spot of ROOM_TOUR_SPOTS) {
+    assert.ok(spot.imagePath.endsWith('.jpg'), `Room tour image must be .jpg: ${spot.id}`);
+    assert.ok(spot.highlights.length >= 3);
+    assert.ok(spot.capacityLabel.length > 0);
   }
 });
 
@@ -509,7 +526,7 @@ test('promoLogic provides gallery highlights, promo cart bundles, and tiered Nas
     assert.ok(g.imagePath.endsWith('.jpg'));
   }
 
-  assert.equal(NASI_BOX_PACKAGING_GALLERY.length, 2);
+  assert.equal(NASI_BOX_PACKAGING_GALLERY.length, 3);
   assert.ok(NASI_BOX_PACKAGING_GALLERY.every((p) => /\.(jpe?g|png|webp)$/i.test(p.imagePath)));
 
   assert.equal(PROMO_BUNDLES.length, 3);
@@ -548,7 +565,7 @@ test('promoLogic provides gallery highlights, promo cart bundles, and tiered Nas
   assert.match(decodeURIComponent(boxWa), /NASI BOX ACARA/);
 });
 
-test('buildOfflinePages produces 6 self-contained offline index.html pages with relative folder links', () => {
+test('buildOfflinePages produces 5 self-contained offline index.html pages without lokasi', () => {
   const pages = buildOfflinePages({
     logo: 'data:image/png;base64,AAA',
     mascotWaving: 'data:image/jpeg;base64,BBB',
@@ -557,7 +574,7 @@ test('buildOfflinePages produces 6 self-contained offline index.html pages with 
     'menu:geprek-mozza': 'data:image/jpeg;base64,CCC',
   });
 
-  assert.equal(pages.length, 6);
+  assert.equal(pages.length, 5);
   assert.deepEqual(
     pages.map((p) => p.relativePath),
     [
@@ -565,7 +582,6 @@ test('buildOfflinePages produces 6 self-contained offline index.html pages with 
       'menu/index.html',
       'promo/index.html',
       'reservasi/index.html',
-      'lokasi/index.html',
       'contact/index.html',
     ]
   );
@@ -580,12 +596,13 @@ test('buildOfflinePages produces 6 self-contained offline index.html pages with 
     assert.ok(page.html.includes('../menu/index.html'));
     assert.ok(page.html.includes('../promo/index.html'));
     assert.ok(page.html.includes('../reservasi/index.html'));
-    assert.ok(page.html.includes('../lokasi/index.html'));
+    assert.equal(page.html.includes('../lokasi/index.html'), false);
     assert.ok(page.html.includes('../contact/index.html'));
     assert.equal(page.html.includes('../pesanan/index.html'), false);
     assert.equal(page.html.includes('Cek Pesanan'), false);
     assert.equal(/Dapur Resmi Wonogiri/i.test(page.html), false);
     assert.equal(/Ayam Segar Harian/i.test(page.html), false);
+    assert.ok(page.html.includes('2027'));
   }
 
   const berandaPage = pages.find((p) => p.pageId === 'beranda')!;
@@ -685,7 +702,7 @@ test('reservationLogic validates table bookings and builds WhatsApp URL cleanly'
   assert.match(decoded, /6 orang/);
 });
 
-test('manualBookBuilder builds a 15-page book with Front/Back covers, dedicated Author page before Daftar Isi, no Salam Pembuka/Penutup, 1 annotated shot per guide page, product tables, and reference table', () => {
+test('manualBookBuilder builds a 20-page book with Front/Back covers, dedicated Author page before Daftar Isi, full 27-menu + rice photo gallery, 11 annotated guide shots, and reference table', () => {
   assert.equal(MANUAL_BOOK_AUTHOR.name, 'TRIO MARSUKIYANTO');
   assert.equal(MANUAL_BOOK_AUTHOR.nim, '062502035');
   assert.equal(MANUAL_BOOK_AUTHOR.university, 'UNIVERSITAS SUGENG HARTONO');
@@ -693,21 +710,33 @@ test('manualBookBuilder builds a 15-page book with Front/Back covers, dedicated 
     MANUAL_BOOK_AUTHOR.prodiFakultas,
     'DIGITAL BUSINESS FAKULTAS HUKUM BISNIS DAN TEKNOLOGI'
   );
-  assert.equal(MANUAL_BOOK_AUTHOR.copyright, 'Copyright Universitas Sugeng Hartono @ 2026');
-  assert.equal(MANUAL_BOOK_CHAPTERS.length, 15);
+  assert.equal(MANUAL_BOOK_AUTHOR.copyright, 'Copyright Universitas Sugeng Hartono @ 2027');
+  assert.equal(MANUAL_BOOK_CHAPTERS.length, 20);
   assert.equal(MANUAL_BOOK_CHAPTERS[1].title, 'Identitas Penulis & Program Studi');
   assert.equal(MANUAL_BOOK_CHAPTERS[2].title, 'Daftar Isi Buku Panduan');
+  assert.equal(MANUAL_BOOK_CHAPTERS[6].title, 'Galeri Visual 27 Menu Lengkap & Pilihan Nasi');
+
+  const menuGalleryPhotos = MENU_ITEMS.map((item) => ({
+    id: item.id,
+    name: item.name,
+    category: item.category,
+    price: item.price,
+    dataUri: `data:image/jpeg;base64,PHOTO_${item.id}`,
+  }));
 
   const html = buildManualBookHtml({
     logoDataUri: 'data:image/png;base64,LOGO_GEPREK_AJA',
     ushLogoDataUri: 'data:image/png;base64,LOGO_USH',
     shotBerandaDataUri: 'data:image/png;base64,SHOT_BERANDA',
+    shotBerandaVideoDataUri: 'data:image/png;base64,SHOT_BERANDA_VIDEO',
     shotMenuDataUri: 'data:image/png;base64,SHOT_MENU',
+    shotQuickOrderDataUri: 'data:image/png;base64,SHOT_QUICK_ORDER',
     shotQrisDataUri: 'data:image/png;base64,SHOT_QRIS',
-    shotPromoDataUri: 'data:image/png;base64,SHOT_PROMO',
-    shotNasiBoxDataUri: 'data:image/png;base64,SHOT_NASIBOX',
-    shotReservasiDataUri: 'data:image/png;base64,SHOT_RESERVASI',
-    shotLokasiDataUri: 'data:image/png;base64,SHOT_LOKASI',
+    shotPromoVideoDataUri: 'data:image/png;base64,SHOT_PROMO_VIDEO',
+    shotNasiBoxGalleryDataUri: 'data:image/png;base64,SHOT_NASIBOX_GALLERY',
+    shotNasiBoxFormDataUri: 'data:image/png;base64,SHOT_NASIBOX_FORM',
+    shotReservasiRoomTourDataUri: 'data:image/png;base64,SHOT_RESERVASI_ROOMTOUR',
+    shotReservasiFormDataUri: 'data:image/png;base64,SHOT_RESERVASI_FORM',
     shotContactDataUri: 'data:image/png;base64,SHOT_CONTACT',
     coverTabletDataUri: 'data:image/png;base64,COVER_TABLET',
     coverMobileDataUri: 'data:image/png;base64,COVER_MOBILE',
@@ -716,6 +745,9 @@ test('manualBookBuilder builds a 15-page book with Front/Back covers, dedicated 
     catOlahanDataUri: 'data:image/jpeg;base64,CAT_OLAHAN',
     catMinumanDataUri: 'data:image/jpeg;base64,CAT_MINUMAN',
     catNasiBoxDataUri: 'data:image/jpeg;base64,CAT_NASIBOX',
+    nasiPutihDataUri: 'data:image/jpeg;base64,NASI_PUTIH',
+    nasiDaunJerukDataUri: 'data:image/jpeg;base64,NASI_DAUN_JERUK',
+    menuGalleryPhotos,
   });
 
   assert.match(html, /MANUAL<br \/>BOOK/);
@@ -730,10 +762,12 @@ test('manualBookBuilder builds a 15-page book with Front/Back covers, dedicated 
   assert.match(html, /TRIO MARSUKIYANTO/);
   assert.match(html, /062502035/);
   assert.match(html, /UNIVERSITAS SUGENG HARTONO/);
-  assert.match(html, /Copyright Universitas Sugeng Hartono @ 2026/);
-  assert.match(html, /https:\/\/trio-marsukiyanto\.vercel\.app\//);
+  assert.match(html, /Copyright Universitas Sugeng Hartono @ 2027/);
+  assert.match(html, /https:\/\/geprek-aja-wonogiri\.vercel\.app\//);
+  assert.doesNotMatch(html, /trio-marsukiyanto\.vercel\.app/i);
   assert.match(html, /1FemowrQ7ZESHorhAOgNO5mW-PtqMbLmz/);
   assert.match(html, /https:\/\/github\.com\/triyannn\/TRIO-MARSUKIYANTO/);
+  assert.match(html, /https:\/\/geprekbensu\.com\//);
   assert.doesNotMatch(html, /lynk\.id/i);
   assert.doesNotMatch(html, /Salam Pembuka/i);
   assert.doesNotMatch(html, /Salam Penutup/i);
@@ -755,17 +789,70 @@ test('manualBookBuilder builds a 15-page book with Front/Back covers, dedicated 
   assert.match(html, /Foto Produk/);
   assert.match(html, /CAT_AYAM/);
   assert.match(html, /CAT_NASIBOX/);
+  assert.match(html, /NASI_PUTIH/);
+  assert.match(html, /NASI_DAUN_JERUK/);
+  assert.match(html, /PHOTO_geprek-mozza/);
+  assert.match(html, /PHOTO_es-seger-mbok-sri/);
   assert.match(html, /Rp22\.000/);
   assert.match(html, /Rp15\.000/);
   assert.match(html, /Rp5\.000/);
-  assert.match(html, /Kirim Komplain Teks ke WhatsApp CS/);
   assert.match(html, /Keterangan Gambar/);
   assert.match(html, /marker-end="url\(#red-arrow-tip\)"/);
   assert.match(html, /BUKU PANDUAN WEBSITE GEPREK AJA/);
   const pageMatches = html.match(/class="book-page/g) ?? [];
-  assert.equal(pageMatches.length, 15);
+  assert.equal(pageMatches.length, 20);
   const annotatedShots = html.match(/class="shot-frame"/g) ?? [];
-  assert.equal(annotatedShots.length, 8);
+  assert.equal(annotatedShots.length, 11);
+  const galleryCards = html.match(/class="mp-card/g) ?? [];
+  assert.equal(galleryCards.length, 29);
+});
+
+test('Contact Us identity validators and multi-topic optional CS message builder', () => {
+  assert.equal(validateCustomerName('Budi Santoso, S.Kom.'), null);
+  assert.equal(validateCustomerName("Siti A'isyah"), null);
+  assert.ok(validateCustomerName('Budi 123')?.includes('tanpa angka'));
+  assert.ok(validateCustomerName('')?.includes('wajib'));
+
+  assert.equal(validateCustomerPhone('083821846574'), null);
+  assert.ok(validateCustomerPhone('0812-3456')?.includes('angka'));
+  assert.ok(validateCustomerPhone('0812abc')?.includes('angka'));
+  assert.ok(validateCustomerPhone('08123')?.includes('minimal 9'));
+
+  assert.equal(validateCustomerEmail(''), null);
+  assert.equal(validateCustomerEmail('pelanggan@geprekaja.id'), null);
+  assert.ok(validateCustomerEmail('bukan-email')?.includes('tidak valid'));
+
+  const payload = {
+    customerName: 'Rina Sari',
+    customerEmail: 'rina@contoh.id',
+    customerPhone: '081234567890',
+    outletName: 'Outlet Wonogiri Kota (Pusat)',
+    rating: 4,
+    complaintProducts: ['Ayam Geprek Mozza'],
+    complaintIssues: [],
+    complaintNote: 'Keju kurang meleleh.',
+    menuQuestionNote: '',
+    suggestionNote: 'Mohon tambah kipas di area teras.',
+    nasiKotakNote: 'Butuh 60 box untuk Jumat jam 11.30.',
+  };
+  const topics = detectFilledCsTopics(payload);
+  assert.deepEqual(topics, [
+    'Kritik & Keluhan',
+    'Saran & Masukan',
+    'Pesan Nasi Kotak / Acara',
+  ]);
+  const msg = buildCombinedCustomerServiceWaMessage({
+    ...payload,
+    ticketCode: 'CS-1223-0042',
+    submittedAt: '2027-01-10T04:00:00.000Z',
+    filledTopics: topics,
+  });
+  assert.match(msg, /CS-1223-0042/);
+  assert.match(msg, /Topik Terkirim \(3\)/);
+  assert.match(msg, /Keju kurang meleleh/);
+  assert.match(msg, /Mohon tambah kipas/);
+  assert.match(msg, /Butuh 60 box/);
+  assert.doesNotMatch(msg, /Tanya Menu & Pesanan/);
 });
 
 test('HD_SHOWCASE_VIDEO and GALERI_SHOWCASE_VIDEO provide two distinct 1280x720 HD MP4 videos with unique posters and valid menu dishes', () => {

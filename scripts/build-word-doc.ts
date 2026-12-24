@@ -471,7 +471,7 @@ function buildDocumentXml(): string {
           tc({
             content:
               p(r('PROGRAM STUDI / TAHUN', { bold: true, color: C.muted, size: 13, letterSpacing: 10 }), { spaceAfter: 18, line: 200 }) +
-              p(r('Digital Business · 2026', { bold: true, color: C.ink, size: 17 }), { line: 220 }),
+              p(r('Digital Business · 2027', { bold: true, color: C.ink, size: 17 }), { line: 220 }),
             width: 2480,
             fill: C.cream,
             marTop: 80,
@@ -578,42 +578,46 @@ function buildDocumentXml(): string {
         cells: [
           tc({
             content:
-              p(r('PELAJAR & MAHASISWA', { bold: true, color: C.crimson, size: 14 }), { spaceAfter: 30, line: 200 }) +
-              p(r('Harga ramah kantong dengan Paket Pelajar Rp 15.000 (KTM/Kartu Pelajar), Wi-Fi gratis, dan pembayaran non-tunai praktis.', { color: C.body, size: 16 }), { line: 235 }),
+              p(r('PELAJAR & MAHASISWA', { bold: true, color: C.crimson, size: 14 }), { spaceAfter: 14, line: 200 }) +
+              p(r('Usia: 15–23 tahun', { bold: true, color: C.crimsonDark, size: 13.5, font: 'Consolas' }), { spaceAfter: 24, line: 190 }) +
+              p(r('Harga ramah kantong dengan Paket Pelajar Rp 15.000 (KTM/Kartu Pelajar), Wi-Fi gratis, dan pembayaran non-tunai praktis.', { color: C.body, size: 15.5 }), { line: 230 }),
             width: 2340,
             fill: C.crimsonTint,
             vAlign: 'top',
-            marTop: 80, marBottom: 80, marLeft: 100, marRight: 90,
+            marTop: 75, marBottom: 75, marLeft: 100, marRight: 90,
             borders: { top: { color: C.crimson, sz: 10 }, left: { color: C.borderLight, sz: 4 }, bottom: { color: C.borderLight, sz: 4 }, right: { color: C.borderLight, sz: 4 } },
           }),
           tc({
             content:
-              p(r('KELUARGA & ANAK', { bold: true, color: C.green, size: 14 }), { spaceAfter: 30, line: 200 }) +
-              p(r('Menyediakan menu Level 0 tanpa cabai, Ayam Karage tanpa tulang, Dimsum, kursi makan balita (high chair), dan reservasi meja.', { color: C.body, size: 16 }), { line: 235 }),
+              p(r('KELUARGA & ANAK', { bold: true, color: C.green, size: 14 }), { spaceAfter: 14, line: 200 }) +
+              p(r('Usia: 5–12 & 26–45 th', { bold: true, color: C.green, size: 13.5, font: 'Consolas' }), { spaceAfter: 24, line: 190 }) +
+              p(r('Menyediakan menu Level 0 tanpa cabai, Ayam Karage tanpa tulang, Dimsum, kursi makan balita (high chair), dan reservasi meja.', { color: C.body, size: 15.5 }), { line: 230 }),
             width: 2340,
             fill: C.greenTint,
             vAlign: 'top',
-            marTop: 80, marBottom: 80, marLeft: 100, marRight: 90,
+            marTop: 75, marBottom: 75, marLeft: 100, marRight: 90,
             borders: { top: { color: C.green, sz: 10 }, left: { color: C.borderLight, sz: 4 }, bottom: { color: C.borderLight, sz: 4 }, right: { color: C.borderLight, sz: 4 } },
           }),
           tc({
             content:
-              p(r('PEKERJA & UMKM', { bold: true, color: C.amber, size: 14 }), { spaceAfter: 30, line: 200 }) +
-              p(r('Melayani pesan-ambil cepat (takeaway web 10–12 menit) saat jam makan siang serta pilihan Nasi Daun Jeruk Wangi.', { color: C.body, size: 16 }), { line: 235 }),
+              p(r('PEKERJA & UMKM', { bold: true, color: C.amber, size: 14 }), { spaceAfter: 14, line: 200 }) +
+              p(r('Usia: 22–50 tahun', { bold: true, color: C.amber, size: 13.5, font: 'Consolas' }), { spaceAfter: 24, line: 190 }) +
+              p(r('Melayani pesan-ambil cepat (takeaway web 10–12 menit) saat jam makan siang serta pilihan Nasi Daun Jeruk Wangi.', { color: C.body, size: 15.5 }), { line: 230 }),
             width: 2340,
             fill: C.amberTint,
             vAlign: 'top',
-            marTop: 80, marBottom: 80, marLeft: 100, marRight: 90,
+            marTop: 75, marBottom: 75, marLeft: 100, marRight: 90,
             borders: { top: { color: C.amber, sz: 10 }, left: { color: C.borderLight, sz: 4 }, bottom: { color: C.borderLight, sz: 4 }, right: { color: C.borderLight, sz: 4 } },
           }),
           tc({
             content:
-              p(r('PANITIA & INSTANSI', { bold: true, color: C.navy, size: 14 }), { spaceAfter: 30, line: 200 }) +
-              p(r('Katering Nasi Box 10–500 kotak untuk rapat, pengajian, atau acara sekolah lengkap diskon otomatis dan booking rombongan.', { color: C.body, size: 16 }), { line: 235 }),
+              p(r('PANITIA & INSTANSI', { bold: true, color: C.navy, size: 14 }), { spaceAfter: 14, line: 200 }) +
+              p(r('Usia: 20–55+ tahun', { bold: true, color: C.navy, size: 13.5, font: 'Consolas' }), { spaceAfter: 24, line: 190 }) +
+              p(r('Katering Nasi Box 10–500 kotak untuk rapat, pengajian, atau acara sekolah lengkap diskon otomatis dan booking rombongan.', { color: C.body, size: 15.5 }), { line: 230 }),
             width: 2340,
             fill: 'F3F6FB',
             vAlign: 'top',
-            marTop: 80, marBottom: 80, marLeft: 100, marRight: 90,
+            marTop: 75, marBottom: 75, marLeft: 100, marRight: 90,
             borders: { top: { color: C.navy, sz: 10 }, left: { color: C.borderLight, sz: 4 }, bottom: { color: C.borderLight, sz: 4 }, right: { color: C.borderLight, sz: 4 } },
           }),
         ],
@@ -756,7 +760,7 @@ function buildDocumentXml(): string {
     { insideHOnly: true, borderColor: C.border }
   );
 
-  // 4. System Type — 6 routes table
+  // 4. System Type — 5 routes table
   const systemRoutesTable = table(
     [1860, 2100, 5400],
     [
@@ -770,11 +774,10 @@ function buildDocumentXml(): string {
       },
       ...[
         { route: '#/beranda', mod: 'Beranda (Home)', desc: 'Profil utama Geprek Aja, navigasi cepat, keunggulan outlet, galeri fasilitas keluarga, dan sorotan menu unggulan.' },
-        { route: '#/menu', mod: 'Katalog & Checkout', desc: 'Filter 4 kategori 27 menu, pemilihan level pedas 0–5, potongan ayam, opsi nasi, add-on, keranjang belanja, promo bundling, dan modal checkout.' },
-        { route: '#/promo', mod: 'Galeri, Video & Nasi Box', desc: '2 video HD sajian kuliner, galeri dapur, paket bundling hemat, dan kalkulator estimasi katering Nasi Box (10–500 kotak) diskon otomatis.' },
-        { route: '#/reservasi', mod: 'Reservasi Meja Online', desc: 'Formulir pemesanan meja dine-in (1–60 tamu) lengkap pilihan cabang, tanggal, jam, kursi anak, bebas DP <10 orang, dan kode tiket RSV-*.' },
-        { route: '#/lokasi', mod: 'Peta Satelit 3 Cabang', desc: 'Integrasi Google Maps Satelit untuk 3 outlet Wonogiri beserta jam buka, fasilitas, estimasi waktu siap, dan tombol rute navigasi.' },
-        { route: '#/contact', mod: 'Contact Us & Komplain', desc: 'Pusat layanan pelanggan berbasis formulir komplain teks bertiket CS-MMDD-XXXX (kategori layanan, centang masalah, solusi) ke WhatsApp CS resmi.' },
+        { route: '#/menu', mod: 'Katalog & Pesan Cepat', desc: 'Filter 4 kategori 27 menu, level pedas 0–5, potongan ayam, opsi nasi, add-on, form Pesan Cepat, keranjang belanja, promo bundling, dan modal checkout QRIS.' },
+        { route: '#/promo', mod: 'Galeri, Video & Nasi Box', desc: '2 video HD sajian kuliner, galeri dapur, paket bundling/tumpeng acara, dan kalkulator estimasi katering Nasi Box (10–500 kotak) diskon otomatis.' },
+        { route: '#/reservasi', mod: 'Room Tour & Reservasi', desc: 'Cuplikan suasana outlet (Room Tour) sebelum formulir pemesanan meja dine-in & acara (1–60 tamu) lengkap kursi anak, bebas DP <10 orang, dan kode RSV-*.' },
+        { route: '#/contact', mod: 'Contact Us & CS Opsional', desc: 'Pusat layanan pelanggan berbasis form opsional 4 topik (Komplain Resto, Tanya Menu, Saran Layanan, Nasi Kotak) dengan validasi identitas & kirim gabungan ke WhatsApp CS.' },
       ].map((rt, idx) => {
         const bg = idx % 2 === 1 ? 'F4F6FA' : C.white;
         return {
@@ -890,6 +893,7 @@ function buildDocumentXml(): string {
         { lbl: 'Website Live (Vercel)', val: MANUAL_BOOK_AUTHOR.vercelUrl, isLink: true },
         { lbl: 'Repository Kode (GitHub)', val: MANUAL_BOOK_AUTHOR.githubUrl, isLink: true },
         { lbl: 'Arsip Manual Book (Drive)', val: MANUAL_BOOK_AUTHOR.googleDriveUrl, isLink: true },
+        { lbl: 'Referensi (Geprek Bensu)', val: MANUAL_BOOK_AUTHOR.geprekBensuUrl, isLink: true },
         { lbl: 'WhatsApp & Sosial Media', val: `WhatsApp Resmi ${MANUAL_BOOK_AUTHOR.whatsappDisplay}  ·  Instagram ${MANUAL_BOOK_AUTHOR.instagram}  ·  TikTok ${MANUAL_BOOK_AUTHOR.tiktok}`, isLink: false },
       ].map((rf, idx) => {
         const bg = idx % 2 === 1 ? C.cream : C.white;
@@ -937,7 +941,7 @@ function buildDocumentXml(): string {
           }),
           tc({
             content:
-              p(r('Wonogiri, 2026', { color: C.muted, size: 15 }), { align: 'right', spaceAfter: 18, line: 200 }) +
+              p(r('Wonogiri, 2027', { color: C.muted, size: 15 }), { align: 'right', spaceAfter: 18, line: 200 }) +
               p(r('Disusun oleh,', { italic: true, color: C.muted, size: 15 }), { align: 'right', spaceAfter: 240, line: 200 }) +
               p(r(MANUAL_BOOK_AUTHOR.name, { bold: true, color: C.ink, size: 17.5, underline: true }), { align: 'right', spaceAfter: 14, line: 215 }) +
               p(r(`NIM ${MANUAL_BOOK_AUTHOR.nim}`, { bold: true, color: C.crimson, size: 15.5, font: 'Consolas' }), { align: 'right', line: 205 }),
@@ -1211,7 +1215,7 @@ function buildFooter(isFirst: boolean): string {
                 borders: { top: { color: C.border, sz: 4 } },
               }),
               tc({
-                content: p(r('Universitas Sugeng Hartono · 2026', { color: C.muted, size: 14.5 }), { align: 'right', line: 200 }),
+                content: p(r('Universitas Sugeng Hartono · 2027', { color: C.muted, size: 14.5 }), { align: 'right', line: 200 }),
                 width: 3600,
                 marTop: 55, marBottom: 15, marLeft: 0, marRight: 0,
                 borders: { top: { color: C.border, sz: 4 } },

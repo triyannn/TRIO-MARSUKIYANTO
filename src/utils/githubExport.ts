@@ -33,7 +33,7 @@ async function fetchAssetBytes(assetPath: string): Promise<Uint8Array | null> {
   }
 }
 
-function buildSharedHead(title: string, description: string): string {
+function buildSharedHead(title: string, description: string, basePrefix = ''): string {
   return `<!doctype html>
 <html lang="id">
 <head>
@@ -44,30 +44,34 @@ function buildSharedHead(title: string, description: string): string {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/geprek-style.css" />
+  <link rel="stylesheet" href="${basePrefix}assets/css/geprek-style.css" />
 </head>
-<body class="ga-body">`;
+<body class="ga-body" data-base="${basePrefix}">`;
 }
 
 function buildSharedHeader(
-  activePage: 'beranda' | 'menu' | 'lokasi' | 'mitra' | 'voucher'
+  activePage: 'beranda' | 'menu' | 'mitra' | 'voucher',
+  basePrefix = ''
 ): string {
   const linkCls = (id: string) =>
     activePage === id ? ' class="ga-nav-link is-active"' : ' class="ga-nav-link"';
+  const homeHref = `${basePrefix}index.html`;
+  const menuHref = `${basePrefix}pages/menu.html`;
+  const mitraHref = `${basePrefix}pages/mitra.html`;
+  const voucherHref = `${basePrefix}pages/voucher.html`;
   return `
   <header class="ga-header">
     <div class="ga-accent-bar"></div>
     <div class="ga-container ga-header-inner">
-      <a class="ga-brand" href="index.html">
-        <img src="assets/img/logo-ayam-geprek-aja.png" alt="Logo Ayam Ceria Geprek Aja" class="ga-brand-logo" />
+      <a class="ga-brand" href="${homeHref}">
+        <img src="${basePrefix}assets/img/logo-ayam-geprek-aja.png" alt="Logo Ayam Ceria Geprek Aja" class="ga-brand-logo" />
         <span>Geprek <strong>Aja</strong></span>
       </a>
-      <nav class="ga-nav" aria-label="Navigasi 5 Halaman Utama">
-        <a href="index.html"${linkCls('beranda')}>Beranda</a>
-        <a href="menu.html"${linkCls('menu')}>Menu</a>
-        <a href="lokasi.html"${linkCls('lokasi')}>Lokasi</a>
-        <a href="mitra.html"${linkCls('mitra')}>Open Mitra</a>
-        <a href="voucher.html"${linkCls('voucher')}>Voucher &amp; Kode</a>
+      <nav class="ga-nav" aria-label="Navigasi Halaman Utama">
+        <a href="${homeHref}"${linkCls('beranda')}>Beranda</a>
+        <a href="${menuHref}"${linkCls('menu')}>Menu</a>
+        <a href="${mitraHref}"${linkCls('mitra')}>Open Mitra</a>
+        <a href="${voucherHref}"${linkCls('voucher')}>Voucher &amp; Kode</a>
       </nav>
       <div class="ga-header-actions">
         <button type="button" id="ga-open-cart" class="ga-btn-primary">
@@ -77,16 +81,19 @@ function buildSharedHeader(
       </div>
     </div>
     <nav id="ga-mobile-nav" class="ga-mobile-nav" hidden aria-label="Navigasi Seluler">
-      <a href="index.html">Beranda</a>
-      <a href="menu.html">Menu &amp; Paket</a>
-      <a href="lokasi.html">Lokasi Wonogiri</a>
-      <a href="mitra.html">Open Mitra</a>
-      <a href="voucher.html">Voucher &amp; Kode</a>
+      <a href="${homeHref}">Beranda</a>
+      <a href="${menuHref}">Menu &amp; Paket</a>
+      <a href="${mitraHref}">Open Mitra</a>
+      <a href="${voucherHref}">Voucher &amp; Kode</a>
     </nav>
   </header>`;
 }
 
-function buildSharedCartAndFooter(): string {
+function buildSharedCartAndFooter(basePrefix = ''): string {
+  const homeHref = `${basePrefix}index.html`;
+  const menuHref = `${basePrefix}pages/menu.html`;
+  const mitraHref = `${basePrefix}pages/mitra.html`;
+  const voucherHref = `${basePrefix}pages/voucher.html`;
   return `
   <div id="ga-customize-modal" class="ga-modal" hidden>
     <div class="ga-modal-panel">
@@ -148,14 +155,13 @@ function buildSharedCartAndFooter(): string {
   <footer class="ga-footer">
     <div class="ga-container ga-footer-inner">
       <div>
-        <strong>Geprek Aja</strong> · Kabupaten Wonogiri · Ayam Geprek &amp; Olahan Ayam Segar
+        <strong>Geprek Aja</strong> · Kabupaten Wonogiri · © 2027 Geprek Aja
       </div>
       <div class="ga-footer-links">
-        <a href="index.html">Beranda</a>
-        <a href="menu.html">Menu</a>
-        <a href="lokasi.html">Lokasi Wonogiri</a>
-        <a href="mitra.html">Open Mitra</a>
-        <a href="voucher.html">Voucher &amp; Kode</a>
+        <a href="${homeHref}">Beranda</a>
+        <a href="${menuHref}">Menu</a>
+        <a href="${mitraHref}">Open Mitra</a>
+        <a href="${voucherHref}">Voucher &amp; Kode</a>
         <a href="https://wa.me/${PLATFORM_LINKS.whatsappMain}" target="_blank" rel="noopener noreferrer">WhatsApp 0838-2184-6574</a>
         <a href="https://www.instagram.com/geprek_aja.id" target="_blank" rel="noopener noreferrer">Instagram @geprek_aja.id</a>
         <a href="https://www.tiktok.com/@geprek_aja" target="_blank" rel="noopener noreferrer">TikTok @geprek_aja</a>
@@ -163,7 +169,7 @@ function buildSharedCartAndFooter(): string {
     </div>
   </footer>
 
-  <script src="assets/js/geprek-order.js"></script>
+  <script src="${basePrefix}assets/js/geprek-order.js"></script>
 </body>
 </html>`;
 }
@@ -538,9 +544,10 @@ h1 { font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.08; }
   var OUTLETS = ${outletsJson};
   var RICE_OPTS = ${JSON.stringify(RICE_OPTIONS.map((r) => ({ id: r.id, name: r.name, priceDelta: r.priceDelta })))};
   var VOUCHER_STORAGE = 'geprek_aja_vouchers_v1';
-  var CART_STORAGE = 'geprek_aja_cart_v1';
-  var assetBase = 'assets/img/';
-  var voucherPageUrl = 'voucher.html';
+  var CART_STORAGE = 'geprek_aja_cart_v2';
+  var basePrefix = document.body.getAttribute('data-base') || '';
+  var assetBase = basePrefix + 'assets/img/';
+  var voucherPageUrl = basePrefix + 'pages/voucher.html';
 
   var CODE39 = {
     '0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn',
@@ -1022,12 +1029,13 @@ h1 { font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.08; }
 })();
 `;
 
-  // 1. index.html — Halaman Beranda
+  // 1. index.html — Halaman Beranda (root)
   const indexHtml = `${buildSharedHead(
     'Geprek Aja Wonogiri — Beranda Resmi',
-    'Situs resmi Geprek Aja Kabupaten Wonogiri. Ayam Geprek Mozza, Lombok Ijo, Pedas Nagih, Paket Duo & Hemat, Karage, Dimsum, serta Open Mitra 0838-2184-6574.'
+    'Situs resmi Geprek Aja Kabupaten Wonogiri. Ayam Geprek Mozza, Lombok Ijo, Pedas Nagih, Paket Duo & Hemat, Karage, Dimsum, serta Open Mitra 0838-2184-6574.',
+    ''
   )}
-${buildSharedHeader('beranda')}
+${buildSharedHeader('beranda', '')}
   <main class="ga-main">
     <section class="ga-section ga-container">
       <div class="ga-hero-grid">
@@ -1036,9 +1044,9 @@ ${buildSharedHeader('beranda')}
           <h1>Ayam Geprek <em class="ga-editorial">Renyah</em> dengan Sambal Sesuai Levelmu.</h1>
           <p class="ga-lead">Lahir di Kabupaten Wonogiri, Geprek Aja memadukan ayam krispi marinasi rempah dengan sambal ulek dadakan Level 0–5, Paket Duo, Spesial, Dower &amp; Pelajar, serta camilan Karage, Katsu &amp; Dimsum Ayam.</p>
           <div class="ga-hero-actions">
-            <a href="menu.html" class="ga-btn-primary">Buka Halaman Menu &rarr;</a>
-            <a href="lokasi.html" class="ga-btn-green">Cek 3 Lokasi Wonogiri</a>
-            <a href="mitra.html" class="ga-btn-outline">Open Mitra 0838-2184-6574</a>
+            <a href="pages/menu.html" class="ga-btn-primary">Buka Halaman Menu &rarr;</a>
+            <a href="pages/mitra.html" class="ga-btn-green">Open Mitra 0838-2184-6574</a>
+            <a href="pages/voucher.html" class="ga-btn-outline">Voucher &amp; Kode</a>
           </div>
         </div>
         <div class="ga-mascot-card">
@@ -1060,7 +1068,7 @@ ${buildSharedHeader('beranda')}
         </div>
         <div class="ga-pillar">
           <strong style="color:#166534;">Voucher Barcode Kasir</strong>
-          <p>Pesan di halaman <a href="menu.html" style="color:#C81E1E;font-weight:700;">Menu</a> dan tukar barcode di halaman <a href="voucher.html" style="color:#166534;font-weight:700;">Voucher</a>.</p>
+          <p>Pesan di halaman <a href="pages/menu.html" style="color:#C81E1E;font-weight:700;">Menu</a> dan tukar barcode di halaman <a href="pages/voucher.html" style="color:#166534;font-weight:700;">Voucher</a>.</p>
         </div>
       </div>
     </section>
@@ -1071,19 +1079,20 @@ ${buildSharedHeader('beranda')}
           <p class="ga-kicker">Menu Terlaris Hari Ini</p>
           <h2>Cuplikan Menu Andalan</h2>
         </div>
-        <a href="menu.html" class="ga-btn-primary">Lihat Semua ${MENU_ITEMS.length} Menu &rarr;</a>
+        <a href="pages/menu.html" class="ga-btn-primary">Lihat Semua ${MENU_ITEMS.length} Menu &rarr;</a>
       </div>
       <div id="ga-featured-grid" class="ga-grid"></div>
     </section>
   </main>
-${buildSharedCartAndFooter()}`;
+${buildSharedCartAndFooter('')}`;
 
-  // 2. menu.html — Halaman Menu & Paket Lengkap
+  // 2. pages/menu.html — Halaman Menu & Paket Lengkap
   const menuHtml = `${buildSharedHead(
     'Menu & Paket Geprek Aja Wonogiri',
-    'Daftar menu lengkap Ayam Geprek Mozza, Lombok Ijo, Pedas Nagih, Paket Duo, Paket Hemat, Karage, Dimsum, dan Minuman Pendamping.'
+    'Daftar menu lengkap Ayam Geprek Mozza, Lombok Ijo, Pedas Nagih, Paket Duo, Paket Hemat, Karage, Dimsum, dan Minuman Pendamping.',
+    '../'
   )}
-${buildSharedHeader('menu')}
+${buildSharedHeader('menu', '../')}
   <main class="ga-main ga-container ga-section">
     <div class="ga-section-head">
       <div>
@@ -1100,29 +1109,15 @@ ${buildSharedHeader('menu')}
     </div>
     <div id="ga-menu-grid" class="ga-grid"></div>
   </main>
-${buildSharedCartAndFooter()}`;
+${buildSharedCartAndFooter('../')}`;
 
-  // 3. lokasi.html — Halaman Lokasi 3 Cabang Wonogiri
-  const lokasiHtml = `${buildSharedHead(
-    'Lokasi 3 Cabang Geprek Aja Kabupaten Wonogiri',
-    'Peta dan alamat resmi Outlet Wonogiri Kota, Selogiri, dan Baturetno beserta link Google Maps, ShopeeFood, dan GrabFood.'
-  )}
-${buildSharedHeader('lokasi')}
-  <main class="ga-main ga-container ga-section">
-    <p class="ga-kicker">Kabupaten Wonogiri, Jawa Tengah</p>
-    <h1>Lokasi <em class="ga-editorial">Dapur Resmi</em> Wonogiri</h1>
-    <p class="ga-lead">Pilih cabang terdekat untuk makan di tempat, ambil cepat dengan barcode kasir, atau pengantaran lokal.</p>
-    <div id="ga-outlet-tabs" class="ga-tabs" style="margin-bottom:18px;width:fit-content;"></div>
-    <div id="ga-outlet-detail" class="ga-location-box"></div>
-  </main>
-${buildSharedCartAndFooter()}`;
-
-  // 4. mitra.html — Halaman Open Mitra
+  // 3. pages/mitra.html — Halaman Open Mitra
   const mitraHtml = `${buildSharedHead(
     'Open Mitra Usaha Kuliner Geprek Aja',
-    'Bergabung menjadi mitra booth dan outlet ruko Geprek Aja tanpa royalti bulanan. Hubungi WhatsApp resmi 0838-2184-6574.'
+    'Bergabung menjadi mitra booth dan outlet ruko Geprek Aja tanpa royalti bulanan. Hubungi WhatsApp resmi 0838-2184-6574.',
+    '../'
   )}
-${buildSharedHeader('mitra')}
+${buildSharedHeader('mitra', '../')}
   <main class="ga-main ga-container ga-section">
     <div class="ga-mitra-box">
       <p class="ga-kicker">Kemitraan Usaha Kuliner · WhatsApp 0838-2184-6574</p>
@@ -1149,61 +1144,30 @@ ${buildSharedHeader('mitra')}
       </div>
     </div>
   </main>
-${buildSharedCartAndFooter()}`;
+${buildSharedCartAndFooter('../')}`;
 
-  // 5. voucher.html — Halaman Cek & Cetak Voucher Barcode
+  // 4. pages/voucher.html — Halaman Cek & Cetak Voucher Barcode
   const voucherHtml = `${buildSharedHead(
     'Voucher Barcode Kasir — Geprek Aja',
-    'Tunjukkan barcode Code-39 hasil pembayaran digital di kasir cabang Geprek Aja Kabupaten Wonogiri.'
+    'Tunjukkan barcode Code-39 hasil pembayaran digital di kasir cabang Geprek Aja Kabupaten Wonogiri.',
+    '../'
   )}
-${buildSharedHeader('voucher')}
+${buildSharedHeader('voucher', '../')}
   <main class="ga-main ga-container ga-section">
     <p class="ga-kicker">Pembayaran Digital &amp; Penukaran Cepat</p>
     <h1>Voucher <em class="ga-editorial">Barcode</em> Kasir</h1>
     <p class="ga-lead">Setelah checkout di halaman <a href="menu.html" style="color:#C81E1E;font-weight:700;">Menu</a>, voucher barcode Anda otomatis muncul di halaman ini dan siap dipindai kasir.</p>
     <div id="ga-voucher-display" class="ga-voucher-box"></div>
   </main>
-${buildSharedCartAndFooter()}`;
-
-  const deployWorkflowYml = `name: Deploy Multi-Page Geprek Aja ke GitHub Pages
-
-on:
-  push:
-    branches: ["main"]
-  workflow_dispatch:
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: \${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload static files
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: '.'
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@v4
-`;
+${buildSharedCartAndFooter('../')}`;
 
   const packageJson = JSON.stringify(
     {
       name: 'geprek-aja-wonogiri-multipage',
-      version: '2.1.0',
+      version: '2.2.0',
       private: true,
       description:
-        'Website multi-halaman resmi Geprek Aja Wonogiri siap GitHub Pages (index.html, menu.html, lokasi.html, mitra.html, voucher.html) dengan 13 gambar menu unik dan voucher barcode Code-39.',
+        'Website multi-halaman resmi Geprek Aja Wonogiri (struktur assets/, packages/, pages/, root index.html & README.md) © 2027.',
       scripts: {
         start: 'npx serve .',
         preview: 'npx serve . -l 3000',
@@ -1214,49 +1178,54 @@ jobs:
     2
   );
 
-  const gitignore = `node_modules/
-.DS_Store
-Thumbs.db
-*.log
-.env
-.env.local
-`;
+  const readmeMd = `# Geprek Aja Wonogiri — Source Code Web Multi-Halaman (2027)
 
-  const readmeMd = `# Geprek Aja Wonogiri — Source Code Web Multi-Halaman (Siap GitHub Pages)
+Domain Publikasi: \`https://geprek-aja-wonogiri.vercel.app/\`
 
-Seluruh halaman dipisah per file dan saling terhubung melalui navigasi header 5 menu:
-- \`index.html\` — Halaman Beranda + Maskot + Profil Singkat + Cuplikan Menu Andalan
-- \`menu.html\` — Halaman Menu Lengkap (${MENU_ITEMS.length} Sajian dengan Gambar Berbeda + Level Pedas 0–5 + Add-ons)
-- \`lokasi.html\` — Halaman Lokasi 3 Cabang Kabupaten Wonogiri
-- \`mitra.html\` — Halaman Open Mitra (WhatsApp 0838-2184-6574)
-- \`voucher.html\` — Halaman Voucher Barcode Code-39 Kasir
-- \`assets/css/geprek-style.css\` & \`assets/js/geprek-order.js\` — Tipografi Outfit & Fraunces + Palet Gourmet Hijau/Oranye/Merah & Modal QRIS Standar Nasional
-- \`assets/img/menu-*.jpg\` & \`menu-*.svg\` — 13 foto realistis makanan & cadangan ilustrasi unik setiap menu
+## Struktur Direktori GitHub
+\`\`\`text
+├── index.html                  # Halaman Beranda utama
+├── README.md                   # Dokumentasi proyek
+├── assets/
+│   ├── css/geprek-style.css    # Stylesheet utama
+│   ├── js/geprek-order.js      # Logika keranjang, QRIS & voucher barcode
+│   └── img/                    # Logo maskot, foto & ilustrasi menu
+├── packages/
+│   ├── package.json            # Konfigurasi paket npm
+│   ├── menu-data.json          # Data katalog menu
+│   ├── spice-levels.json       # Data level pedas 0–5
+│   ├── addons.json             # Data tambahan topping & add-ons
+│   └── outlets.json            # Data 3 cabang Wonogiri
+└── pages/
+    ├── menu.html               # Halaman Menu & Paket Lengkap
+    ├── mitra.html              # Halaman Open Mitra (0838-2184-6574)
+    └── voucher.html            # Halaman Voucher Barcode Code-39 Kasir
+\`\`\`
 
-## Push ke GitHub & Aktifkan GitHub Pages
+## Push ke GitHub
 \`\`\`bash
 git init
 git add .
-git commit -m "Final multi-page web Geprek Aja Wonogiri"
+git commit -m "Update struktur assets, packages, dan pages Geprek Aja 2027"
 git branch -M main
-git remote add origin https://github.com/USERNAME/geprek-aja-web.git
+git remote add origin https://github.com/triyannn/TRIO-MARSUKIYANTO.git
 git push -u origin main
 \`\`\`
 `;
 
   const ghFiles: GitHubExportFile[] = [
     { path: 'geprek-aja-github/index.html', content: indexHtml, language: 'html' },
-    { path: 'geprek-aja-github/menu.html', content: menuHtml, language: 'html' },
-    { path: 'geprek-aja-github/lokasi.html', content: lokasiHtml, language: 'html' },
-    { path: 'geprek-aja-github/mitra.html', content: mitraHtml, language: 'html' },
-    { path: 'geprek-aja-github/voucher.html', content: voucherHtml, language: 'html' },
+    { path: 'geprek-aja-github/README.md', content: readmeMd, language: 'md' },
     { path: 'geprek-aja-github/assets/css/geprek-style.css', content: geprekStyleCss, language: 'css' },
     { path: 'geprek-aja-github/assets/js/geprek-order.js', content: geprekOrderJs, language: 'js' },
-    { path: 'geprek-aja-github/.github/workflows/deploy-pages.yml', content: deployWorkflowYml, language: 'yaml' },
-    { path: 'geprek-aja-github/package.json', content: packageJson, language: 'json' },
-    { path: 'geprek-aja-github/.gitignore', content: gitignore, language: 'txt' },
-    { path: 'geprek-aja-github/.nojekyll', content: '', language: 'txt' },
-    { path: 'geprek-aja-github/README.md', content: readmeMd, language: 'md' },
+    { path: 'geprek-aja-github/packages/package.json', content: packageJson, language: 'json' },
+    { path: 'geprek-aja-github/packages/menu-data.json', content: menuJson, language: 'json' },
+    { path: 'geprek-aja-github/packages/spice-levels.json', content: spiceJson, language: 'json' },
+    { path: 'geprek-aja-github/packages/addons.json', content: addOnsJson, language: 'json' },
+    { path: 'geprek-aja-github/packages/outlets.json', content: outletsJson, language: 'json' },
+    { path: 'geprek-aja-github/pages/menu.html', content: menuHtml, language: 'html' },
+    { path: 'geprek-aja-github/pages/mitra.html', content: mitraHtml, language: 'html' },
+    { path: 'geprek-aja-github/pages/voucher.html', content: voucherHtml, language: 'html' },
   ];
 
   for (const item of MENU_ITEMS) {

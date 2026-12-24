@@ -320,3 +320,159 @@ export function buildCustomerServiceWaUrl(
     buildCustomerServiceWaMessage(record)
   )}`;
 }
+
+// Strict customer identity validators for Contact Us
+export const CUSTOMER_NAME_INVALID_REGEX = /\d/;
+export const CUSTOMER_PHONE_INVALID_REGEX = /[^0-9]/;
+export const CUSTOMER_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+export function validateCustomerName(name: string): string | null {
+  const trimmed = name.trim();
+  if (!trimmed) {
+    return 'Nama lengkap wajib diisi.';
+  }
+  if (CUSTOMER_NAME_INVALID_REGEX.test(trimmed)) {
+    return 'Nama lengkap hanya boleh berisi huruf dan simbol (tanpa angka).';
+  }
+  return null;
+}
+
+export function validateCustomerPhone(phone: string): string | null {
+  const trimmed = phone.trim();
+  if (!trimmed) {
+    return 'Nomor HP / WhatsApp wajib diisi.';
+  }
+  if (CUSTOMER_PHONE_INVALID_REGEX.test(trimmed)) {
+    return 'Nomor HP hanya boleh berisi angka (0–9).';
+  }
+  if (trimmed.length < 9) {
+    return 'Nomor HP / WhatsApp minimal 9 digit angka.';
+  }
+  return null;
+}
+
+export function validateCustomerEmail(email: string): string | null {
+  const trimmed = email.trim();
+  if (!trimmed) {
+    return null; // Email opsional, tapi bila diisi wajib valid
+  }
+  if (!CUSTOMER_EMAIL_REGEX.test(trimmed)) {
+    return 'Format email tidak valid (contoh: nama@email.com).';
+  }
+  return null;
+}
+
+export interface MultiTopicCsPayload {
+  customerName: string;
+  customerEmail?: string;
+  customerPhone: string;
+  outletName: string;
+  rating: number;
+  // Tab 1: Komplain Resto (opsional)
+  complaintProducts?: string[];
+  complaintIssues?: string[];
+  complaintResolution?: string;
+  complaintOrderRef?: string;
+  complaintNote?: string;
+  // Tab 2: Tanya Menu (opsional)
+  menuQuestionNote?: string;
+  // Tab 3: Saran Layanan (opsional)
+  suggestionNote?: string;
+  // Tab 4: Nasi Kotak (opsional)
+  nasiKotakNote?: string;
+}
+
+export interface MultiTopicCsRecord extends MultiTopicCsPayload {
+  ticketCode: string;
+  submittedAt: string;
+  filledTopics: FeedbackCategory[];
+}
+
+export function detectFilledCsTopics(
+  payload: MultiTopicCsPayload
+): FeedbackCategory[] {
+  const filled: FeedbackCategory[] = [];
+  const hasComplaint =
+    (payload.complaintProducts?.length ?? 0) > 0 ||
+    (payload.complaintIssues?.length ?? 0) > 0 ||
+    Boolean(payload.complaintOrderRef?.trim()) ||
+    Boolean(payload.complaintNote?.trim());
+  if (hasComplaint) filled.push('Kritik & Keluhan');
+  if (payload.menuQuestionNote?.trim()) filled.push('Tanya Menu & Pesanan');
+  if (payload.suggestionNote?.trim()) filled.push('Saran & Masukan');
+  if (payload.nasiKotakNote?.trim()) filled.push('Pesan Nasi Kotak / Acara');
+  return filled;
+}
+
+export function buildCombinedCustomerServiceWaMessage(
+  record: MultiTopicCsRecord
+): string {
+  const lines: string[] = [
+    `Halo Customer Service Geprek Aja Wonogiri! (${record.ticketCode})`,
+    `Topik Terkirim (${record.filledTopics.length}): ${record.filledTopics.join(', ')}`,
+    `Nama: ${record.customerName}`,
+    `No. HP / WA: ${record.customerPhone}`,
+  ];
+  if (record.customerEmail?.trim()) {
+    lines.push(`Email: ${record.customerEmail.trim()}`);
+  }
+  lines.push(
+    `Outlet: ${record.outletName}`,
+    `Penilaian: ${record.rating}/5 Bintang`
+  );
+
+  if (record.filledTopics.includes('Kritik & Keluhan')) {
+    lines.push('', '--- [1] KOMPLAIN RESTO ---');
+    if (record.complaintOrderRef?.trim()) {
+      lines.push(`No. Pesanan / Struk: ${record.complaintOrderRef.trim()}`);
+    }
+    if ((record.complaintProducts?.length ?? 0) > 0) {
+      lines.push(`Produk Dikomplain: ${record.complaintProducts!.join(', ')}`);
+    }
+    if ((record.complaintIssues?.length ?? 0) > 0) {
+      lines.push(`Poin Keluhan: ${record.complaintIssues!.join('; ')}`);
+    }
+    if (record.complaintResolution?.trim()) {
+      lines.push(`Solusi Diharapkan: ${record.complaintResolution.trim()}`);
+    }
+    if (record.complaintNote?.trim()) {
+      lines.push(`Catatan Komplain: ${record.complaintNote.trim()}`);
+    }
+  }
+
+  if (record.filledTopics.includes('Tanya Menu & Pesanan')) {
+    lines.push(
+      '',
+      '--- [2] TANYA MENU ---',
+      record.menuQuestionNote!.trim()
+    );
+  }
+
+  if (record.filledTopics.includes('Saran & Masukan')) {
+    lines.push(
+      '',
+      '--- [3] SARAN LAYANAN ---',
+      record.suggestionNote!.trim()
+    );
+  }
+
+  if (record.filledTopics.includes('Pesan Nasi Kotak / Acara')) {
+    lines.push(
+      '',
+      '--- [4] NASI KOTAK / ACARA ---',
+      record.nasiKotakNote!.trim()
+    );
+  }
+
+  return lines.join('\n');
+}
+
+export function buildCombinedCustomerServiceWaUrl(
+  phone: string,
+  record: MultiTopicCsRecord
+): string {
+  return `https://wa.me/${phone}?text=${encodeURIComponent(
+    buildCombinedCustomerServiceWaMessage(record)
+  )}`;
+}
+

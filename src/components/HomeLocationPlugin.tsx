@@ -53,9 +53,10 @@ export const HomeLocationPlugin: React.FC<HomeLocationPluginProps> = ({
 
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                <span className="text-[11px] font-semibold text-[#166534] uppercase tracking-wide">
-                  Plugin Lokasi Outlet
+                <span className="text-[11px] font-semibold text-[#166534]">
+                  Cabang Outlet Wonogiri
                 </span>
+                <span aria-hidden="true" className="text-[#D8CBB8]">·</span>
                 <span className="inline-flex items-center gap-1 text-[11px] text-[#5B5149]">
                   <Clock className="w-3 h-3 text-[#EA580C]" aria-hidden="true" />
                   <span>{activeOutlet.hours}</span>
@@ -116,7 +117,7 @@ export const HomeLocationPlugin: React.FC<HomeLocationPluginProps> = ({
               onClick={onOpenFullLocation}
               className="inline-flex items-center gap-1.5 bg-[#1E1915] hover:bg-[#166534] text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
             >
-              <span>Buka Peta Lokasi</span>
+              <span>Reservasi Meja</span>
               <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>

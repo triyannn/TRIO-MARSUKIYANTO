@@ -116,7 +116,7 @@ export const PROMO_BUNDLES: PromoBundle[] = [
 ];
 
 export interface NasiBoxPackagingShowcase {
-  id: 'wadah-bungkus' | 'menu-geprek-box';
+  id: 'wadah-bungkus' | 'menu-geprek-box' | 'tumpeng-bundling';
   label: string;
   title: string;
   description: string;
@@ -139,6 +139,14 @@ export const NASI_BOX_PACKAGING_GALLERY: NasiBoxPackagingShowcase[] = [
     description:
       'Ayam geprek krispi, nasi putih hangat terbungkus kertas food-grade, tahu & lalapan segar dalam 1 kotak.',
     imagePath: '/src/assets/images/packaging_menu_geprekaja_1795956416526.jpg',
+  },
+  {
+    id: 'tumpeng-bundling',
+    label: 'Bundling Tumpeng & Box Rombongan',
+    title: 'Paket Tumpeng Mini & Box Acara Lengkap',
+    description:
+      'Sajian tumpeng nasi kuning ayam geprek dengan sambal korek & lombok ijo plus tumpukan box rombongan dan es lemon tea siap antar.',
+    imagePath: '/src/assets/images/nasi_box_tumpeng_acara_1798028250060.jpg',
   },
 ];
 

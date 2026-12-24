@@ -17,7 +17,7 @@ import {
 import { formatRupiah } from './orderLogic';
 import { SERVICE_COMPLAINT_GROUPS } from './feedbackLogic';
 
-export type OfflinePageId = 'beranda' | 'menu' | 'promo' | 'reservasi' | 'lokasi' | 'contact';
+export type OfflinePageId = 'beranda' | 'menu' | 'promo' | 'reservasi' | 'contact';
 
 export interface OfflinePageFile {
   pageId: OfflinePageId;
@@ -276,7 +276,6 @@ function buildHeader(activePage: OfflinePageId, images: OfflineImageMap): string
     { id: 'menu', label: 'Menu', href: '../menu/index.html' },
     { id: 'promo', label: 'Galeri & Promo', href: '../promo/index.html' },
     { id: 'reservasi', label: 'Reservasi Meja', href: '../reservasi/index.html' },
-    { id: 'lokasi', label: 'Lokasi', href: '../lokasi/index.html' },
     { id: 'contact', label: 'Contact Us', href: '../contact/index.html' },
   ];
 
@@ -418,14 +417,13 @@ ${buildFloatingDock(activePage, images)}
   <div class="container footer-inner">
     <div style="display:flex;align-items:center;gap:10px;">
       <img src="${imgSrc(images, 'logo')}" alt="Logo Geprek Aja" style="width:28px;height:28px;object-fit:contain;" />
-      <span><strong>Geprek Aja</strong> · Kabupaten Wonogiri · Ayam Geprek, Olahan &amp; Minuman (Mode Offline)</span>
+      <span><strong>Geprek Aja</strong> · Kabupaten Wonogiri · © 2027 Geprek Aja (Mode Offline)</span>
     </div>
     <div class="footer-links">
       <a href="../beranda/index.html">Beranda</a>
       <a href="../menu/index.html">Menu</a>
       <a href="../promo/index.html">Galeri &amp; Promo</a>
       <a href="../reservasi/index.html">Reservasi Meja</a>
-      <a href="../lokasi/index.html">Lokasi</a>
       <a href="../contact/index.html">Contact Us</a>
       <a href="https://wa.me/${PLATFORM_LINKS.whatsappMain}" target="_blank" rel="noopener noreferrer">WhatsApp 0838-2184-6574</a>
       <a href="https://www.instagram.com/geprek_aja.id" target="_blank" rel="noopener noreferrer" style="color:var(--red);">Instagram @geprek_aja.id</a>
@@ -445,7 +443,7 @@ ${buildFloatingDock(activePage, images)}
   var BOX_DRINKS = ${JSON.stringify(NASI_BOX_DRINK_OPTIONS)};
   var RICE_OPTS = ${JSON.stringify(RICE_OPTIONS.map((r) => ({ id: r.id, name: r.name, shortLabel: r.shortLabel, priceDelta: r.priceDelta })))};
   var QRIS_REAL_IMG = ${JSON.stringify(images.qrisReal || '')};
-  var CART_KEY = 'geprek_aja_cart_v1';
+  var CART_KEY = 'geprek_aja_cart_v2';
   var RICE_KEY = 'geprek_aja_rice_v1';
   var ORDERS_KEY = 'geprek_aja_orders_v1';
   var RSV_KEY = 'geprek_aja_reservations_v1';
@@ -1167,7 +1165,7 @@ ${buildHeader('beranda', images)}
             ).join('')}
           </div>
           <a id="ga-home-outlet-maps" href="${esc(OUTLETS[0].googleMapsUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-green btn-sm">Google Maps ↗</a>
-          <a href="../lokasi/index.html" class="btn btn-outline btn-sm">Buka Peta Lokasi</a>
+          <a href="../reservasi/index.html" class="btn btn-outline btn-sm">Reservasi Meja</a>
         </div>
       </div>
     </div>
@@ -1328,56 +1326,6 @@ ${buildHeader('reservasi', images)}
   </section>
 </main>
 ${buildSharedDrawersAndScript('reservasi', images)}`;
-}
-
-function buildLokasiHtml(images: OfflineImageMap): string {
-  return `${buildHead(
-    'Lokasi 3 Cabang Wonogiri — Geprek Aja (Offline)',
-    'Alamat resmi, peta offline, jam buka, dan link Google Maps Outlet Wonogiri Kota, Selogiri, dan Baturetno.'
-  )}
-${buildHeader('lokasi', images)}
-<main>
-  <section class="section section-white">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <p class="kicker">Kabupaten Wonogiri, Jawa Tengah · Peta Cabang Offline</p>
-          <h1>Lokasi Outlet <span class="font-editorial">Geprek Aja</span> Wonogiri</h1>
-        </div>
-        <div class="tabs" role="tablist">
-          ${OUTLETS.map(
-            (o, idx) =>
-              `<button type="button" class="tab-btn ga-outlet-tab ${idx === 0 ? 'active' : ''}" data-outlet="${esc(o.id)}">${esc(o.name.replace('Outlet ', ''))}</button>`
-          ).join('')}
-        </div>
-      </div>
-
-      <div class="grid-2">
-        <div class="panel-box" style="padding:16px;background:#E8EFEA;">
-          <svg viewBox="0 0 600 340" width="100%" role="img" aria-label="Peta interaktif 3 cabang Geprek Aja Kabupaten Wonogiri" style="border-radius:12px;background:linear-gradient(160deg,#DCE7DF 0%,#EFE9DC 100%);border:1px solid var(--border);display:block;height:auto;">
-            <path d="M90,30 L210,115 L305,170 L465,255 L560,305" stroke="#EA580C" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.7" />
-            <path d="M40,210 Q180,190 305,170 T560,120" stroke="#9CA3AF" stroke-width="3" stroke-dasharray="7 5" fill="none" />
-            <ellipse cx="265" cy="272" rx="95" ry="38" fill="#BFDBFE" stroke="#60A5FA" stroke-width="1.5" />
-            <text x="265" y="276" text-anchor="middle" font-size="11" font-weight="700" fill="#1E40AF">Waduk Gajah Mungkur</text>
-            ${OUTLETS.map(
-              (o) => `
-            <g class="ga-outlet-tab" data-outlet="${esc(o.id)}" style="cursor:pointer;">
-              <circle cx="${o.mapCoords.x}" cy="${o.mapCoords.y}" r="16" fill="#C81E1E" stroke="#fff" stroke-width="3" />
-              <text x="${o.mapCoords.x}" y="${o.mapCoords.y + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#fff">GA</text>
-              <rect x="${o.mapCoords.x - 62}" y="${o.mapCoords.y - 42}" width="124" height="22" rx="6" fill="#1E1915" />
-              <text x="${o.mapCoords.x}" y="${o.mapCoords.y - 27}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${esc(o.name.replace('Outlet ', '').replace(' Wonogiri', '').replace(' (Pusat)', ''))}</text>
-            </g>`
-            ).join('')}
-          </svg>
-          <p class="card-desc" style="margin-top:10px;text-align:center;">Klik pin cabang di peta untuk melihat detail alamat &amp; jam operasional.</p>
-        </div>
-
-        <div id="ga-outlet-detail" class="panel-box" style="background:var(--bg);"></div>
-      </div>
-    </div>
-  </section>
-</main>
-${buildSharedDrawersAndScript('lokasi', images)}`;
 }
 
 function buildPromoHtml(images: OfflineImageMap): string {
@@ -1630,12 +1578,6 @@ export function buildOfflinePages(images: OfflineImageMap = {}): OfflinePageFile
       relativePath: 'reservasi/index.html',
       title: 'Reservasi Meja — Geprek Aja Wonogiri',
       html: buildReservasiHtml(images),
-    },
-    {
-      pageId: 'lokasi',
-      relativePath: 'lokasi/index.html',
-      title: 'Lokasi — Geprek Aja Wonogiri',
-      html: buildLokasiHtml(images),
     },
     {
       pageId: 'contact',

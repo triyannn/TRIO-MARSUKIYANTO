@@ -5,7 +5,6 @@ import {
   ExternalLink,
   Flame,
   Headset,
-  MapPin,
   MessageCircle,
   ShoppingBag,
   SlidersHorizontal,
@@ -41,10 +40,10 @@ import { PROMO_BUNDLES, promoBundleToCartItem } from './utils/promoLogic';
 const loadCustomizeModal = () => import('./components/CustomizeModal');
 const loadCartDrawer = () => import('./components/CartDrawer');
 const loadPaymentVoucherModal = () => import('./components/PaymentVoucherModal');
-const loadLocationMapSection = () => import('./components/LocationMapSection');
 const loadGaleriPromoSection = () => import('./components/GaleriPromoSection');
 const loadContactUsSection = () => import('./components/ContactUsSection');
 const loadReservasiSection = () => import('./components/ReservasiSection');
+const loadQuickOrderCatalogSection = () => import('./components/QuickOrderCatalogSection');
 
 const CustomizeModal = lazy(() =>
   loadCustomizeModal().then((m) => ({ default: m.CustomizeModal }))
@@ -55,9 +54,6 @@ const CartDrawer = lazy(() =>
 const PaymentVoucherModal = lazy(() =>
   loadPaymentVoucherModal().then((m) => ({ default: m.PaymentVoucherModal }))
 );
-const LocationMapSection = lazy(() =>
-  loadLocationMapSection().then((m) => ({ default: m.LocationMapSection }))
-);
 const GaleriPromoSection = lazy(() =>
   loadGaleriPromoSection().then((m) => ({ default: m.GaleriPromoSection }))
 );
@@ -67,13 +63,16 @@ const ContactUsSection = lazy(() =>
 const ReservasiSection = lazy(() =>
   loadReservasiSection().then((m) => ({ default: m.ReservasiSection }))
 );
+const QuickOrderCatalogSection = lazy(() =>
+  loadQuickOrderCatalogSection().then((m) => ({ default: m.QuickOrderCatalogSection }))
+);
 
 const ORDERS_STORAGE_KEY = 'geprek_aja_orders_v1';
-const CART_STORAGE_KEY = 'geprek_aja_cart_v1';
+const CART_STORAGE_KEY = 'geprek_aja_cart_v2';
 
 type FilterTab = 'all' | MenuCategory;
 
-const VALID_PAGES: AppPage[] = ['beranda', 'menu', 'promo', 'reservasi', 'lokasi', 'contact'];
+const VALID_PAGES: AppPage[] = ['beranda', 'menu', 'promo', 'reservasi', 'contact'];
 
 function parseHashPage(): AppPage {
   if (typeof window === 'undefined') return 'beranda';
@@ -135,8 +134,8 @@ export default function App() {
       void loadContactUsSection();
       void loadCustomizeModal();
       void loadCartDrawer();
-      void loadLocationMapSection();
       void loadPaymentVoucherModal();
+      void loadQuickOrderCatalogSection();
     };
     const w = window as unknown as {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -153,7 +152,6 @@ export default function App() {
   const prefetchPage = useCallback((page: AppPage) => {
     if (page === 'promo') void loadGaleriPromoSection();
     else if (page === 'reservasi') void loadReservasiSection();
-    else if (page === 'lokasi') void loadLocationMapSection();
     else if (page === 'contact') void loadContactUsSection();
   }, []);
 
@@ -232,19 +230,25 @@ export default function App() {
   };
 
   const handleUpdateQty = (cartKey: string, delta: number) => {
-    setCart((prev) =>
-      prev
+    setCart((prev) => {
+      const next = prev
         .map((item) =>
           item.cartKey === cartKey
             ? { ...item, quantity: item.quantity + delta }
             : item
         )
-        .filter((item) => item.quantity > 0)
-    );
+        .filter((item) => item.quantity > 0);
+      if (next.length === 0) setRiceOption('nasi-putih');
+      return next;
+    });
   };
 
   const handleRemoveItem = (cartKey: string) => {
-    setCart((prev) => prev.filter((item) => item.cartKey !== cartKey));
+    setCart((prev) => {
+      const next = prev.filter((item) => item.cartKey !== cartKey);
+      if (next.length === 0) setRiceOption('nasi-putih');
+      return next;
+    });
   };
 
   const handleVoucherCreated = (orderRecord: VoucherRecord) => {
@@ -257,6 +261,7 @@ export default function App() {
       // Ignore storage quota errors
     }
     setCart([]);
+    setRiceOption('nasi-putih');
   };
 
   const renderMenuCard = (item: MenuItem, idx = 0) => (
@@ -342,10 +347,17 @@ export default function App() {
           onOpenCart={() => setCartOpen(true)}
         />
 
-        <main className="flex-1">
+        <main className="flex-1 pb-16 md:pb-0">
+          <AnimatePresence mode="wait" initial={false}>
           {/* PAGE 1: BERANDA */}
           {activePage === 'beranda' && (
-            <div key="page-beranda">
+            <motion.div
+              key="page-beranda"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            >
               <section id="beranda" className="py-10 sm:py-14 bg-white border-b border-[#E8DFD1]">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
                   <div className="lg:col-span-6 flex flex-col justify-between gap-6 py-2">
@@ -547,41 +559,45 @@ export default function App() {
                 <HomeLocationPlugin
                   selectedOutletId={selectedOutletId}
                   onSelectOutlet={setSelectedOutletId}
-                  onOpenFullLocation={() => navigateTo('lokasi')}
+                  onOpenFullLocation={() => navigateTo('reservasi')}
                 />
-              </div>
+              </motion.div>
             )}
 
             {/* PAGE 2: MENU & PAKET */}
             {activePage === 'menu' && (
-              <section
+              <motion.section
                 key="page-menu"
                 id="menu"
                 aria-labelledby="menu-heading"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
                 className="py-10 sm:py-14"
               >
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
-                  <div id="paket" className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
-                    <div>
+                  <div id="paket" className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+                    <div className="min-w-0">
                       <p className="text-xs font-semibold text-[#C81E1E]">
                         {MENU_ITEMS.length} Hidangan Unik · Kustomisasi Level 0–5 &amp; Olahan Ayam &amp; Minuman
                       </p>
                       <h1
                         id="menu-heading"
-                        className="font-display text-2xl sm:text-4xl font-extrabold text-[#1E1915] mt-1"
+                        className="font-display text-2xl sm:text-4xl font-extrabold text-[#1E1915] mt-1 leading-tight text-balance"
                       >
                         Pilih{' '}
                         <span className="font-editorial italic text-[#EA580C]">
                           Menu
                         </span>{' '}
-                        &amp; Atur Level Pedas
+                        &amp; Level Pedas
                       </h1>
                     </div>
 
                     <div
                       role="tablist"
                       aria-label="Filter kategori menu"
-                      className="flex flex-wrap items-center gap-1 p-1 bg-[#F5EFE6] border border-[#E8DFD1] rounded-xl w-full xl:w-auto shrink-0"
+                      className="flex flex-wrap items-center gap-1 p-1 bg-[#F5EFE6] border border-[#E8DFD1] rounded-xl w-full lg:w-auto shrink-0"
                     >
                       {[
                         { id: 'all', label: 'Semua Menu' },
@@ -598,13 +614,20 @@ export default function App() {
                             role="tab"
                             aria-selected={active}
                             onClick={() => setFilter(tab.id as FilterTab)}
-                            className={`px-2.5 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                            className={`relative px-2.5 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                               active
-                                ? 'bg-white text-[#1E1915] shadow-sm'
+                                ? 'text-[#1E1915]'
                                 : 'text-[#5B5149] hover:text-[#1E1915]'
                             }`}
                           >
-                            {tab.label}
+                            {active && (
+                              <motion.span
+                                layoutId="menu-filter-pill"
+                                transition={{ type: 'spring', stiffness: 460, damping: 34 }}
+                                className="absolute inset-0 bg-white rounded-lg shadow-sm"
+                              />
+                            )}
+                            <span className="relative z-10">{tab.label}</span>
                           </button>
                         );
                       })}
@@ -665,13 +688,13 @@ export default function App() {
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
                         {PROMO_BUNDLES.map((bundle) => (
                           <div
                             key={bundle.id}
-                            className="bg-white border border-[#E8DFD1] hover:border-[#EA580C] rounded-xl p-4 flex flex-col justify-between gap-3 transition-colors"
+                            className="h-full bg-white border border-[#E8DFD1] hover:border-[#EA580C] hover:-translate-y-0.5 rounded-xl p-4 flex flex-col justify-between gap-3 transition-all"
                           >
-                            <div className="space-y-1">
+                            <div className="space-y-1 flex-1">
                               <p className="text-[11px] font-bold text-[#EA580C]">
                                 {bundle.kicker}
                               </p>
@@ -716,6 +739,11 @@ export default function App() {
                   >
                     {filteredMenu.map((item, idx) => renderMenuCard(item, idx))}
                   </div>
+
+                  {/* Quick Order Form moved to Katalog (#/menu) */}
+                  <Suspense fallback={null}>
+                    <QuickOrderCatalogSection onAddToCart={handleAddToCart} />
+                  </Suspense>
 
                   <RiceShowcaseSection
                     variant="menu"
@@ -788,47 +816,18 @@ export default function App() {
                     </a>
                   </div>
                 </div>
-              </section>
+              </motion.section>
             )}
 
-            {/* PAGE 3: LOKASI WONOGIRI */}
-            {activePage === 'lokasi' && (
-              <div key="page-lokasi">
-                <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-sm text-[#5B5149]">Memuat peta lokasi cabang...</div>}>
-                  <LocationMapSection
-                    selectedOutletId={selectedOutletId}
-                    onSelectOutlet={setSelectedOutletId}
-                  />
-                </Suspense>
-                <div className="max-w-6xl mx-auto px-4 sm:px-6 pb-12">
-                  <div className="bg-white border border-[#E8DFD1] rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-start gap-3">
-                      <MapPin className="w-5 h-5 text-[#C81E1E] shrink-0 mt-0.5" aria-hidden="true" />
-                      <div>
-                        <p className="text-sm font-bold text-[#1E1915]">
-                          Sudah memilih cabang terdekat di Kabupaten Wonogiri?
-                        </p>
-                        <p className="text-xs text-[#5B5149]">
-                          Lanjutkan ke halaman Menu untuk memesan ayam geprek dan nikmati hidangan hangat di cabang ini.
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => navigateTo('menu', 'all')}
-                      className="inline-flex items-center gap-2 bg-[#C81E1E] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors shrink-0 cursor-pointer"
-                    >
-                      <span>Pesan di Outlet Ini</span>
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* PAGE 4: GALERI & PROMO NASI BOX */}
+            {/* PAGE 3: GALERI & PROMO NASI BOX */}
             {activePage === 'promo' && (
-              <div key="page-promo">
+              <motion.div
+                key="page-promo"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              >
                 <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-sm text-[#5B5149]">Memuat galeri &amp; promo...</div>}>
                   <GaleriPromoSection
                     onAddBundle={handleAddToCart}
@@ -836,12 +835,18 @@ export default function App() {
                     onGoToMenu={() => navigateTo('menu', 'all')}
                   />
                 </Suspense>
-              </div>
+              </motion.div>
             )}
 
             {/* PAGE 5: RESERVASI MEJA & ACARA OUTLET */}
             {activePage === 'reservasi' && (
-              <div key="page-reservasi">
+              <motion.div
+                key="page-reservasi"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              >
                 <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-sm text-[#5B5149]">Memuat halaman reservasi...</div>}>
                   <ReservasiSection
                     selectedOutletId={selectedOutletId}
@@ -849,134 +854,144 @@ export default function App() {
                     onGoToMenu={() => navigateTo('menu', 'all')}
                   />
                 </Suspense>
-              </div>
+              </motion.div>
             )}
 
             {/* PAGE 6: CONTACT US & CUSTOMER SERVICE */}
             {activePage === 'contact' && (
-              <div key="page-contact">
+              <motion.div
+                key="page-contact"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              >
                 <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-sm text-[#5B5149]">Memuat layanan pelanggan...</div>}>
                   <ContactUsSection />
                 </Suspense>
-              </div>
+              </motion.div>
             )}
+          </AnimatePresence>
         </main>
 
         <footer className="bg-white border-t border-[#E8DFD1] py-8">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#5B5149]">
-            <div className="flex items-center gap-2.5">
-              <img
-                src="/assets/aistudio/Logo_Ayam_Ceria_Geprek_Aja_1cb8013f.png"
-                alt="Logo Geprek Aja"
-                width={28}
-                height={28}
-                loading="lazy"
-                decoding="async"
-                className="w-7 h-7 object-contain shrink-0"
-              />
-              <div>
-                <span className="font-display text-sm font-extrabold text-[#1E1915]">
-                  Geprek <span className="text-[#C81E1E]">Aja</span>
-                </span>
-                <span className="mx-2" aria-hidden="true">
-                  ·
-                </span>
-                <span>Kabupaten Wonogiri · Ayam Geprek, Olahan &amp; Minuman</span>
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5 text-xs text-[#5B5149]">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5 shrink-0">
+                <img
+                  src="/assets/aistudio/Logo_Ayam_Ceria_Geprek_Aja_1cb8013f.png"
+                  alt="Logo Geprek Aja"
+                  width={30}
+                  height={30}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-7 h-7 object-contain shrink-0"
+                />
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 whitespace-nowrap">
+                  <span className="font-display text-sm font-extrabold text-[#1E1915]">
+                    Geprek <span className="text-[#C81E1E]">Aja</span>
+                  </span>
+                  <span aria-hidden="true" className="text-[#D8CBB8]">·</span>
+                  <span>Kabupaten Wonogiri</span>
+                </div>
               </div>
+
+              <nav
+                aria-label="Navigasi footer"
+                className="flex flex-wrap items-center gap-x-5 gap-y-2 font-medium"
+              >
+                <a
+                  href="#/beranda"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('beranda');
+                  }}
+                  className="hover:text-[#166534] transition-colors whitespace-nowrap"
+                >
+                  Beranda
+                </a>
+                <a
+                  href="#/menu"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('menu');
+                  }}
+                  className="hover:text-[#C81E1E] transition-colors whitespace-nowrap"
+                >
+                  Menu
+                </a>
+                <a
+                  href="#/promo"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('promo');
+                  }}
+                  className="hover:text-[#EA580C] transition-colors whitespace-nowrap"
+                >
+                  Galeri &amp; Promo
+                </a>
+                <a
+                  href="#/reservasi"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('reservasi');
+                  }}
+                  className="hover:text-[#166534] transition-colors whitespace-nowrap"
+                >
+                  Reservasi Meja
+                </a>
+                <a
+                  href="#/contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('contact');
+                  }}
+                  className="hover:text-[#C81E1E] transition-colors whitespace-nowrap"
+                >
+                  Contact Us
+                </a>
+              </nav>
             </div>
-            <div className="flex flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-2.5">
-              <a
-                href="#/beranda"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo('beranda');
-                }}
-                className="hover:text-[#166534]"
-              >
-                Beranda
-              </a>
-              <a
-                href="#/menu"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo('menu');
-                }}
-                className="hover:text-[#C81E1E]"
-              >
-                Menu
-              </a>
-              <a
-                href="#/lokasi"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo('lokasi');
-                }}
-                className="hover:text-[#166534]"
-              >
-                Lokasi
-              </a>
-              <a
-                href="#/promo"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo('promo');
-                }}
-                className="hover:text-[#EA580C]"
-              >
-                Galeri &amp; Promo
-              </a>
-              <a
-                href="#/reservasi"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo('reservasi');
-                }}
-                className="hover:text-[#166534]"
-              >
-                Reservasi Meja
-              </a>
-              <a
-                href="#/contact"
-                onClick={(e) => {
-                  e.preventDefault();
-                  navigateTo('contact');
-                }}
-                className="hover:text-[#C81E1E]"
-              >
-                Contact Us
-              </a>
-              <a
-                href={`https://wa.me/${PLATFORM_LINKS.whatsappMain}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-[#166534] font-medium"
-              >
-                WhatsApp 0838-2184-6574
-              </a>
-              <a
-                href="https://www.instagram.com/geprek_aja.id"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-semibold text-[#C81E1E] hover:text-[#991B1B] whitespace-nowrap"
-              >
-                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                </svg>
-                <span>@geprek_aja.id</span>
-              </a>
-              <a
-                href="https://www.tiktok.com/@geprek_aja"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 font-semibold text-[#1E1915] hover:text-[#EA580C] whitespace-nowrap"
-              >
-                <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.2a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.73a8.19 8.19 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.16z" />
-                </svg>
-                <span>@geprek_aja</span>
-              </a>
+
+            <div className="pt-4 border-t border-[#F5EFE6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="text-[#786B5E] whitespace-nowrap">
+                &copy; 2027 Geprek Aja Wonogiri. Hak cipta dilindungi.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                <a
+                  href={`https://wa.me/${PLATFORM_LINKS.whatsappMain}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-[#166534] font-semibold transition-colors whitespace-nowrap"
+                >
+                  WhatsApp 0838-2184-6574
+                </a>
+                <a
+                  href="https://www.instagram.com/geprek_aja.id"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#C81E1E] hover:text-[#991B1B] transition-colors whitespace-nowrap"
+                >
+                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                  </svg>
+                  <span>@geprek_aja.id</span>
+                </a>
+                <a
+                  href="https://www.tiktok.com/@geprek_aja"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 font-semibold text-[#1E1915] hover:text-[#EA580C] transition-colors whitespace-nowrap"
+                >
+                  <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15.2a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.73a8.19 8.19 0 0 0 4.76 1.52v-3.4a4.85 4.85 0 0 1-1-.16z" />
+                  </svg>
+                  <span>@geprek_aja</span>
+                </a>
+              </div>
             </div>
           </div>
         </footer>

@@ -19,7 +19,7 @@ export const BrandMascotHero: React.FC = () => {
   };
 
   return (
-    <div className="relative w-full h-full min-h-0 sm:min-h-[340px] rounded-3xl overflow-hidden border border-[#E8DFD1] bg-gradient-to-br from-[#FFF9F1] via-[#FFFDF9] to-[#ECFDF5]/75 flex flex-col justify-between p-4 sm:p-6 shadow-[0_14px_38px_rgba(30,25,21,0.06)]">
+    <div className="relative w-full h-full min-h-0 sm:min-h-[340px] rounded-3xl overflow-hidden border border-[#E8DFD1] bg-gradient-to-br from-[#FFF9F1] via-[#FFFDF9] to-[#ECFDF5]/75 flex flex-col justify-between p-5 sm:p-6 shadow-[0_14px_38px_rgba(30,25,21,0.05)]">
       {/* Lightweight soft radial accents behind the mascot (no multi-pass CSS blur) */}
       <div
         aria-hidden="true"
@@ -106,6 +106,12 @@ export const BrandMascotHero: React.FC = () => {
             aria-hidden="true"
             className="w-28 h-2 rounded-full bg-[#1E1915]/20 mt-1 animate-mascot-shadow"
           />
+          <p className="mt-3 text-xs font-display font-bold text-[#1E1915]">
+            Maskot Ayam Ceria
+          </p>
+          <p className="text-[11px] text-[#5B5149] mt-0.5">
+            Klik untuk sapaan baru
+          </p>
         </div>
 
         {/* Right: Animated Greeting Card + Prominent Aesthetic Resto Outlet Photo */}
@@ -140,7 +146,7 @@ export const BrandMascotHero: React.FC = () => {
           </div>
 
           {/* Authentic Aesthetic Geprek Aja Restaurant Outlet Photo */}
-          <div className="group aspect-[4/3] w-full rounded-2xl overflow-hidden border border-[#E8DFD1] bg-[#F5EFE6] relative shadow-[0_10px_26px_rgba(30,25,21,0.10)] transition-transform duration-200 hover:-translate-y-0.5">
+          <div className="group aspect-[4/3] sm:aspect-[1/1] lg:aspect-[5/6] w-full rounded-2xl overflow-hidden border border-[#E8DFD1] bg-[#F5EFE6] relative shadow-[0_10px_26px_rgba(30,25,21,0.10)] transition-transform duration-300 ease-out hover:-translate-y-0.5">
             <img
               src={heroOutletPhoto}
               alt="Tampak depan outlet restoran Geprek Aja yang modern dan hangat di Kabupaten Wonogiri"
@@ -172,13 +178,12 @@ export const BrandMascotHero: React.FC = () => {
       </div>
 
       {/* Clean Bottom Schedule & Branch Bar */}
-      <div className="relative z-10 mt-4 pt-3 border-t border-[#E8DFD1] flex flex-wrap items-center justify-start gap-x-4 gap-y-1 text-xs text-[#5B5149]">
-        <span className="font-semibold text-[#166534]">
+      <div className="relative z-10 mt-5 pt-3.5 border-t border-[#E8DFD1] flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-[#5B5149]">
+        <span className="font-semibold text-[#166534] whitespace-nowrap">
           Buka Setiap Hari · 10:00 – 22:00 WIB
         </span>
-        <span aria-hidden="true" className="text-[#D8CBB8]">·</span>
-        <span className="text-[#5B5149]">
-          3 Cabang Wonogiri · Sambal Level 0–5
+        <span className="text-[#5B5149] whitespace-nowrap">
+          3 Cabang Wonogiri · Level 0–5
         </span>
       </div>
     </div>

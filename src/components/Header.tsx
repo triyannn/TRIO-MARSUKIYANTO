@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import { Menu, ShoppingBag, X } from 'lucide-react';
 
-export type AppPage = 'beranda' | 'menu' | 'promo' | 'reservasi' | 'lokasi' | 'contact';
+export type AppPage = 'beranda' | 'menu' | 'promo' | 'reservasi' | 'contact';
 
 interface HeaderProps {
   activePage: AppPage;
@@ -22,7 +22,6 @@ const NAV_ITEMS: Array<{
   { id: 'menu', label: 'Menu', accentClass: 'text-[#C81E1E]', barColor: 'bg-[#C81E1E]' },
   { id: 'promo', label: 'Galeri & Promo', accentClass: 'text-[#EA580C]', barColor: 'bg-[#EA580C]' },
   { id: 'reservasi', label: 'Reservasi Meja', accentClass: 'text-[#166534]', barColor: 'bg-[#166534]' },
-  { id: 'lokasi', label: 'Lokasi', accentClass: 'text-[#166534]', barColor: 'bg-[#166534]' },
   { id: 'contact', label: 'Contact Us', accentClass: 'text-[#C81E1E]', barColor: 'bg-[#C81E1E]' },
 ];
 
