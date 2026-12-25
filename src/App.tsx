@@ -31,7 +31,6 @@ import { BrandMascotHero } from './components/BrandMascotHero';
 import { OfficialProfileSection } from './components/OfficialProfileSection';
 import { FacilitiesSection } from './components/FacilitiesSection';
 import { CustomerTrustSection } from './components/CustomerTrustSection';
-import { RiceShowcaseSection } from './components/RiceShowcaseSection';
 import { DishIllustration } from './components/DishIllustration';
 import { HomeLocationPlugin } from './components/HomeLocationPlugin';
 import { FloatingPromoDock } from './components/FloatingPromoDock';
@@ -815,12 +814,6 @@ export default function App() {
                   <Suspense fallback={null}>
                     <QuickOrderCatalogSection onAddToCart={handleAddToCart} />
                   </Suspense>
-
-                  <RiceShowcaseSection
-                    variant="menu"
-                    selectedRice={riceOption}
-                    onSelectRice={setRiceOption}
-                  />
 
                   {/* Integrated Delivery & Customer Service Quick Strip */}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">

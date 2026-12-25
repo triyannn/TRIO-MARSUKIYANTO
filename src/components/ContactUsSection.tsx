@@ -913,7 +913,11 @@ export const ContactUsSection: React.FC = () => {
               <span>
                 {filledTopics.length > 1
                   ? `Kirim Semua ${filledTopics.length} Topik ke WhatsApp CS`
-                  : 'Kirim Laporan Komplain ke WhatsApp CS'}
+                  : filledTopics.length === 1 && filledTopics[0] !== 'Kritik & Keluhan'
+                    ? `Kirim ${
+                        TOPIC_TABS.find((t) => t.value === filledTopics[0])?.label ?? 'Pesan'
+                      } ke WhatsApp CS`
+                    : 'Kirim Laporan Komplain ke WhatsApp CS'}
               </span>
             </button>
           </form>
