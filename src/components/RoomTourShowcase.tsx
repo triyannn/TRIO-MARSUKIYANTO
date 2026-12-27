@@ -19,7 +19,6 @@ interface RoomTourShowcaseProps {
 }
 
 const ROOM_TOUR_VIDEO_MP4 = '/assets/videos/room-tour-geprek-aja.mp4';
-const ROOM_TOUR_VIDEO_MOV = '/assets/aistudio/IMG_3059_de98abd2.MOV';
 const ROOM_TOUR_POSTER = '/assets/videos/room-tour-geprek-aja-poster.jpg';
 
 const OUTLET_HIGHLIGHTS: Array<{
@@ -244,7 +243,6 @@ export const RoomTourShowcase: React.FC<RoomTourShowcaseProps> = ({
             className="w-full h-full object-cover block cursor-pointer"
           >
             <source src={ROOM_TOUR_VIDEO_MP4} type="video/mp4" />
-            <source src={ROOM_TOUR_VIDEO_MOV} type="video/quicktime" />
           </video>
 
           {/* Center Play Overlay when paused */}
