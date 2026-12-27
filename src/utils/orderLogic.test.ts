@@ -35,6 +35,7 @@ import {
   validateCustomerEmail,
   validateCustomerName,
   validateCustomerPhone,
+  validateDeliveryAddress,
   validateFeedbackPayload,
 } from './feedbackLogic';
 import { calculateEvidenceCollageLayout } from './complaintMedia';
@@ -851,11 +852,22 @@ test('Contact Us identity validators and multi-topic optional CS message builder
   assert.equal(validateCustomerName("Siti A'isyah"), null);
   assert.ok(validateCustomerName('Budi 123')?.includes('tanpa angka'));
   assert.ok(validateCustomerName('')?.includes('wajib'));
+  assert.ok(validateCustomerName('...')?.includes('2 huruf'));
+  assert.ok(validateCustomerName('A')?.includes('2 huruf'));
 
   assert.equal(validateCustomerPhone('083821846574'), null);
+  assert.equal(validateCustomerPhone('6281234567890'), null);
   assert.ok(validateCustomerPhone('0812-3456')?.includes('angka'));
   assert.ok(validateCustomerPhone('0812abc')?.includes('angka'));
   assert.ok(validateCustomerPhone('08123')?.includes('minimal 9'));
+  assert.ok(validateCustomerPhone('0812345678901234')?.includes('maksimal 15'));
+  assert.ok(validateCustomerPhone('1234567890')?.includes('diawali 0 atau 62'));
+  assert.ok(validateCustomerPhone('0000000000')?.includes('valid'));
+
+  assert.equal(validateDeliveryAddress('Jl. Jend. Sudirman No. 88, Wonogiri'), null);
+  assert.ok(validateDeliveryAddress('')?.includes('wajib'));
+  assert.ok(validateDeliveryAddress('abc')?.includes('singkat'));
+  assert.ok(validateDeliveryAddress('123456789012')?.includes('nama jalan'));
 
   assert.equal(validateCustomerEmail(''), null);
   assert.equal(validateCustomerEmail('pelanggan@geprekaja.id'), null);
@@ -898,7 +910,7 @@ test('HD_SHOWCASE_VIDEO and GALERI_SHOWCASE_VIDEO provide two distinct 1280x720 
   const videos = [HD_SHOWCASE_VIDEO, GALERI_SHOWCASE_VIDEO];
   assert.notEqual(HD_SHOWCASE_VIDEO.videoSrc, GALERI_SHOWCASE_VIDEO.videoSrc);
   assert.notEqual(HD_SHOWCASE_VIDEO.posterSrc, GALERI_SHOWCASE_VIDEO.posterSrc);
-  assert.match(HD_SHOWCASE_VIDEO.videoSrc, /gemini_generated_video_06863728_84d746f5\.mp4$/);
+  assert.match(HD_SHOWCASE_VIDEO.videoSrc, /geprek-aja-iklan-profil\.mp4$/);
   assert.match(GALERI_SHOWCASE_VIDEO.videoSrc, /gemini_generated_video_6ef446c1_0310892f\.mp4$/);
   for (const video of videos) {
     assert.equal(video.width, 1280);

@@ -15,6 +15,12 @@ import {
 import { RoomTourShowcase } from './RoomTourShowcase';
 import { OUTLETS, PLATFORM_LINKS } from '../data/menuData';
 import {
+  CUSTOMER_NAME_INVALID_REGEX,
+  CUSTOMER_PHONE_INVALID_REGEX,
+  validateCustomerName,
+  validateCustomerPhone,
+} from '../utils/feedbackLogic';
+import {
   buildReservationWaUrl,
   generateReservationCode,
   getTodayIsoDate,
@@ -48,6 +54,8 @@ export const ReservasiSection: React.FC<ReservasiSectionProps> = ({
     RESERVATION_AREA_OPTIONS[0].id
   );
   const [notes, setNotes] = useState('');
+  const [nameError, setNameError] = useState('');
+  const [phoneError, setPhoneError] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [confirmedRecord, setConfirmedRecord] =
     useState<ReservationRecord | null>(null);
@@ -84,6 +92,11 @@ export const ReservasiSection: React.FC<ReservasiSectionProps> = ({
       areaPreference,
       notes,
     };
+
+    const nErr = validateCustomerName(customerName);
+    const pErr = validateCustomerPhone(customerPhone);
+    setNameError(nErr ?? '');
+    setPhoneError(pErr ?? '');
 
     const err = validateReservationPayload(payload, todayIso);
     if (err) {
@@ -266,32 +279,72 @@ export const ReservasiSection: React.FC<ReservasiSectionProps> = ({
                   htmlFor="rsv-name"
                   className="block text-xs font-semibold text-[#1E1915] mb-1.5"
                 >
-                  Nama Pemesan
+                  Nama Pemesan <span className="text-[#C81E1E]">*</span>
                 </label>
                 <input
                   id="rsv-name"
                   type="text"
                   value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (CUSTOMER_NAME_INVALID_REGEX.test(raw)) {
+                      setNameError('Nama hanya boleh huruf dan simbol (tanpa angka).');
+                      setCustomerName(raw.replace(/\d+/g, ''));
+                      return;
+                    }
+                    setCustomerName(raw);
+                    if (nameError) setNameError(validateCustomerName(raw) ?? '');
+                  }}
+                  aria-invalid={Boolean(nameError)}
                   placeholder="Contoh: Ibu Rina / Pak Budi"
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
+                  className={`w-full px-3.5 py-2.5 text-sm border rounded-xl focus:outline-none ${
+                    nameError
+                      ? 'border-red-600 focus:border-red-600 bg-red-50/40 text-red-900'
+                      : 'border-[#E8DFD1] focus:border-[#1E1915]'
+                  }`}
                 />
+                {nameError && (
+                  <p role="alert" className="text-[11px] font-semibold text-red-600 mt-1">
+                    {nameError}
+                  </p>
+                )}
               </div>
               <div>
                 <label
                   htmlFor="rsv-phone"
                   className="block text-xs font-semibold text-[#1E1915] mb-1.5"
                 >
-                  Nomor WhatsApp Aktif
+                  Nomor WhatsApp Aktif <span className="text-[#C81E1E]">*</span>
                 </label>
                 <input
                   id="rsv-phone"
                   type="tel"
+                  inputMode="numeric"
+                  maxLength={15}
                   value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (CUSTOMER_PHONE_INVALID_REGEX.test(raw)) {
+                      setPhoneError('No. WhatsApp hanya boleh angka (0–9).');
+                      setCustomerPhone(raw.replace(/\D+/g, '').slice(0, 15));
+                      return;
+                    }
+                    setCustomerPhone(raw.slice(0, 15));
+                    if (phoneError) setPhoneError(validateCustomerPhone(raw) ?? '');
+                  }}
+                  aria-invalid={Boolean(phoneError)}
                   placeholder="081234567890"
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
+                  className={`w-full px-3.5 py-2.5 text-sm font-mono border rounded-xl focus:outline-none ${
+                    phoneError
+                      ? 'border-red-600 focus:border-red-600 bg-red-50/40 text-red-900'
+                      : 'border-[#E8DFD1] focus:border-[#1E1915]'
+                  }`}
                 />
+                {phoneError && (
+                  <p role="alert" className="text-[11px] font-semibold text-red-600 mt-1">
+                    {phoneError}
+                  </p>
+                )}
               </div>
               <div>
                 <label

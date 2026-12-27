@@ -13,15 +13,15 @@ export interface ShowcaseVideoAsset {
 }
 
 export const HD_SHOWCASE_VIDEO: ShowcaseVideoAsset = {
-  id: 'sajian-geprek-hd',
-  kicker: 'Video Dapur HD 720p · Geprek Aja Wonogiri',
-  headingLead: 'Racikan Ayam Geprek &',
-  headingHighlight: 'Cobek Panas Seketika',
-  title: 'Video Sajian Ayam Geprek Panas & Sambal Ulek Geprek Aja',
+  id: 'iklan-profil-geprek-aja',
+  kicker: 'Video Iklan & Profil Resmi HD 720p · Durasi 02:12',
+  headingLead: 'Kenal Lebih Dekat:',
+  headingHighlight: 'Menu, Logo & Visi Misi',
+  title: 'Video Iklan Produk, Harga, Filosofi Logo, Visi Misi & Layanan Ramah Geprek Aja Wonogiri',
   subtitle:
-    'Lihat langsung proses penyajian ayam krispi baru diangkat dari penggorengan, digeprek dengan sambal ulek segar, lalu disiram lelehan keju mozza panggang.',
-  videoSrc: '/assets/aistudio/gemini_generated_video_06863728_84d746f5.mp4',
-  posterSrc: '/assets/videos/geprek-sajian-hd-poster.jpg',
+    'Tampilan rapi & hangat bergaya editorial dengan narasi suara alami dan petikan gitar akustik santai: filosofi logo Ayam Ceria, visi & misi resmi, layanan ramah 10–12 menit, menu lengkap & harga, hingga paket keluarga.',
+  videoSrc: '/assets/videos/geprek-aja-iklan-profil.mp4',
+  posterSrc: '/assets/videos/geprek-aja-iklan-profil-poster.jpg',
   width: 1280,
   height: 720,
   featuredMenuIds: ['geprek-mozza', 'geprek-lombok-ijo', 'geprek-pedas-nagih'],

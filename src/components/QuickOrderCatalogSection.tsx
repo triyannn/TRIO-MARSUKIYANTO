@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { MessageCircle, ShoppingBag, Zap } from 'lucide-react';
 import { MENU_ITEMS, PLATFORM_LINKS, SPICE_LEVELS } from '../data/menuData';
+import { CUSTOMER_NAME_INVALID_REGEX } from '../utils/feedbackLogic';
 import {
   buildCartKey,
   buildWhatsAppOrderUrl,
@@ -20,6 +21,7 @@ export const QuickOrderCatalogSection: React.FC<QuickOrderCatalogSectionProps> =
   const [qty, setQty] = useState<number>(1);
   const [spiceLevel, setSpiceLevel] = useState<0 | 1 | 2 | 3 | 4 | 5>(2);
   const [customerName, setCustomerName] = useState<string>('');
+  const [nameError, setNameError] = useState<string>('');
   const [note, setNote] = useState<string>('');
 
   const selectedItem = useMemo(
@@ -167,10 +169,29 @@ export const QuickOrderCatalogSection: React.FC<QuickOrderCatalogSectionProps> =
             id="qo-name"
             type="text"
             value={customerName}
-            onChange={(e) => setCustomerName(e.target.value)}
+            onChange={(e) => {
+              const raw = e.target.value;
+              if (CUSTOMER_NAME_INVALID_REGEX.test(raw)) {
+                setNameError('Nama pemesan hanya boleh huruf dan simbol (tanpa angka).');
+                setCustomerName(raw.replace(/\d+/g, ''));
+                return;
+              }
+              setNameError('');
+              setCustomerName(raw);
+            }}
+            aria-invalid={Boolean(nameError)}
             placeholder="Contoh: Mas Budi"
-            className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
+            className={`w-full px-3.5 py-2.5 text-sm border rounded-xl focus:outline-none ${
+              nameError
+                ? 'border-red-600 focus:border-red-600 bg-red-50/40 text-red-900'
+                : 'border-[#E8DFD1] focus:border-[#1E1915]'
+            }`}
           />
+          {nameError && (
+            <p role="alert" className="text-[11px] font-semibold text-red-600 mt-1">
+              {nameError}
+            </p>
+          )}
         </div>
 
         <div className="sm:col-span-1 lg:col-span-2">

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import {
+  AlertCircle,
   Check,
   CheckCircle2,
   ChefHat,
@@ -15,6 +16,13 @@ import {
   X,
 } from 'lucide-react';
 import { OUTLETS, RICE_OPTIONS, type RiceOptionId } from '../data/menuData';
+import {
+  CUSTOMER_NAME_INVALID_REGEX,
+  CUSTOMER_PHONE_INVALID_REGEX,
+  validateCustomerName,
+  validateCustomerPhone,
+  validateDeliveryAddress,
+} from '../utils/feedbackLogic';
 import {
   buildWhatsAppOrderUrl,
   calculateCartTotals,
@@ -75,6 +83,9 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
   const [copiedVa, setCopiedVa] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const [orderRef, setOrderRef] = useState(() => generatePaymentRef());
+  const [nameError, setNameError] = useState('');
+  const [phoneError, setPhoneError] = useState('');
+  const [addressError, setAddressError] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [createdVoucher, setCreatedVoucher] = useState<VoucherRecord | null>(
     null
@@ -111,20 +122,73 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
   const activeBankObj = VA_BANKS.find((b) => b.id === vaBank) ?? VA_BANKS[0];
   const virtualAccountNumber = '083821846574';
 
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value;
+    if (CUSTOMER_NAME_INVALID_REGEX.test(raw)) {
+      setNameError('Nama pemesan hanya boleh berisi huruf dan simbol (tanpa angka).');
+      setCustomerName(raw.replace(/\d+/g, ''));
+      return;
+    }
+    setCustomerName(raw);
+    if (nameError) {
+      setNameError(validateCustomerName(raw) ?? '');
+    }
+    if (errorMsg) setErrorMsg('');
+  };
+
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value;
+    if (CUSTOMER_PHONE_INVALID_REGEX.test(raw)) {
+      setPhoneError('Nomor WhatsApp / telepon hanya boleh berisi angka (0–9).');
+      setCustomerPhone(raw.replace(/\D+/g, '').slice(0, 15));
+      return;
+    }
+    if (raw.length > 15) {
+      setPhoneError('Nomor WhatsApp / telepon maksimal 15 digit angka.');
+      setCustomerPhone(raw.slice(0, 15));
+      return;
+    }
+    setCustomerPhone(raw);
+    if (phoneError) {
+      setPhoneError(validateCustomerPhone(raw) ?? '');
+    }
+    if (errorMsg) setErrorMsg('');
+  };
+
+  const handleAddressChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    const raw = e.target.value;
+    setDeliveryAddress(raw);
+    if (addressError) {
+      setAddressError(validateDeliveryAddress(raw) ?? '');
+    }
+    if (errorMsg) setErrorMsg('');
+  };
+
   const handleSubmitForm = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!customerName.trim()) {
-      setErrorMsg('Mohon masukkan nama pemesan untuk label pesanan.');
+    if (items.length === 0) {
+      setErrorMsg('Keranjang masih kosong. Tambahkan menu terlebih dahulu.');
       return;
     }
-    if (customerPhone.replace(/\D/g, '').length < 9) {
-      setErrorMsg('Mohon masukkan nomor WhatsApp yang valid.');
+
+    const nErr = validateCustomerName(customerName);
+    const pErr = validateCustomerPhone(customerPhone);
+    const aErr =
+      fulfillment === 'delivery'
+        ? validateDeliveryAddress(deliveryAddress)
+        : null;
+
+    setNameError(nErr ?? '');
+    setPhoneError(pErr ?? '');
+    setAddressError(aErr ?? '');
+
+    if (nErr || pErr || aErr) {
+      setErrorMsg(
+        'Mohon periksa kembali kolom yang ditandai merah sebelum melanjutkan pembayaran.'
+      );
       return;
     }
-    if (fulfillment === 'delivery' && !deliveryAddress.trim()) {
-      setErrorMsg('Mohon lengkapi alamat pengantaran.');
-      return;
-    }
+
     setErrorMsg('');
     setOrderRef(generatePaymentRef(new Date()));
 
@@ -184,6 +248,9 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
 
   const resetAndClose = () => {
     setStep('form');
+    setNameError('');
+    setPhoneError('');
+    setAddressError('');
     setErrorMsg('');
     setVerifying(false);
     setCreatedVoucher(null);
@@ -229,13 +296,15 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
 
         <div className="overflow-y-auto flex-1 p-5">
           {step === 'form' && (
-            <form onSubmit={handleSubmitForm} className="space-y-4">
+            <form onSubmit={handleSubmitForm} noValidate className="space-y-4">
               {errorMsg && (
                 <div
                   role="alert"
-                  className="bg-[#FEF2F2] border border-[#FECACA] text-[#C81E1E] text-xs font-medium px-3.5 py-2.5 rounded-xl"
+                  data-testid="checkout-form-error"
+                  className="bg-[#FEF2F2] border border-[#FECACA] text-[#C81E1E] text-xs font-semibold px-3.5 py-2.5 rounded-xl flex items-start gap-2"
                 >
-                  {errorMsg}
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                  <span>{errorMsg}</span>
                 </div>
               )}
 
@@ -284,17 +353,43 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                   htmlFor="checkout-name"
                   className="block text-sm font-semibold text-[#1E1915] mb-1"
                 >
-                  Nama Pemesan
+                  Nama Pemesan <span className="text-[#C81E1E]">*</span>
                 </label>
                 <input
                   id="checkout-name"
                   type="text"
-                  required
+                  autoComplete="name"
                   value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
+                  onChange={handleNameChange}
+                  onBlur={() => {
+                    if (customerName.trim()) {
+                      setNameError(validateCustomerName(customerName) ?? '');
+                    }
+                  }}
+                  aria-invalid={Boolean(nameError)}
+                  aria-describedby={nameError ? 'checkout-name-error' : 'checkout-name-hint'}
                   placeholder="Contoh: Budi Santoso"
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
+                  className={`w-full px-3.5 py-2.5 text-sm border rounded-xl focus:outline-none ${
+                    nameError
+                      ? 'border-red-600 focus:border-red-600 bg-red-50/40 text-red-900'
+                      : 'border-[#E8DFD1] focus:border-[#1E1915]'
+                  }`}
                 />
+                {nameError ? (
+                  <p
+                    id="checkout-name-error"
+                    role="alert"
+                    data-testid="checkout-name-error"
+                    className="text-xs font-semibold text-red-600 mt-1.5 flex items-center gap-1"
+                  >
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{nameError}</span>
+                  </p>
+                ) : (
+                  <p id="checkout-name-hint" className="text-[11px] text-[#5B5149] mt-1">
+                    Hanya huruf dan simbol (tanpa angka).
+                  </p>
+                )}
               </div>
 
               <div>
@@ -302,17 +397,45 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                   htmlFor="checkout-phone"
                   className="block text-sm font-semibold text-[#1E1915] mb-1"
                 >
-                  Nomor WhatsApp Aktif
+                  Nomor WhatsApp Aktif <span className="text-[#C81E1E]">*</span>
                 </label>
                 <input
                   id="checkout-phone"
                   type="tel"
-                  required
+                  inputMode="numeric"
+                  autoComplete="tel"
+                  maxLength={15}
                   value={customerPhone}
-                  onChange={(e) => setCustomerPhone(e.target.value)}
+                  onChange={handlePhoneChange}
+                  onBlur={() => {
+                    if (customerPhone.trim()) {
+                      setPhoneError(validateCustomerPhone(customerPhone) ?? '');
+                    }
+                  }}
+                  aria-invalid={Boolean(phoneError)}
+                  aria-describedby={phoneError ? 'checkout-phone-error' : 'checkout-phone-hint'}
                   placeholder="081234567890"
-                  className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
+                  className={`w-full px-3.5 py-2.5 text-sm font-mono border rounded-xl focus:outline-none ${
+                    phoneError
+                      ? 'border-red-600 focus:border-red-600 bg-red-50/40 text-red-900'
+                      : 'border-[#E8DFD1] focus:border-[#1E1915]'
+                  }`}
                 />
+                {phoneError ? (
+                  <p
+                    id="checkout-phone-error"
+                    role="alert"
+                    data-testid="checkout-phone-error"
+                    className="text-xs font-semibold text-red-600 mt-1.5 flex items-center gap-1"
+                  >
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{phoneError}</span>
+                  </p>
+                ) : (
+                  <p id="checkout-phone-hint" className="text-[11px] text-[#5B5149] mt-1">
+                    Hanya angka 0–9, diawali 0 atau 62 (9–15 digit).
+                  </p>
+                )}
               </div>
 
               <div>
@@ -342,17 +465,38 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                     htmlFor="checkout-address"
                     className="block text-sm font-semibold text-[#1E1915] mb-1"
                   >
-                    Alamat Lengkap Pengantaran
+                    Alamat Lengkap Pengantaran <span className="text-[#C81E1E]">*</span>
                   </label>
                   <textarea
                     id="checkout-address"
                     rows={2}
-                    required
                     value={deliveryAddress}
-                    onChange={(e) => setDeliveryAddress(e.target.value)}
+                    onChange={handleAddressChange}
+                    onBlur={() => {
+                      if (deliveryAddress.trim()) {
+                        setAddressError(validateDeliveryAddress(deliveryAddress) ?? '');
+                      }
+                    }}
+                    aria-invalid={Boolean(addressError)}
+                    aria-describedby={addressError ? 'checkout-address-error' : undefined}
                     placeholder="Jalan, nomor rumah, dan patokan terdekat"
-                    className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
+                    className={`w-full px-3.5 py-2.5 text-sm border rounded-xl focus:outline-none ${
+                      addressError
+                        ? 'border-red-600 focus:border-red-600 bg-red-50/40 text-red-900'
+                        : 'border-[#E8DFD1] focus:border-[#1E1915]'
+                    }`}
                   />
+                  {addressError && (
+                    <p
+                      id="checkout-address-error"
+                      role="alert"
+                      data-testid="checkout-address-error"
+                      className="text-xs font-semibold text-red-600 mt-1.5 flex items-center gap-1"
+                    >
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{addressError}</span>
+                    </p>
+                  )}
                 </div>
               )}
 

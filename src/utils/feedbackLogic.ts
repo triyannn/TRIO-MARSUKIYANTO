@@ -321,9 +321,11 @@ export function buildCustomerServiceWaUrl(
   )}`;
 }
 
-// Strict customer identity validators for Contact Us
+// Strict customer identity validators for Contact Us, Checkout & Reservation
 export const CUSTOMER_NAME_INVALID_REGEX = /\d/;
+export const CUSTOMER_NAME_HAS_LETTER_REGEX = /[A-Za-zÀ-ÿ]/;
 export const CUSTOMER_PHONE_INVALID_REGEX = /[^0-9]/;
+export const CUSTOMER_PHONE_ALL_SAME_REGEX = /^(\d)\1+$/;
 export const CUSTOMER_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function validateCustomerName(name: string): string | null {
@@ -333,6 +335,10 @@ export function validateCustomerName(name: string): string | null {
   }
   if (CUSTOMER_NAME_INVALID_REGEX.test(trimmed)) {
     return 'Nama lengkap hanya boleh berisi huruf dan simbol (tanpa angka).';
+  }
+  const letterCount = (trimmed.match(/[A-Za-zÀ-ÿ]/g) ?? []).length;
+  if (letterCount < 2) {
+    return 'Nama lengkap minimal terdiri dari 2 huruf.';
   }
   return null;
 }
@@ -348,6 +354,15 @@ export function validateCustomerPhone(phone: string): string | null {
   if (trimmed.length < 9) {
     return 'Nomor HP / WhatsApp minimal 9 digit angka.';
   }
+  if (trimmed.length > 15) {
+    return 'Nomor HP / WhatsApp maksimal 15 digit angka.';
+  }
+  if (!/^(0|62)\d+$/.test(trimmed)) {
+    return 'Nomor HP harus diawali 0 atau 62 (contoh: 081234567890).';
+  }
+  if (CUSTOMER_PHONE_ALL_SAME_REGEX.test(trimmed)) {
+    return 'Masukkan nomor HP / WhatsApp yang valid dan aktif.';
+  }
   return null;
 }
 
@@ -358,6 +373,20 @@ export function validateCustomerEmail(email: string): string | null {
   }
   if (!CUSTOMER_EMAIL_REGEX.test(trimmed)) {
     return 'Format email tidak valid (contoh: nama@email.com).';
+  }
+  return null;
+}
+
+export function validateDeliveryAddress(address: string): string | null {
+  const trimmed = address.trim();
+  if (!trimmed) {
+    return 'Alamat lengkap pengantaran wajib diisi.';
+  }
+  if (trimmed.length < 10) {
+    return 'Alamat pengantaran terlalu singkat (minimal 10 karakter, sertakan jalan & patokan).';
+  }
+  if (!CUSTOMER_NAME_HAS_LETTER_REGEX.test(trimmed)) {
+    return 'Alamat pengantaran harus mencantumkan nama jalan atau lokasi.';
   }
   return null;
 }

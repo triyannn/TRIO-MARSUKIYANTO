@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowRight,
   Baby,
@@ -84,6 +84,18 @@ export const RoomTourShowcase: React.FC<RoomTourShowcaseProps> = ({
   const progressPct =
     duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
 
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.muted = true;
+    const tryPlay = el.play();
+    if (tryPlay && typeof tryPlay.catch === 'function') {
+      tryPlay
+        .then(() => setIsPlaying(true))
+        .catch(() => setIsPlaying(false));
+    }
+  }, []);
+
   const togglePlay = () => {
     const el = videoRef.current;
     if (!el) return;
@@ -160,10 +172,11 @@ export const RoomTourShowcase: React.FC<RoomTourShowcaseProps> = ({
             poster={ROOM_TOUR_POSTER}
             width={1280}
             height={720}
+            autoPlay
             playsInline
             loop
             muted={isMuted}
-            preload="metadata"
+            preload="auto"
             aria-label="Video Room Tour Outlet Geprek Aja Wonogiri"
             onClick={togglePlay}
             onPlay={() => setIsPlaying(true)}

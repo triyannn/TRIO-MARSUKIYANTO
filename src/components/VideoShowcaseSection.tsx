@@ -41,7 +41,7 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(10);
+  const [duration, setDuration] = useState(132.0);
 
   const featuredDishes = videoAsset.featuredMenuIds
     .map((id) => MENU_ITEMS.find((item) => item.id === id))
@@ -116,6 +116,16 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
     }
   };
 
+  const handleSeek = (nextSec: number) => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.currentTime = nextSec;
+    setCurrentTime(nextSec);
+  };
+
+  const progressPct =
+    duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
+
   const headingId = `${sectionId}-heading`;
   const dishGridCols =
     featuredDishes.length >= 3 ? 'grid-cols-1 md:grid-cols-3' : 'grid-cols-1 md:grid-cols-2';
@@ -183,7 +193,24 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
           />
         </div>
 
-        <div className="px-4 sm:px-6 py-3.5 border-t border-[#E8DFD1] flex flex-wrap items-center justify-between gap-3">
+        <div className="px-4 sm:px-6 pt-3 pb-3.5 border-t border-[#E8DFD1] space-y-2.5 bg-white">
+          <div className="relative flex items-center">
+            <input
+              type="range"
+              min={0}
+              max={duration || 132.0}
+              step={0.1}
+              value={currentTime}
+              onChange={(e) => handleSeek(Number(e.target.value))}
+              aria-label="Geser posisi video"
+              className="w-full h-1.5 rounded-full accent-[#C81E1E] cursor-pointer"
+              style={{
+                background: `linear-gradient(to right, #C81E1E ${progressPct}%, #E8DFD1 ${progressPct}%)`,
+              }}
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-xs text-[#5B5149]">
             <span className="font-semibold text-[#1E1915]">
               {isPlaying ? 'Sedang diputar' : 'Siap diputar'}
@@ -237,6 +264,7 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
               <span>Layar Penuh</span>
             </button>
           </div>
+        </div>
         </div>
       </div>
 

@@ -23,18 +23,22 @@ Website resmi pemesanan online dan informasi layanan **Geprek Aja Wonogiri** —
 ## Struktur Proyek
 
 ```text
-├── public/              # Aset publik & video Room Tour
-├── src/
-│   ├── assets/images/   # Foto menu, galeri, dan materi visual terkompresi
-│   ├── components/      # Komponen UI (Header, Menu, Promo, Reservasi, Contact Us, Keranjang, dll.)
-│   ├── data/            # Data menu, outlet, tautan platform, dan mapping foto
-│   ├── utils/           # Logika pesanan, promo, validasi form CS, dan unit test
-│   └── App.tsx          # Routing utama & tata letak aplikasi
-├── server/              # Utilitas sisi server
-├── server.ts            # Entry point Express + Vite middleware
-├── vercel.json          # Konfigurasi build & rewrite Vercel
-└── package.json
+├── assets/
+│   ├── icon/                          # Favicon & ikon aplikasi
+│   ├── logo/                          # Logo & maskot Geprek Aja
+│   ├── menu/                          # Foto produk, galeri & video promosi/room tour
+│   └── style/
+│       ├── css/                       # Tampilan & stylesheet
+│       └── js/                        # Logika & fungsi web
+├── pages/                             # Halaman utama (Beranda, Menu, Promo, Reservasi, Contact Us)
+├── package.json                       # Dependensi & skrip build (di root untuk Vite & Vercel)
+├── vite.config.ts, vercel.json, tsconfig.json
+├── Manual-Book-Website-Geprek-Aja.pdf # Manual book di root sejajar index.html
+├── index.html
+└── README.md
 ```
+
+> Catatan teknis: pada proyek berbasis Vite/Vercel, file `package.json`, `vite.config.ts`, `vercel.json`, dan `tsconfig.json` tetap diletakkan di root agar proses build dan deployment otomatis berjalan lancar.
 
 ## Menjalankan Secara Lokal
 
@@ -71,12 +75,15 @@ Proyek ini sudah dilengkapi konfigurasi `vercel.json`:
 
 Cukup push repositori ke GitHub lalu hubungkan ke proyek Vercel Anda untuk deployment otomatis.
 
-## Kontak Resmi
+---
 
-- **WhatsApp CS & Komplain:** 0838-2184-6574
-- **Instagram:** [@geprek_aja.id](https://www.instagram.com/geprek_aja.id)
-- **TikTok:** [@geprek_aja](https://www.tiktok.com/@geprek_aja)
-- **Outlet Pusat:** Jl. Jend. Sudirman No. 88, Wonogiri
+**Web Development Capstone Project: e-Commerce Company Profile**
+
+Nama Lengkap: Trio Marsukiyanto  
+NIM: 062502035  
+Dosen Pengampu: Fauzia Dhiyaa’ Farros, S.Kom., M.Kom.  
+Program Studi: S1 Bisnis Digital TA 2025/2026  
+Universitas Sugeng Hartono
 
 ---
 

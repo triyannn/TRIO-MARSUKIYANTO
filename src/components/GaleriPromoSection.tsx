@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { OUTLETS, type MenuItem } from '../data/menuData';
 import { GALERI_SHOWCASE_VIDEO } from '../data/videoData';
+import { CUSTOMER_NAME_INVALID_REGEX } from '../utils/feedbackLogic';
 import { formatRupiah, type CartItem } from '../utils/orderLogic';
 import {
   buildEventBundleWhatsAppUrl,
@@ -46,6 +47,7 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
   const [drinkId, setDrinkId] = useState<NasiBoxDrinkOption['id']>('le-minerale');
   const [selectedOutletId, setSelectedOutletId] = useState<string>(OUTLETS[0].id);
   const [customerName, setCustomerName] = useState<string>('');
+  const [nameError, setNameError] = useState<string>('');
   const [eventNote, setEventNote] = useState<string>('');
 
   const selectedPkg =
@@ -384,37 +386,37 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
                           ))}
                         </ul>
 
-                        <div className="pt-4 border-t border-[#F0E9DC] flex flex-col sm:flex-row sm:items-end justify-between gap-3 mt-auto">
-                          <div>
-                            <span className="block font-mono text-xs text-[#786B5E] line-through tabular-nums">
+                        <div className="pt-4 border-t border-[#F0E9DC] flex flex-wrap items-center justify-between gap-x-3 gap-y-3 mt-auto">
+                          <div className="min-w-0">
+                            <span className="block font-mono text-[11px] text-[#786B5E] line-through tabular-nums whitespace-nowrap">
                               {formatRupiah(combo.normalPrice)}
                             </span>
-                            <div className="flex items-baseline gap-2">
-                              <span className="font-mono text-lg sm:text-xl font-extrabold text-[#C81E1E] tabular-nums">
+                            <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                              <span className="font-mono text-[15px] sm:text-base font-extrabold text-[#C81E1E] tabular-nums whitespace-nowrap">
                                 {formatRupiah(combo.bundlePrice)}
                               </span>
-                              <span className="text-[11px] text-[#5B5149] tabular-nums">
+                              <span className="text-[11px] text-[#5B5149] tabular-nums whitespace-nowrap">
                                 ~{formatRupiah(perPax)}/org
                               </span>
                             </div>
                           </div>
 
-                          <div className="flex items-center gap-2 shrink-0">
+                          <div className="flex items-center gap-1.5 shrink-0">
                             <a
                               href={buildEventBundleWhatsAppUrl(combo)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex items-center justify-center gap-1.5 bg-[#FAF7F2] hover:bg-[#ECFDF5] border border-[#E8DFD1] hover:border-[#166534] text-[#1E1915] hover:text-[#166534] text-xs font-semibold px-3 py-2.5 rounded-xl transition-colors whitespace-nowrap"
+                              className="inline-flex items-center justify-center gap-1.5 bg-[#FAF7F2] hover:bg-[#ECFDF5] border border-[#E8DFD1] hover:border-[#166534] text-[#1E1915] hover:text-[#166534] text-xs font-semibold px-2.5 py-2 rounded-xl transition-colors whitespace-nowrap"
                             >
-                              <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                              <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                               <span>Pesan WA</span>
                             </a>
                             <button
                               type="button"
                               onClick={() => onAddBundle(eventBundleToCartItem(combo))}
-                              className="inline-flex items-center justify-center gap-1.5 bg-[#C81E1E] hover:bg-[#991B1B] text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
+                              className="inline-flex items-center justify-center gap-1.5 bg-[#C81E1E] hover:bg-[#991B1B] text-white text-xs font-semibold px-3 py-2 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
                             >
-                              <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
+                              <ShoppingBag className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                               <span>Tambah Paket</span>
                             </button>
                           </div>
@@ -680,10 +682,29 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
                     id="nasibox-name"
                     type="text"
                     value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      if (CUSTOMER_NAME_INVALID_REGEX.test(raw)) {
+                        setNameError('Nama pemesan hanya boleh huruf dan simbol (tanpa angka).');
+                        setCustomerName(raw.replace(/\d+/g, ''));
+                        return;
+                      }
+                      setNameError('');
+                      setCustomerName(raw);
+                    }}
+                    aria-invalid={Boolean(nameError)}
                     placeholder="Contoh: Ibu Rina"
-                    className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
+                    className={`w-full px-3.5 py-2.5 text-sm border rounded-xl focus:outline-none ${
+                      nameError
+                        ? 'border-red-600 focus:border-red-600 bg-red-50/40 text-red-900'
+                        : 'border-[#E8DFD1] focus:border-[#1E1915]'
+                    }`}
                   />
+                  {nameError && (
+                    <p role="alert" className="text-[11px] font-semibold text-red-600 mt-1">
+                      {nameError}
+                    </p>
+                  )}
                 </div>
 
                 <div>

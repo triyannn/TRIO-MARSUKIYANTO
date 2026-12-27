@@ -1,3 +1,8 @@
+import {
+  validateCustomerName,
+  validateCustomerPhone,
+} from './feedbackLogic';
+
 export type ReservationAreaOption =
   | 'Area Keluarga + Kursi Anak (High Chair)'
   | 'Sofa Booth AC Indoor'
@@ -78,11 +83,13 @@ export function validateReservationPayload(
   payload: ReservationPayload,
   referenceDateIso = getTodayIsoDate()
 ): string | null {
-  if (!payload.customerName.trim()) {
-    return 'Mohon isi nama pemesan untuk pencatatan meja di outlet.';
+  const nameErr = validateCustomerName(payload.customerName);
+  if (nameErr) {
+    return nameErr;
   }
-  if (payload.customerPhone.replace(/\D/g, '').length < 9) {
-    return 'Mohon masukkan nomor WhatsApp aktif (minimal 9 digit).';
+  const phoneErr = validateCustomerPhone(payload.customerPhone);
+  if (phoneErr) {
+    return phoneErr;
   }
   if (!payload.date || !/^\d{4}-\d{2}-\d{2}$/.test(payload.date)) {
     return 'Mohon pilih tanggal kedatangan yang valid.';
