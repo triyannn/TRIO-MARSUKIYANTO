@@ -14,12 +14,12 @@ export interface ShowcaseVideoAsset {
 
 export const HD_SHOWCASE_VIDEO: ShowcaseVideoAsset = {
   id: 'iklan-profil-geprek-aja',
-  kicker: 'Video Iklan & Profil Resmi HD 720p · Durasi 02:12',
+  kicker: 'Video Iklan & Profil Resmi HD 720p · Durasi 01:30',
   headingLead: 'Kenal Lebih Dekat:',
   headingHighlight: 'Menu, Logo & Visi Misi',
   title: 'Video Iklan Produk, Harga, Filosofi Logo, Visi Misi & Layanan Ramah Geprek Aja Wonogiri',
   subtitle:
-    'Tampilan rapi & hangat bergaya editorial dengan narasi suara alami dan petikan gitar akustik santai: filosofi logo Ayam Ceria, visi & misi resmi, layanan ramah 10–12 menit, menu lengkap & harga, hingga paket keluarga.',
+    'Video bergerak asli berpadu musik akustik khas kuliner, suara desis sambal hangat, dan narasi santai: sajian favorit & harga, filosofi logo Ayam Ceria, visi & misi resmi, hingga suasana nyaman outlet Wonogiri.',
   videoSrc: '/assets/videos/geprek-aja-iklan-profil.mp4',
   posterSrc: '/assets/videos/geprek-aja-iklan-profil-poster.jpg',
   width: 1280,

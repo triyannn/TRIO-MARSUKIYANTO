@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { getDishPhotoPath } from '../data/dishPhotos';
-import { getDishSvgMarkup } from '../utils/dishSvgArt';
+
+const PLACEHOLDER_SVG =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'%3E%3Crect width='4' height='3' fill='%23FAF7F2'/%3E%3C/svg%3E";
 
 interface DishIllustrationProps {
   dishId: string;
@@ -16,12 +18,32 @@ export const DishIllustration: React.FC<DishIllustrationProps> = ({
   priority = false,
 }) => {
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [fallbackSvg, setFallbackSvg] = useState<string | null>(null);
   const photoPath = getDishPhotoPath(dishId);
 
-  const resolvedSrc =
-    !photoFailed && photoPath
-      ? photoPath
-      : `data:image/svg+xml;utf8,${encodeURIComponent(getDishSvgMarkup(dishId))}`;
+  useEffect(() => {
+    setPhotoFailed(false);
+    setFallbackSvg(null);
+  }, [dishId]);
+
+  useEffect(() => {
+    if (photoPath && !photoFailed) return;
+    let active = true;
+    import('../utils/dishSvgArt')
+      .then((mod) => {
+        if (active) {
+          setFallbackSvg(
+            `data:image/svg+xml;utf8,${encodeURIComponent(mod.getDishSvgMarkup(dishId))}`
+          );
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [dishId, photoFailed, photoPath]);
+
+  const resolvedSrc = !photoFailed && photoPath ? photoPath : fallbackSvg ?? PLACEHOLDER_SVG;
 
   return (
     <img

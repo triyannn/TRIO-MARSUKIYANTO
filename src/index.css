@@ -75,6 +75,7 @@
 
 .animate-mascot-float {
   animation: mascotFloat 4s ease-in-out infinite;
+  will-change: transform;
 }
 
 .animate-mascot-shadow {
@@ -83,6 +84,7 @@
 
 .animate-promo-shimmer {
   animation: promoShimmer 4.6s ease-in-out infinite;
+  will-change: transform;
 }
 
 .animate-spin-slow {
@@ -92,6 +94,7 @@
 .cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: auto 560px;
+  contain: layout style;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -103,6 +106,7 @@
   .animate-promo-shimmer,
   .animate-spin-slow {
     animation: none;
+    will-change: auto;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

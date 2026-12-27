@@ -75,7 +75,11 @@ function formatTime(seconds: number): string {
 export const RoomTourShowcase: React.FC<RoomTourShowcaseProps> = ({
   onSelectBookingArea,
 }) => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const userPausedRef = useRef(false);
+  const isVisibleRef = useRef(true);
+  const lastTimeRef = useRef(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
@@ -85,26 +89,69 @@ export const RoomTourShowcase: React.FC<RoomTourShowcaseProps> = ({
     duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
 
   useEffect(() => {
+    const node = containerRef.current;
     const el = videoRef.current;
     if (!el) return;
     el.muted = true;
-    const tryPlay = el.play();
-    if (tryPlay && typeof tryPlay.catch === 'function') {
-      tryPlay
-        .then(() => setIsPlaying(true))
-        .catch(() => setIsPlaying(false));
+
+    const tryPlay = () => {
+      if (userPausedRef.current || document.hidden) return;
+      const p = el.play();
+      if (p && typeof p.catch === 'function') {
+        p.then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+      }
+    };
+
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      isVisibleRef.current = true;
+      tryPlay();
+      return;
     }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((e) => e.isIntersecting);
+        isVisibleRef.current = visible;
+        if (visible && !userPausedRef.current && !document.hidden) {
+          tryPlay();
+        } else if (!visible && !el.paused) {
+          el.pause();
+          setIsPlaying(false);
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(node);
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        if (!el.paused) {
+          el.pause();
+          setIsPlaying(false);
+        }
+      } else if (isVisibleRef.current && !userPausedRef.current) {
+        tryPlay();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
   }, []);
 
   const togglePlay = () => {
     const el = videoRef.current;
     if (!el) return;
     if (el.paused) {
+      userPausedRef.current = false;
       const p = el.play();
       if (p && typeof p.catch === 'function') {
         p.catch(() => setIsPlaying(false));
       }
     } else {
+      userPausedRef.current = true;
       el.pause();
     }
   };
@@ -121,6 +168,7 @@ export const RoomTourShowcase: React.FC<RoomTourShowcaseProps> = ({
     const el = videoRef.current;
     if (!el) return;
     el.currentTime = nextSec;
+    lastTimeRef.current = nextSec;
     setCurrentTime(nextSec);
   };
 
@@ -134,6 +182,7 @@ export const RoomTourShowcase: React.FC<RoomTourShowcaseProps> = ({
 
   return (
     <div
+      ref={containerRef}
       data-testid="reservasi-room-tour"
       className="w-full bg-white border border-[#E8DFD1] rounded-2xl p-5 sm:p-7 space-y-5 shadow-[0_6px_22px_rgba(30,25,21,0.03)]"
     >
@@ -172,16 +221,21 @@ export const RoomTourShowcase: React.FC<RoomTourShowcaseProps> = ({
             poster={ROOM_TOUR_POSTER}
             width={1280}
             height={720}
-            autoPlay
             playsInline
             loop
             muted={isMuted}
-            preload="auto"
+            preload="metadata"
             aria-label="Video Room Tour Outlet Geprek Aja Wonogiri"
             onClick={togglePlay}
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
-            onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+            onTimeUpdate={(e) => {
+              const t = e.currentTarget.currentTime;
+              if (Math.abs(t - lastTimeRef.current) >= 0.45 || e.currentTarget.ended) {
+                lastTimeRef.current = t;
+                setCurrentTime(t);
+              }
+            }}
             onLoadedMetadata={(e) => {
               if (e.currentTarget.duration && Number.isFinite(e.currentTarget.duration)) {
                 setDuration(e.currentTarget.duration);

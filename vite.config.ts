@@ -38,6 +38,29 @@ export default defineConfig(({mode}) => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    build: {
+      target: 'es2020',
+      minify: 'esbuild',
+      cssMinify: true,
+      sourcemap: false,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            const norm = id.replace(/\\/g, '/');
+            if (!norm.includes('/node_modules/')) return;
+            if (/\/node_modules\/(react|react-dom|scheduler)\//.test(norm)) {
+              return 'vendor-react';
+            }
+            if (/\/node_modules\/(motion|framer-motion|motion-dom|motion-utils)\//.test(norm)) {
+              return 'vendor-motion';
+            }
+            if (norm.includes('/node_modules/lucide-react/')) {
+              return 'vendor-icons';
+            }
+          },
+        },
+      },
+    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.

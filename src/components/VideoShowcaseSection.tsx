@@ -37,39 +37,89 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const userPausedRef = useRef(false);
+  const isVisibleRef = useRef(false);
+  const lastTimeRef = useRef(0);
   const [shouldLoadVideo, setShouldLoadVideo] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(true);
   const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(132.0);
+  const [duration, setDuration] = useState(90.0);
 
   const featuredDishes = videoAsset.featuredMenuIds
     .map((id) => MENU_ITEMS.find((item) => item.id === id))
     .filter((item): item is MenuItem => Boolean(item));
 
-  // Defer downloading multi-MB MP4 until user scrolls near the video player
+  // Defer downloading multi-MB MP4 until near viewport, and pause offscreen to stop decoding
   useEffect(() => {
     const node = containerRef.current;
     if (!node) return;
     if (typeof IntersectionObserver === 'undefined') {
+      isVisibleRef.current = true;
       setShouldLoadVideo(true);
       return;
     }
-    const observer = new IntersectionObserver(
+
+    const loadObserver = new IntersectionObserver(
       (entries) => {
         if (entries.some((e) => e.isIntersecting)) {
           setShouldLoadVideo(true);
-          observer.disconnect();
+          loadObserver.disconnect();
         }
       },
       { rootMargin: '250px 0px' }
     );
-    observer.observe(node);
-    return () => observer.disconnect();
+
+    const playObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((e) => e.isIntersecting);
+        isVisibleRef.current = visible;
+        const el = videoRef.current;
+        if (!el) return;
+        if (visible && !userPausedRef.current && !document.hidden) {
+          const p = el.play();
+          if (p && typeof p.catch === 'function') {
+            p.then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+          }
+        } else if (!visible && !el.paused) {
+          el.pause();
+          setIsPlaying(false);
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    loadObserver.observe(node);
+    playObserver.observe(node);
+
+    return () => {
+      loadObserver.disconnect();
+      playObserver.disconnect();
+    };
   }, []);
 
   useEffect(() => {
-    if (!shouldLoadVideo) return;
+    const handleVisibility = () => {
+      const el = videoRef.current;
+      if (!el) return;
+      if (document.hidden) {
+        if (!el.paused) {
+          el.pause();
+          setIsPlaying(false);
+        }
+      } else if (isVisibleRef.current && !userPausedRef.current) {
+        const p = el.play();
+        if (p && typeof p.catch === 'function') {
+          p.then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+        }
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => document.removeEventListener('visibilitychange', handleVisibility);
+  }, []);
+
+  useEffect(() => {
+    if (!shouldLoadVideo || !isVisibleRef.current || userPausedRef.current || document.hidden) return;
     const el = videoRef.current;
     if (!el) return;
     const tryPlay = el.play();
@@ -82,18 +132,21 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
 
   const togglePlay = () => {
     if (!shouldLoadVideo) {
+      userPausedRef.current = false;
       setShouldLoadVideo(true);
       return;
     }
     const el = videoRef.current;
     if (!el) return;
     if (el.paused) {
+      userPausedRef.current = false;
       const p = el.play();
       if (p && typeof p.catch === 'function') {
         p.catch(() => {});
       }
       setIsPlaying(true);
     } else {
+      userPausedRef.current = true;
       el.pause();
       setIsPlaying(false);
     }
@@ -120,6 +173,7 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
     const el = videoRef.current;
     if (!el) return;
     el.currentTime = nextSec;
+    lastTimeRef.current = nextSec;
     setCurrentTime(nextSec);
   };
 
@@ -183,7 +237,13 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
             aria-label={videoAsset.title}
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
-            onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+            onTimeUpdate={(e) => {
+              const t = e.currentTarget.currentTime;
+              if (Math.abs(t - lastTimeRef.current) >= 0.45 || e.currentTarget.ended) {
+                lastTimeRef.current = t;
+                setCurrentTime(t);
+              }
+            }}
             onLoadedMetadata={(e) => {
               if (e.currentTarget.duration) {
                 setDuration(e.currentTarget.duration);
@@ -198,7 +258,7 @@ export const VideoShowcaseSection: React.FC<VideoShowcaseSectionProps> = ({
             <input
               type="range"
               min={0}
-              max={duration || 132.0}
+              max={duration || 90.0}
               step={0.1}
               value={currentTime}
               onChange={(e) => handleSeek(Number(e.target.value))}
