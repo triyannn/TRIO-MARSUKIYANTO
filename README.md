@@ -2,7 +2,7 @@
 
 Website resmi pemesanan online dan informasi layanan **Geprek Aja Wonogiri** — menyajikan ayam geprek krispi dengan sambal ulek cobek segar (Level 0–5), paket bundling hemat, add-ons, minuman segar, reservasi meja, serta pusat layanan pelanggan terintegrasi WhatsApp.
 
-**Demo Live:** https://geprek-aja-wonogiri.vercel.app/
+**Demo Live:** https://geprek-aja.vercel.app/
 
 ## Fitur Utama
 
