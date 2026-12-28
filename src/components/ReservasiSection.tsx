@@ -13,6 +13,8 @@ import {
   UtensilsCrossed,
 } from 'lucide-react';
 import { RoomTourShowcase } from './RoomTourShowcase';
+import { motion } from 'motion/react';
+import standingMascotImg from '../assets/images/mascot_standing_transparent.png';
 import { OUTLETS, PLATFORM_LINKS } from '../data/menuData';
 import {
   CUSTOMER_NAME_INVALID_REGEX,
@@ -170,6 +172,34 @@ export const ReservasiSection: React.FC<ReservasiSectionProps> = ({
         {/* Video Room Tour Sebelum Formulir */}
         <RoomTourShowcase onSelectBookingArea={handleSelectBookingArea} />
 
+        {/* Clean 4-Step Reservation Flow */}
+        <div
+          aria-label="Langkah reservasi meja"
+          className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
+        >
+          {[
+            { num: '01', title: 'Pilih Cabang', desc: 'Wonogiri Kota, Selogiri, atau Baturetno' },
+            { num: '02', title: 'Atur Jam & Area', desc: 'Indoor AC, kursi balita, atau meja rombongan' },
+            { num: '03', title: 'Dapat Kode Booking', desc: 'Kode RSV instan tanpa DP (<10 orang)' },
+            { num: '04', title: 'Meja Siap Menyambut', desc: 'Konfirmasi WhatsApp lalu datang sesuai jadwal' },
+          ].map((step) => (
+            <div
+              key={step.num}
+              className="bg-white border border-[#E8DFD1] rounded-2xl p-4 hover:-translate-y-0.5 hover:border-[#166534]/60 transition-[transform,border-color] duration-200"
+            >
+              <span className="font-mono text-xs font-bold text-[#C81E1E] tabular-nums">
+                {step.num}
+              </span>
+              <h3 className="font-display text-sm font-bold text-[#1E1915] mt-1">
+                {step.title}
+              </h3>
+              <p className="text-[11px] text-[#5B5149] mt-0.5 leading-snug">
+                {step.desc}
+              </p>
+            </div>
+          ))}
+        </div>
+
         {/* Full-Width 100% Reservation Form */}
         <div
           id="form-reservasi"
@@ -188,20 +218,35 @@ export const ReservasiSection: React.FC<ReservasiSectionProps> = ({
           </div>
 
           {confirmedRecord && (
-            <div
+            <motion.div
               role="status"
               data-testid="rsv-success-banner"
+              initial={{ opacity: 0, scale: 0.97, y: 6 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
               className="bg-[#ECFDF5] border border-[#BBF7D0] rounded-xl p-4 sm:p-5 space-y-3"
             >
-              <div className="flex items-start gap-2.5">
-                <CheckCircle2
-                  className="w-5 h-5 text-[#166534] shrink-0 mt-0.5"
-                  aria-hidden="true"
+              <div className="flex flex-col sm:flex-row sm:items-center gap-3.5">
+                <img
+                  src={standingMascotImg}
+                  alt="Maskot Geprek Aja merayakan booking meja berhasil"
+                  width={76}
+                  height={102}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="h-20 w-auto object-contain select-none drop-shadow-[0_6px_10px_rgba(30,25,21,0.12)] animate-mascot-stand shrink-0"
                 />
-                <div className="space-y-1 text-xs sm:text-sm">
-                  <p className="font-bold text-[#166534]">
-                    Booking Meja Tercatat · Kode{' '}
-                    <span className="font-mono">{confirmedRecord.bookingCode}</span>
+                <div className="space-y-1 text-xs sm:text-sm min-w-0 flex-1">
+                  <p className="inline-flex items-center gap-1.5 font-bold text-[#166534]">
+                    <CheckCircle2
+                      className="w-4 h-4 text-[#166534] shrink-0"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Booking Meja Tercatat · Kode{' '}
+                      <span className="font-mono">{confirmedRecord.bookingCode}</span>
+                    </span>
                   </p>
                   <p className="text-[#14532D]">
                     <strong>{confirmedRecord.customerName}</strong> ({confirmedRecord.guests} orang) ·{' '}
@@ -236,7 +281,7 @@ export const ReservasiSection: React.FC<ReservasiSectionProps> = ({
                   Buat Reservasi Baru
                 </button>
               </div>
-            </div>
+            </motion.div>
           )}
 
           {errorMsg && (

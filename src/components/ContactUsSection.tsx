@@ -11,6 +11,7 @@ import {
   Star,
 } from 'lucide-react';
 import { DISH_PHOTO_PATHS } from '../data/dishPhotos';
+import mascotCsHelperImg from '../assets/images/mascot_cs_helper_transparent.png';
 import {
   MENU_ITEMS,
   OUTLETS,
@@ -926,13 +927,25 @@ export const ContactUsSection: React.FC = () => {
         {/* Full-Width Calm Customer Service Info Strip Below Form */}
         <aside className="w-full bg-white border border-[#E8DFD1] rounded-2xl p-6 sm:p-7 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#F0E9DC] pb-4">
-            <div className="space-y-1">
-              <p className="text-xs font-semibold text-[#EA580C]">
-                Bantuan Cepat &amp; Pengaduan
-              </p>
-              <h2 className="font-display text-lg font-bold text-[#1E1915]">
-                Customer Service Resmi Geprek Aja
-              </h2>
+            <div className="flex items-center gap-3.5">
+              <img
+                src={mascotCsHelperImg}
+                alt="Maskot Customer Service Geprek Aja dengan headset"
+                width={64}
+                height={64}
+                loading="lazy"
+                decoding="async"
+                referrerPolicy="no-referrer"
+                className="w-14 h-14 sm:w-16 sm:h-16 object-contain shrink-0 drop-shadow-[0_4px_8px_rgba(30,25,21,0.10)] select-none"
+              />
+              <div className="space-y-1">
+                <p className="text-xs font-semibold text-[#EA580C]">
+                  Bantuan Cepat &amp; Pengaduan
+                </p>
+                <h2 className="font-display text-lg font-bold text-[#1E1915]">
+                  Customer Service Resmi Geprek Aja
+                </h2>
+              </div>
             </div>
 
             <a

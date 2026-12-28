@@ -29,13 +29,14 @@ import {
 import { Header, type AppPage } from './components/Header';
 import { BrandMascotHero } from './components/BrandMascotHero';
 import { OfficialProfileSection } from './components/OfficialProfileSection';
+import { HalalBadge } from './components/HalalBadge';
 import { FacilitiesSection } from './components/FacilitiesSection';
 import { CustomerTrustSection } from './components/CustomerTrustSection';
 import { DishIllustration } from './components/DishIllustration';
 import { HomeLocationPlugin } from './components/HomeLocationPlugin';
 import { FloatingPromoDock } from './components/FloatingPromoDock';
 import { VideoShowcaseSection } from './components/VideoShowcaseSection';
-import { PROMO_BUNDLES, promoBundleToCartItem } from './utils/promoLogic';
+import { PROMO_BUNDLES, promoBundleToCartItem, type NasiBoxPackage } from './utils/promoLogic';
 
 const loadCustomizeModal = () => import('./components/CustomizeModal');
 const loadCartDrawer = () => import('./components/CartDrawer');
@@ -43,7 +44,7 @@ const loadPaymentVoucherModal = () => import('./components/PaymentVoucherModal')
 const loadGaleriPromoSection = () => import('./components/GaleriPromoSection');
 const loadContactUsSection = () => import('./components/ContactUsSection');
 const loadReservasiSection = () => import('./components/ReservasiSection');
-const loadQuickOrderCatalogSection = () => import('./components/QuickOrderCatalogSection');
+const loadGroupOrderCatalogSection = () => import('./components/GroupOrderCatalogSection');
 
 const CustomizeModal = lazy(() =>
   loadCustomizeModal().then((m) => ({ default: m.CustomizeModal }))
@@ -63,8 +64,8 @@ const ContactUsSection = lazy(() =>
 const ReservasiSection = lazy(() =>
   loadReservasiSection().then((m) => ({ default: m.ReservasiSection }))
 );
-const QuickOrderCatalogSection = lazy(() =>
-  loadQuickOrderCatalogSection().then((m) => ({ default: m.QuickOrderCatalogSection }))
+const GroupOrderCatalogSection = lazy(() =>
+  loadGroupOrderCatalogSection().then((m) => ({ default: m.GroupOrderCatalogSection }))
 );
 
 const ORDERS_STORAGE_KEY = 'geprek_aja_orders_v1';
@@ -92,6 +93,8 @@ export default function App() {
   const [selectedOutletId, setSelectedOutletId] = useState<string>(
     OUTLETS[0].id
   );
+  const [selectedGroupPkgId, setSelectedGroupPkgId] =
+    useState<NasiBoxPackage['id']>('box-hemat');
   const [mapsQuotaExceeded, setMapsQuotaExceeded] = useState(false);
 
   useEffect(() => {
@@ -135,7 +138,7 @@ export default function App() {
       void loadCustomizeModal();
       void loadCartDrawer();
       void loadPaymentVoucherModal();
-      void loadQuickOrderCatalogSection();
+      void loadGroupOrderCatalogSection();
     };
     const w = window as unknown as {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
@@ -169,7 +172,31 @@ export default function App() {
     }
   };
 
+  const navigateToGroupOrderForm = (pkgId?: NasiBoxPackage['id']) => {
+    if (pkgId) {
+      setSelectedGroupPkgId(pkgId);
+    }
+    void loadGroupOrderCatalogSection();
+    setActivePage('menu');
+    if (typeof window !== 'undefined') {
+      const targetHash = '#/menu';
+      if (window.location.hash !== targetHash) {
+        window.location.hash = targetHash;
+      }
+      window.setTimeout(() => {
+        const el = document.getElementById('pesan-rombongan-katalog');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 120);
+    }
+  };
+
   const navigateToPromoSection = (target: 'top' | 'nasibox') => {
+    if (target === 'nasibox') {
+      navigateToGroupOrderForm();
+      return;
+    }
     void loadGaleriPromoSection();
     setActivePage('promo');
     if (typeof window !== 'undefined') {
@@ -177,16 +204,7 @@ export default function App() {
       if (window.location.hash !== targetHash) {
         window.location.hash = targetHash;
       }
-      if (target === 'top') {
-        window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
-      } else {
-        window.setTimeout(() => {
-          const el = document.getElementById('nasibox-heading');
-          if (el) {
-            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
-        }, 80);
-      }
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
   };
 
@@ -591,7 +609,7 @@ export default function App() {
                   <div id="paket" className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-[#C81E1E]">
-                        {MENU_ITEMS.length} Hidangan Unik · Kustomisasi Level 0–5 &amp; Olahan Ayam &amp; Minuman
+                        {MENU_ITEMS.length} Hidangan Unik · Kustomisasi Level 0–5, Ala Carte &amp; Add-ons &amp; Minuman
                       </p>
                       <h1
                         id="menu-heading"
@@ -612,9 +630,9 @@ export default function App() {
                     >
                       {[
                         { id: 'all', label: 'Semua Menu' },
-                        { id: 'ayam', label: 'Ayam Geprek' },
-                        { id: 'paket', label: 'Paket Duo & Hemat' },
-                        { id: 'olahan', label: 'Olahan & Add-ons' },
+                        { id: 'ayam', label: 'Menu Geprek' },
+                        { id: 'olahan', label: 'Ala Carte' },
+                        { id: 'paket', label: 'Paket Rombongan' },
                         { id: 'minuman', label: 'Minuman' },
                       ].map((tab) => {
                         const active = filter === tab.id;
@@ -645,26 +663,70 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Tri-color Spice Level Reference Bar */}
-                  <div className="bg-white border border-[#E8DFD1] rounded-2xl px-4 py-3 grid grid-cols-1 min-[420px]:grid-cols-2 lg:flex lg:flex-wrap lg:items-center gap-x-4 xl:gap-x-5 gap-y-2 text-xs text-[#5B5149]">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[#1E1915] min-[420px]:col-span-2 lg:col-auto">
-                      <Flame className="w-4 h-4 text-[#EA580C] shrink-0" aria-hidden="true" />
-                      <span>Panduan Level Kepedasan:</span>
-                    </span>
-                    {SPICE_LEVELS.map((lvl) => {
-                      const colorCls =
-                        lvl.level <= 1
-                          ? 'text-[#166534]'
-                          : lvl.level <= 3
-                            ? 'text-[#EA580C]'
-                            : 'text-[#C81E1E]';
-                      return (
-                        <span key={lvl.level} className="whitespace-nowrap">
-                          <strong className={colorCls}>Lv.{lvl.level}</strong>{' '}
-                          {lvl.name}
+                  {/* Tri-color Interactive Spice Level Meter */}
+                  <div className="bg-white border border-[#E8DFD1] rounded-2xl px-4 py-3.5 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-[#1E1915]">
+                        <Flame className="w-4 h-4 text-[#C81E1E] shrink-0" aria-hidden="true" />
+                        <span>Panduan Level Kepedasan (Klik untuk cek intensitas):</span>
+                      </span>
+                      <div className="inline-flex items-center gap-1.5" aria-live="polite">
+                        <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+                          {[1, 2, 3, 4, 5].map((idx) => (
+                            <motion.span
+                              key={idx}
+                              animate={{
+                                scale: idx <= previewSpiceLevel ? [1, 1.18, 1] : 0.85,
+                                opacity: idx <= previewSpiceLevel ? 1 : 0.22,
+                              }}
+                              transition={{ duration: 0.22 }}
+                              className="inline-flex"
+                            >
+                              <Flame
+                                className={`w-3.5 h-3.5 ${
+                                  previewSpiceLevel <= 1
+                                    ? 'text-[#166534] fill-[#166534]'
+                                    : previewSpiceLevel <= 3
+                                      ? 'text-[#EA580C] fill-[#EA580C]'
+                                      : 'text-[#C81E1E] fill-[#C81E1E]'
+                                }`}
+                              />
+                            </motion.span>
+                          ))}
                         </span>
-                      );
-                    })}
+                        <span className="font-mono font-bold text-[#1E1915] tabular-nums">
+                          {activeSpiceInfo.intensityTag}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                      {SPICE_LEVELS.map((lvl) => {
+                        const selected = lvl.level === previewSpiceLevel;
+                        const activeCls =
+                          lvl.level <= 1
+                            ? 'bg-[#166534] text-white border-[#166534]'
+                            : lvl.level <= 3
+                              ? 'bg-[#EA580C] text-white border-[#EA580C]'
+                              : 'bg-[#C81E1E] text-white border-[#C81E1E]';
+                        return (
+                          <button
+                            key={lvl.level}
+                            type="button"
+                            onClick={() => setPreviewSpiceLevel(lvl.level)}
+                            aria-pressed={selected}
+                            className={`px-2.5 py-1.5 rounded-lg border font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                              selected
+                                ? activeCls
+                                : 'bg-[#FAF7F2] text-[#5B5149] border-[#E8DFD1] hover:border-[#1E1915] hover:text-[#1E1915]'
+                            }`}
+                          >
+                            <span className="font-mono">Lv.{lvl.level}</span>{' '}
+                            <span>{lvl.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
 
                   {/* Promo Hemat Hari Ini on Menu Page */}
@@ -810,9 +872,9 @@ export default function App() {
                     {filteredMenu.map((item, idx) => renderMenuCard(item, idx))}
                   </div>
 
-                  {/* Quick Order Form moved to Katalog (#/menu) */}
+                  {/* Group Order / Nasi Box Form moved from Galeri & Promo to Katalog (#/menu) */}
                   <Suspense fallback={null}>
-                    <QuickOrderCatalogSection onAddToCart={handleAddToCart} />
+                    <GroupOrderCatalogSection initialPackageId={selectedGroupPkgId} />
                   </Suspense>
 
                   {/* Integrated Delivery & Customer Service Quick Strip */}
@@ -897,6 +959,7 @@ export default function App() {
                     onAddBundle={handleAddToCart}
                     onSelectDish={(item) => setCustomizingItem(item)}
                     onGoToMenu={() => navigateTo('menu', 'all')}
+                    onGoToGroupOrderForm={(pkgId) => navigateToGroupOrderForm(pkgId)}
                   />
                 </Suspense>
               </motion.div>
@@ -1018,9 +1081,12 @@ export default function App() {
             </div>
 
             <div className="pt-4 border-t border-[#F5EFE6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-[#786B5E] whitespace-nowrap">
-                &copy; 2027 Geprek Aja Wonogiri. Hak cipta dilindungi.
-              </p>
+              <div className="flex flex-wrap items-center gap-3.5">
+                <HalalBadge />
+                <p className="text-[#786B5E] whitespace-nowrap">
+                  &copy; 2027 Geprek Aja Wonogiri. Hak cipta dilindungi.
+                </p>
+              </div>
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <a
@@ -1100,7 +1166,7 @@ export default function App() {
             !customizingItem
           }
           onGoPromo={() => navigateToPromoSection('top')}
-          onGoNasiBox={() => navigateToPromoSection('nasibox')}
+          onGoNasiBox={() => navigateToGroupOrderForm()}
         />
 
         {checkoutOpen && (

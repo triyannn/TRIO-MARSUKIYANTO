@@ -25,7 +25,11 @@ export type DishVisualId =
   | 'es-teh-tarik'
   | 'bundling-ayam-utuh'
   | 'kentang-goreng'
-  | 'mix-platter';
+  | 'mix-platter'
+  | 'alacarte-sayap'
+  | 'alacarte-paha-bawah'
+  | 'alacarte-paha-atas'
+  | 'alacarte-dada';
 
 const SVG_HEADER =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" width="480" height="340">';
@@ -933,6 +937,52 @@ export function getDishSvgMarkup(dishId: string): string {
   <rect x="304" y="92" width="96" height="72" rx="12" fill="#B45309"/>
   <circle cx="332" cy="212" r="24" fill="#DC2626"/>
   <circle cx="384" cy="212" r="24" fill="#FACC15"/>
+</svg>`;
+
+    case 'alacarte-sayap':
+      return `${SVG_HEADER}
+  <rect width="480" height="340" fill="#FAF5EC"/>
+  <ellipse cx="240" cy="186" rx="146" ry="96" fill="#E8DFD1"/>
+  <ellipse cx="240" cy="178" rx="138" ry="88" fill="#FFFFFF" stroke="#D6CCC2" stroke-width="3"/>
+  <path d="M136 188 C148 134, 218 112, 272 132 C310 146, 314 196, 268 206 C230 214, 184 234, 146 218 Z" fill="#D97706"/>
+  <path d="M150 186 C166 146, 218 128, 262 144 C290 154, 290 188, 256 196 C222 204, 182 218, 154 206 Z" fill="#F59E0B"/>
+  <circle cx="318" cy="210" r="28" fill="#991B1B" stroke="#FFFFFF" stroke-width="4"/>
+  <ellipse cx="332" cy="144" rx="20" ry="14" fill="#BBF7D0" stroke="#166534" stroke-width="2.5"/>
+</svg>`;
+
+    case 'alacarte-paha-bawah':
+      return `${SVG_HEADER}
+  <rect width="480" height="340" fill="#FBF6EE"/>
+  <ellipse cx="240" cy="186" rx="148" ry="96" fill="#E5DCCF"/>
+  <ellipse cx="240" cy="178" rx="140" ry="88" fill="#FFFDF9" stroke="#D6CCC2" stroke-width="3"/>
+  <path d="M130 162 C136 116, 206 112, 246 148 L318 190 C338 198, 330 226, 306 218 L234 186 C188 220, 124 206, 130 162 Z" fill="#B45309"/>
+  <circle cx="182" cy="164" r="46" fill="#D97706"/>
+  <circle cx="322" cy="146" r="30" fill="#DC2626" stroke="#FFFFFF" stroke-width="4"/>
+  <ellipse cx="146" cy="222" rx="18" ry="10" fill="#22C55E"/>
+</svg>`;
+
+    case 'alacarte-paha-atas':
+      return `${SVG_HEADER}
+  <rect width="480" height="340" fill="#F9F4EA"/>
+  <ellipse cx="240" cy="188" rx="150" ry="98" fill="#E3DACB"/>
+  <ellipse cx="240" cy="178" rx="142" ry="90" fill="#FFFFFF" stroke="#CFC4B4" stroke-width="3"/>
+  <ellipse cx="244" cy="174" rx="76" ry="52" fill="#B45309"/>
+  <ellipse cx="238" cy="166" rx="64" ry="42" fill="#EA580C" opacity="0.55"/>
+  <ellipse cx="244" cy="174" rx="46" ry="28" fill="#F59E0B"/>
+  <circle cx="142" cy="168" r="30" fill="#B91C1C" stroke="#FFFFFF" stroke-width="4"/>
+  <ellipse cx="332" cy="204" rx="22" ry="14" fill="#DCFCE7" stroke="#15803D" stroke-width="2.5"/>
+</svg>`;
+
+    case 'alacarte-dada':
+      return `${SVG_HEADER}
+  <rect width="480" height="340" fill="#FAF6EF"/>
+  <ellipse cx="240" cy="186" rx="152" ry="98" fill="#E7DED0"/>
+  <ellipse cx="240" cy="178" rx="144" ry="90" fill="#FFFFFF" stroke="#D6CCC2" stroke-width="3"/>
+  <path d="M126 176 C128 118, 206 102, 268 124 C306 138, 304 210, 242 222 C178 234, 124 214, 126 176 Z" fill="#92400E"/>
+  <path d="M138 172 C142 128, 206 114, 256 132 C288 144, 286 198, 236 208 C182 218, 136 202, 138 172 Z" fill="#F59E0B"/>
+  <circle cx="332" cy="144" r="28" fill="#B91C1C" stroke="#FFFFFF" stroke-width="4"/>
+  <path d="M312 204 A26 26 0 0 0 356 220 Z" fill="#15803D"/>
+  <path d="M318 206 A20 20 0 0 0 348 218 Z" fill="#BEF264"/>
 </svg>`;
 
     default:

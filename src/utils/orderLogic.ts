@@ -29,6 +29,7 @@ export interface VoucherRecord {
   createdAt: string;
   customerName: string;
   customerPhone: string;
+  customerEmail?: string;
   deliveryAddress?: string;
   outletId: string;
   outletName: string;
@@ -206,6 +207,7 @@ export function buildWhatsAppOrderUrl(params: {
   items: CartItem[];
   total: number;
   customerName?: string;
+  customerEmail?: string;
   outletName?: string;
   voucherCode?: string;
   riceLabel?: string;
@@ -215,6 +217,7 @@ export function buildWhatsAppOrderUrl(params: {
     items,
     total,
     customerName,
+    customerEmail,
     outletName,
     voucherCode,
     riceLabel,
@@ -227,6 +230,9 @@ export function buildWhatsAppOrderUrl(params: {
   }
   if (customerName) {
     lines.push(`Nama: ${customerName}`);
+  }
+  if (customerEmail) {
+    lines.push(`Email: ${customerEmail}`);
   }
   if (outletName) {
     lines.push(`Outlet: ${outletName}`);

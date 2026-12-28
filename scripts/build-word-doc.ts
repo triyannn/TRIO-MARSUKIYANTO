@@ -893,7 +893,6 @@ function buildDocumentXml(): string {
         { lbl: 'Website Live (Vercel)', val: MANUAL_BOOK_AUTHOR.vercelUrl, isLink: true },
         { lbl: 'Repository Kode (GitHub)', val: MANUAL_BOOK_AUTHOR.githubUrl, isLink: true },
         { lbl: 'Arsip Manual Book (Drive)', val: MANUAL_BOOK_AUTHOR.googleDriveUrl, isLink: true },
-        { lbl: 'Referensi (Geprek Bensu)', val: MANUAL_BOOK_AUTHOR.geprekBensuUrl, isLink: true },
         { lbl: 'WhatsApp & Sosial Media', val: `WhatsApp Resmi ${MANUAL_BOOK_AUTHOR.whatsappDisplay}  ·  Instagram ${MANUAL_BOOK_AUTHOR.instagram}  ·  TikTok ${MANUAL_BOOK_AUTHOR.tiktok}`, isLink: false },
       ].map((rf, idx) => {
         const bg = idx % 2 === 1 ? C.cream : C.white;

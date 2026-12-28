@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
-import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react';
+import { MessageCircle, Minus, Plus, Trash2, X } from 'lucide-react';
+import standingMascotImg from '../assets/images/mascot_standing_transparent.png';
 import {
   MENU_ITEMS,
   PLATFORM_LINKS,
@@ -121,14 +122,27 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
         <div className="flex-1 overflow-y-auto p-5 space-y-5">
           {items.length === 0 ? (
-            <div className="py-12 text-center space-y-3">
-              <div className="w-12 h-12 rounded-full bg-[#FAF7F2] border border-[#E8DFD1] mx-auto flex items-center justify-center text-[#5B5149]">
-                <ShoppingBag className="w-5 h-5" aria-hidden="true" />
+            <div className="py-10 text-center space-y-3">
+              <div className="flex flex-col items-center justify-center">
+                <img
+                  src={standingMascotImg}
+                  alt="Maskot Geprek Aja mengajak memilih menu"
+                  width={120}
+                  height={160}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  className="h-28 w-auto object-contain select-none drop-shadow-[0_6px_12px_rgba(30,25,21,0.12)] animate-mascot-stand"
+                />
+                <div
+                  aria-hidden="true"
+                  className="w-16 h-1.5 rounded-full bg-[#1E1915]/20 -mt-0.5 animate-mascot-shadow"
+                />
               </div>
-              <p className="text-sm font-medium text-[#1E1915]">
+              <p className="text-sm font-semibold text-[#1E1915]">
                 Keranjang Anda masih kosong
               </p>
-              <p className="text-xs text-[#5B5149] max-w-xs mx-auto">
+              <p className="text-xs text-[#5B5149] max-w-xs mx-auto leading-relaxed">
                 Pilih Ayam Geprek Mozza, Lombok Ijo, Pedas Nagih, atau Paket Duo &amp; Hemat dari daftar menu.
               </p>
             </div>

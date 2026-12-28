@@ -73,13 +73,117 @@
   }
 }
 
+@keyframes mascotStandSway {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-2deg) scaleY(1);
+  }
+  25% {
+    transform: translate3d(0, -3px, 0) rotate(0.5deg) scaleY(1.018);
+  }
+  50% {
+    transform: translate3d(0, 0, 0) rotate(2deg) scaleY(0.99);
+  }
+  75% {
+    transform: translate3d(0, -4px, 0) rotate(-0.5deg) scaleY(1.02);
+  }
+}
+
+@keyframes floatElement {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0) rotate(6deg);
+  }
+}
+
+@keyframes floatElementAlt {
+  0%, 100% {
+    transform: translate3d(0, -4px, 0) rotate(5deg);
+  }
+  50% {
+    transform: translate3d(0, 5px, 0) rotate(-5deg);
+  }
+}
+
+@keyframes steamRise {
+  0% {
+    transform: translate3d(0, 6px, 0) scaleX(0.92);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(0, -14px, 0) scaleX(1.08);
+    opacity: 0;
+  }
+}
+
+@keyframes sparkTwinkle {
+  0%, 100% {
+    transform: scale(0.86) rotate(0deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.12) rotate(12deg);
+    opacity: 1;
+  }
+}
+
+@keyframes promoMarquee {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
 .animate-mascot-float {
   animation: mascotFloat 4s ease-in-out infinite;
   will-change: transform;
 }
 
+.animate-mascot-stand {
+  transform-origin: bottom center;
+  animation: mascotStandSway 3.6s ease-in-out infinite;
+  will-change: transform;
+}
+
 .animate-mascot-shadow {
-  animation: mascotShadowPulse 4s ease-in-out infinite;
+  animation: mascotShadowPulse 3.6s ease-in-out infinite;
+}
+
+.animate-float-element {
+  animation: floatElement 3.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-float-element-alt {
+  animation: floatElementAlt 4.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-steam-rise {
+  animation: steamRise 2.8s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-spark-twinkle {
+  animation: sparkTwinkle 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-promo-marquee {
+  display: flex;
+  width: max-content;
+  animation: promoMarquee 28s linear infinite;
+  will-change: transform;
+}
+
+.animate-promo-marquee:hover {
+  animation-play-state: paused;
 }
 
 .animate-promo-shimmer {
@@ -102,7 +206,13 @@
     scroll-behavior: auto;
   }
   .animate-mascot-float,
+  .animate-mascot-stand,
   .animate-mascot-shadow,
+  .animate-float-element,
+  .animate-float-element-alt,
+  .animate-steam-rise,
+  .animate-spark-twinkle,
+  .animate-promo-marquee,
   .animate-promo-shimmer,
   .animate-spin-slow {
     animation: none;

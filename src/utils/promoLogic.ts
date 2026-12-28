@@ -1,5 +1,5 @@
 import { buildCartKey, formatRupiah, type CartItem } from './orderLogic';
-import { PLATFORM_LINKS } from '../data/menuData';
+import { MENU_ITEMS, PLATFORM_LINKS } from '../data/menuData';
 
 export interface GaleriHighlight {
   id: string;
@@ -46,6 +46,73 @@ export interface NasiBoxEstimate {
   discountRate: number;
   discountAmount: number;
   total: number;
+}
+
+export type GroupAlaCarteCutId = 'alacarte-sayap' | 'alacarte-paha-bawah' | 'alacarte-paha-atas' | 'alacarte-dada';
+
+export interface GroupAlaCarteCut {
+  id: GroupAlaCarteCutId;
+  label: string;
+  unitPrice: number;
+}
+
+export type GroupAlaCarteQuantities = Record<GroupAlaCarteCutId, number>;
+
+export interface GroupAlaCarteSummary {
+  totalPieces: number;
+  subtotal: number;
+  lines: Array<{
+    id: GroupAlaCarteCutId;
+    label: string;
+    quantity: number;
+    unitPrice: number;
+    lineSubtotal: number;
+  }>;
+}
+
+export const EMPTY_GROUP_ALACARTE_QUANTITIES: GroupAlaCarteQuantities = {
+  'alacarte-sayap': 0,
+  'alacarte-paha-bawah': 0,
+  'alacarte-paha-atas': 0,
+  'alacarte-dada': 0,
+};
+
+function getMenuPrice(id: string, fallback: number): number {
+  return MENU_ITEMS.find((m) => m.id === id)?.price ?? fallback;
+}
+
+export const GROUP_ALACARTE_CUTS: GroupAlaCarteCut[] = [
+  { id: 'alacarte-sayap', label: 'Sayap', unitPrice: getMenuPrice('alacarte-sayap', 10000) },
+  { id: 'alacarte-paha-bawah', label: 'Paha Bawah', unitPrice: getMenuPrice('alacarte-paha-bawah', 13000) },
+  { id: 'alacarte-paha-atas', label: 'Paha Atas', unitPrice: getMenuPrice('alacarte-paha-atas', 15000) },
+  { id: 'alacarte-dada', label: 'Dada', unitPrice: getMenuPrice('alacarte-dada', 16000) },
+];
+
+export function calculateGroupAlaCarteSubtotal(
+  quantities: Partial<GroupAlaCarteQuantities>
+): GroupAlaCarteSummary {
+  const lines: GroupAlaCarteSummary['lines'] = [];
+  let totalPieces = 0;
+  let subtotal = 0;
+
+  for (const cut of GROUP_ALACARTE_CUTS) {
+    const raw = quantities[cut.id] ?? 0;
+    const qty = Number.isFinite(raw) ? Math.max(0, Math.min(500, Math.floor(raw))) : 0;
+    if (qty > 0) {
+      const lineSubtotal = qty * cut.unitPrice;
+      lines.push({
+        id: cut.id,
+        label: cut.label,
+        quantity: qty,
+        unitPrice: cut.unitPrice,
+        lineSubtotal,
+      });
+      totalPieces += qty;
+      subtotal += lineSubtotal;
+    }
+  }
+
+  return { totalPieces, subtotal, lines };
 }
 
 export const GALERI_HIGHLIGHTS: GaleriHighlight[] = [
@@ -401,7 +468,11 @@ export function buildNasiBoxWhatsAppUrl(params: {
   packageName: string;
   drinkLabel: string;
   estimate: NasiBoxEstimate;
+  alaCarte?: GroupAlaCarteSummary;
 }): string {
+  const hasAlaCarte = Boolean(params.alaCarte && params.alaCarte.totalPieces > 0);
+  const grandTotal = params.estimate.total + (hasAlaCarte ? params.alaCarte!.subtotal : 0);
+
   const lines = [
     '*PESANAN NASI BOX ACARA — GEPREK AJA WONOGIRI*',
     `Nama Pemesan: ${params.customerName.trim() || 'Pelanggan'}`,
@@ -412,7 +483,20 @@ export function buildNasiBoxWhatsAppUrl(params: {
     params.estimate.discountAmount > 0
       ? `Diskon Rombongan (${Math.round(params.estimate.discountRate * 100)}%): -${formatRupiah(params.estimate.discountAmount)}`
       : '',
-    `Estimasi Total: *${formatRupiah(params.estimate.total)}*`,
+    hasAlaCarte ? `Subtotal Nasi Box: ${formatRupiah(params.estimate.total)}` : '',
+    hasAlaCarte ? '' : '',
+    hasAlaCarte
+      ? `Tambahan Ala Carte (Tanpa Nasi · ${params.alaCarte!.totalPieces} pcs):`
+      : '',
+    ...(hasAlaCarte
+      ? params.alaCarte!.lines.map(
+          (item) => `- ${item.quantity}x ${item.label} — ${formatRupiah(item.lineSubtotal)}`
+        )
+      : []),
+    hasAlaCarte
+      ? `Subtotal Ala Carte: ${formatRupiah(params.alaCarte!.subtotal)}`
+      : '',
+    `Estimasi Total: *${formatRupiah(grandTotal)}*`,
     params.eventNote.trim() ? `Catatan Acara / Tanggal: ${params.eventNote.trim()}` : '',
     '',
     'Mohon konfirmasi ketersediaan jadwal dapur. Terima kasih.',

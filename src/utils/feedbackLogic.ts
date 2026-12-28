@@ -377,6 +377,17 @@ export function validateCustomerEmail(email: string): string | null {
   return null;
 }
 
+export function validateRequiredCustomerEmail(email: string): string | null {
+  const trimmed = email.trim();
+  if (!trimmed) {
+    return 'Email wajib diisi.';
+  }
+  if (!CUSTOMER_EMAIL_REGEX.test(trimmed)) {
+    return 'Format email tidak valid (contoh: nama@email.com).';
+  }
+  return null;
+}
+
 export function validateDeliveryAddress(address: string): string | null {
   const trimmed = address.trim();
   if (!trimmed) {

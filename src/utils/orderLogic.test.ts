@@ -37,6 +37,7 @@ import {
   validateCustomerPhone,
   validateDeliveryAddress,
   validateFeedbackPayload,
+  validateRequiredCustomerEmail,
 } from './feedbackLogic';
 import { calculateEvidenceCollageLayout } from './complaintMedia';
 import { DISH_PHOTO_PATHS } from '../data/dishPhotos';
@@ -51,10 +52,12 @@ import {
 import {
   buildEventBundleWhatsAppUrl,
   buildNasiBoxWhatsAppUrl,
+  calculateGroupAlaCarteSubtotal,
   calculateNasiBoxEstimate,
   EVENT_BUNDLING_COMBOS,
   eventBundleToCartItem,
   GALERI_HIGHLIGHTS,
+  GROUP_ALACARTE_CUTS,
   NASI_BOX_PACKAGING_GALLERY,
   NASI_BOX_PACKAGES,
   PROMO_BUNDLES,
@@ -154,7 +157,18 @@ test('menu contains all required Geprek varieties, combos (incl. Paket Spesial/D
   assert.equal(ids.includes('air-mineral'), false);
   assert.equal(ids.includes('kopi-hitam-mbok-sri'), false);
   assert.equal(MENU_ITEMS.filter((m) => m.category === 'minuman').length, 8);
-  assert.equal(MENU_ITEMS.length, 30);
+  assert.equal(MENU_ITEMS.length, 34);
+  for (const alaCarteId of [
+    'alacarte-sayap',
+    'alacarte-paha-bawah',
+    'alacarte-paha-atas',
+    'alacarte-dada',
+  ]) {
+    const item = MENU_ITEMS.find((m) => m.id === alaCarteId);
+    assert.ok(item, `Missing ala carte item: ${alaCarteId}`);
+    assert.equal(item.category, 'olahan');
+    assert.match(item.shortSpec, /Tanpa Nasi/i);
+  }
   assert.ok(ids.includes('bundling-ayam-utuh'));
   assert.ok(ids.includes('kentang-goreng'));
   assert.ok(ids.includes('mix-platter'));
@@ -232,6 +246,7 @@ test('buildWhatsAppOrderUrl encodes order details cleanly for 083821846574', () 
   const url = buildWhatsAppOrderUrl({
     phone: PLATFORM_LINKS.whatsappMain,
     customerName: 'Siti',
+    customerEmail: 'siti@contoh.id',
     outletName: 'Outlet Wonogiri Kota (Pusat)',
     voucherCode: 'GPA-261119-0042',
     riceLabel: 'Nasi Putih Pulen Hangat (Standar Gratis)',
@@ -257,6 +272,7 @@ test('buildWhatsAppOrderUrl encodes order details cleanly for 083821846574', () 
   assert.ok(url.startsWith('https://wa.me/6283821846574?text='));
   const decoded = decodeURIComponent(url.split('?text=')[1]);
   assert.match(decoded, /GPA-261119-0042/);
+  assert.match(decoded, /Email: siti@contoh\.id/);
   assert.match(decoded, /Wonogiri/);
   assert.match(decoded, /Nasi Putih Pulen Hangat/);
 });
@@ -614,6 +630,34 @@ test('promoLogic provides gallery highlights, promo cart bundles, and tiered Nas
   });
   assert.ok(boxWa.startsWith('https://wa.me/6283821846574?text='));
   assert.match(decodeURIComponent(boxWa), /NASI BOX ACARA/);
+
+  // Group order optional ala carte cuts (Sayap, Paha Bawah, Paha Atas, Dada)
+  assert.equal(GROUP_ALACARTE_CUTS.length, 4);
+  const alaSummary = calculateGroupAlaCarteSubtotal({
+    'alacarte-sayap': 5,
+    'alacarte-paha-bawah': 2,
+    'alacarte-paha-atas': 3,
+    'alacarte-dada': 1,
+  });
+  assert.equal(alaSummary.totalPieces, 11);
+  assert.equal(alaSummary.subtotal, 5 * 10000 + 2 * 13000 + 3 * 15000 + 1 * 16000);
+  const boxWithAlaWa = decodeURIComponent(
+    buildNasiBoxWhatsAppUrl({
+      customerName: 'Pak Hendra',
+      eventNote: 'Minggu 10.00 WIB',
+      outletName: 'Outlet Wonogiri Kota (Pusat)',
+      packageName: 'Box Geprek Hemat',
+      drinkLabel: 'Tanpa Tambahan Minuman',
+      estimate: est50,
+      alaCarte: alaSummary,
+    })
+  );
+  assert.match(boxWithAlaWa, /Tambahan Ala Carte \(Tanpa Nasi · 11 pcs\)/);
+  assert.match(boxWithAlaWa, /5x Sayap/);
+  assert.match(boxWithAlaWa, /2x Paha Bawah/);
+  assert.match(boxWithAlaWa, /3x Paha Atas/);
+  assert.match(boxWithAlaWa, /1x Dada/);
+  assert.match(boxWithAlaWa, /Rp 1\.087\.000/);
 });
 
 test('buildOfflinePages produces 5 self-contained offline index.html pages without lokasi', () => {
@@ -755,7 +799,7 @@ test('reservationLogic validates table bookings and builds WhatsApp URL cleanly'
   assert.match(decoded, /6 orang/);
 });
 
-test('manualBookBuilder builds a 15-page book without old category page 6, keeping Front/Back covers, dedicated Author page before Daftar Isi, full 30-menu + rice photo gallery without descending text, 11 annotated guide shots, and reference table', () => {
+test('manualBookBuilder builds a 20-page book with https://geprek-aja.vercel.app/, category showcase photos, no all-menu grid, 1 view per guide page, vertical descending legends, zero bottom summary boxes, and no Proposal Bisnis or Geprek Bensu', () => {
   assert.equal(MANUAL_BOOK_AUTHOR.name, 'TRIO MARSUKIYANTO');
   assert.equal(MANUAL_BOOK_AUTHOR.nim, '062502035');
   assert.equal(MANUAL_BOOK_AUTHOR.university, 'UNIVERSITAS SUGENG HARTONO');
@@ -763,11 +807,15 @@ test('manualBookBuilder builds a 15-page book without old category page 6, keepi
     MANUAL_BOOK_AUTHOR.prodiFakultas,
     'DIGITAL BUSINESS FAKULTAS HUKUM BISNIS DAN TEKNOLOGI'
   );
+  assert.equal(MANUAL_BOOK_AUTHOR.vercelUrl, 'https://geprek-aja.vercel.app/');
   assert.equal(MANUAL_BOOK_AUTHOR.copyright, 'Copyright Universitas Sugeng Hartono @ 2027');
-  assert.equal(MANUAL_BOOK_CHAPTERS.length, 15);
+  assert.equal(MANUAL_BOOK_CHAPTERS.length, 20);
   assert.equal(MANUAL_BOOK_CHAPTERS[1].title, 'Identitas Penulis & Program Studi');
   assert.equal(MANUAL_BOOK_CHAPTERS[2].title, 'Daftar Isi Buku Panduan');
-  assert.equal(MANUAL_BOOK_CHAPTERS[5].title, 'Galeri Visual 30 Menu Lengkap & Pilihan Nasi');
+  assert.match(MANUAL_BOOK_CHAPTERS[3].title, /Segmentasi/i);
+  assert.match(MANUAL_BOOK_CHAPTERS[4].title, /Kategori Menu & Rentang Harga/);
+  assert.match(MANUAL_BOOK_CHAPTERS[5].title, /Kategori Menu & Rentang Harga/);
+  assert.doesNotMatch(MANUAL_BOOK_CHAPTERS[18].title, /Geprek Bensu/i);
 
   const menuGalleryPhotos = MENU_ITEMS.map((item) => ({
     id: item.id,
@@ -780,14 +828,16 @@ test('manualBookBuilder builds a 15-page book without old category page 6, keepi
   const html = buildManualBookHtml({
     logoDataUri: 'data:image/png;base64,LOGO_GEPREK_AJA',
     ushLogoDataUri: 'data:image/png;base64,LOGO_USH',
+    mascotWavingDataUri: 'data:image/jpeg;base64,MASCOT_WAVING',
     shotBerandaDataUri: 'data:image/png;base64,SHOT_BERANDA',
     shotBerandaVideoDataUri: 'data:image/png;base64,SHOT_BERANDA_VIDEO',
     shotMenuDataUri: 'data:image/png;base64,SHOT_MENU',
     shotQuickOrderDataUri: 'data:image/png;base64,SHOT_QUICK_ORDER',
+    shotCheckoutEmailDataUri: 'data:image/png;base64,SHOT_CHECKOUT_EMAIL',
     shotQrisDataUri: 'data:image/png;base64,SHOT_QRIS',
-    shotPromoVideoDataUri: 'data:image/png;base64,SHOT_PROMO_VIDEO',
-    shotNasiBoxGalleryDataUri: 'data:image/png;base64,SHOT_NASIBOX_GALLERY',
-    shotNasiBoxFormDataUri: 'data:image/png;base64,SHOT_NASIBOX_FORM',
+    shotPromoVideoDataUri: 'data:image/png;base64,SHOT_PROMO',
+    shotNasiBoxGalleryDataUri: 'data:image/png;base64,SHOT_PROMO',
+    shotNasiBoxFormDataUri: 'data:image/png;base64,SHOT_PROMO',
     shotReservasiRoomTourDataUri: 'data:image/png;base64,SHOT_RESERVASI_ROOMTOUR',
     shotReservasiFormDataUri: 'data:image/png;base64,SHOT_RESERVASI_FORM',
     shotContactDataUri: 'data:image/png;base64,SHOT_CONTACT',
@@ -801,71 +851,57 @@ test('manualBookBuilder builds a 15-page book without old category page 6, keepi
     nasiPutihDataUri: 'data:image/jpeg;base64,NASI_PUTIH',
     nasiDaunJerukDataUri: 'data:image/jpeg;base64,NASI_DAUN_JERUK',
     menuGalleryPhotos,
+    categoryShowcasePhotos: {
+      geprek: [{ label: 'Geprek Mozza', price: 'Rp24.000', dataUri: 'data:image/jpeg;base64,SHOW_GEPREK' }],
+      alaCarteCuts: [{ label: 'Sayap Krispi', price: 'Rp10.000', dataUri: 'data:image/jpeg;base64,SHOW_SAYAP' }],
+      olahan: [{ label: 'Ayam Karage', price: 'Rp16.000', dataUri: 'data:image/jpeg;base64,SHOW_KARAGE' }],
+      paket: [{ label: 'Paket Duo', price: 'Rp52.000', dataUri: 'data:image/jpeg;base64,SHOW_PAKET' }],
+      minuman: [{ label: 'Es Teh Manis', price: 'Rp6.000', dataUri: 'data:image/jpeg;base64,SHOW_MINUMAN' }],
+      nasiBox: [{ label: 'Nasi Box Acara', price: 'Mulai Rp20.000', dataUri: 'data:image/jpeg;base64,SHOW_NASIBOX' }],
+    },
   });
 
   assert.match(html, /MANUAL<br \/>BOOK/);
   assert.match(html, /GEPREK AJA/);
   assert.match(html, /IDENTITAS PENULIS/);
-  assert.match(html, /NAMA PENULIS/);
-  assert.match(html, /PERGURUAN TINGGI/);
-  assert.match(html, /PRODI &amp; FAKULTAS/);
-  assert.match(html, /DIGITAL BUSINESS FAKULTAS HUKUM BISNIS DAN TEKNOLOGI/);
   assert.ok(html.indexOf('IDENTITAS PENULIS') < html.indexOf('<h1>DAFTAR ISI</h1>'));
-  assert.match(html, /Geprek Aja merupakan/);
   assert.match(html, /TRIO MARSUKIYANTO/);
   assert.match(html, /062502035/);
   assert.match(html, /UNIVERSITAS SUGENG HARTONO/);
   assert.match(html, /Copyright Universitas Sugeng Hartono @ 2027/);
-  assert.match(html, /https:\/\/geprek-aja-wonogiri\.vercel\.app\//);
+  assert.match(html, /https:\/\/geprek-aja\.vercel\.app\//);
+  assert.doesNotMatch(html, /geprek-aja-wonogiri\.vercel\.app/i);
   assert.doesNotMatch(html, /trio-marsukiyanto\.vercel\.app/i);
   assert.match(html, /1FemowrQ7ZESHorhAOgNO5mW-PtqMbLmz/);
   assert.match(html, /https:\/\/github\.com\/triyannn\/TRIO-MARSUKIYANTO/);
-  assert.match(html, /https:\/\/geprekbensu\.com\//);
-  assert.doesNotMatch(html, /lynk\.id/i);
-  assert.doesNotMatch(html, /Salam Pembuka/i);
-  assert.doesNotMatch(html, /Salam Penutup/i);
-  assert.doesNotMatch(html, /Puji syukur/i);
-  assert.doesNotMatch(html, /Demikian penyusunan/i);
-  assert.doesNotMatch(html, /Tambah Foto/i);
-  assert.match(html, /class="dev-macbook"/);
-  assert.match(html, /class="dev-tablet"/);
-  assert.match(html, /class="dev-mobile"/);
-  assert.match(html, /COVER_TABLET/);
-  assert.match(html, /COVER_MOBILE/);
-  assert.match(html, /Proposal Bisnis:/);
-  assert.match(html, /Market \(Target Pasar/);
-  assert.match(html, /Harga \(Pricing Structure/);
+  assert.doesNotMatch(html, /geprekbensu/i);
+  assert.doesNotMatch(html, /Proposal Bisnis/i);
+  assert.doesNotMatch(html, /Nasi Daun Jeruk/i);
+  assert.doesNotMatch(html, /Galeri Visual 34 Menu Lengkap/i);
+  assert.doesNotMatch(html, /class="menu-photo-grid"/);
+  assert.doesNotMatch(html, /class="tips-strip"/);
+  assert.doesNotMatch(html, /is-horizontal/);
+  assert.match(html, /SHOW_GEPREK/);
+  assert.match(html, /SHOW_SAYAP/);
+  assert.match(html, /SHOW_KARAGE/);
+  assert.match(html, /SHOW_PAKET/);
+  assert.match(html, /SHOW_MINUMAN/);
+  assert.match(html, /SHOW_NASIBOX/);
+  assert.match(html, /MASCOT_WAVING/);
+  assert.match(html, /Segmentasi Berdasarkan Umur/);
+  assert.match(html, /Segmentasi Berdasarkan Pekerjaan/);
   assert.match(html, /Plan Pembayaran \(Payment Plan/);
-  assert.match(html, /Jenis Sistem \(System Type/);
-  assert.match(html, /Goal Project \(Tujuan Project/);
-  assert.doesNotMatch(html, /Katalog Kategori/);
-  assert.doesNotMatch(html, /CAT_AYAM/);
-  assert.doesNotMatch(html, /CAT_NASIBOX/);
-  assert.match(html, /15 Halaman/);
-  assert.match(html, /HAL 01–06/);
-  assert.match(html, /HAL 07–13/);
-  assert.match(html, /HAL 14–15/);
-  assert.match(html, /NASI_PUTIH/);
-  assert.match(html, /NASI_DAUN_JERUK/);
-  assert.match(html, /PHOTO_geprek-mozza/);
-  assert.match(html, /PHOTO_es-seger-mbok-sri/);
-  assert.match(html, /Rp22\.000/);
-  assert.match(html, /Rp15\.000/);
-  assert.match(html, /Rp5\.000/);
-  assert.match(html, /Keterangan Gambar/);
-  assert.match(html, /is-horizontal/);
-  assert.match(html, /30 Menu Lengkap/);
-  assert.doesNotMatch(html, /range-desc-items/);
-  assert.doesNotMatch(html, /Keterangan Katalog Lengkap/);
-  assert.doesNotMatch(html, /class="mp-cat"/);
+  assert.match(html, /Jenis Sistem &amp; Arsitektur Teknis/);
+  assert.match(html, /Goal Project —/);
+  assert.match(html, /Visi Geprek Aja/i);
+  assert.match(html, /Maskot Ayam Ceria/);
+  assert.match(html, /20 Halaman/);
+  assert.match(html, /class="legend-list"/);
   assert.match(html, /marker-end="url\(#red-arrow-tip\)"/);
-  assert.match(html, /BUKU PANDUAN WEBSITE GEPREK AJA/);
   const pageMatches = html.match(/class="book-page/g) ?? [];
-  assert.equal(pageMatches.length, 15);
+  assert.equal(pageMatches.length, 20);
   const annotatedShots = html.match(/class="shot-frame"/g) ?? [];
-  assert.equal(annotatedShots.length, 11);
-  const galleryCards = html.match(/class="mp-card/g) ?? [];
-  assert.equal(galleryCards.length, 32);
+  assert.equal(annotatedShots.length, 10);
 });
 
 test('Contact Us identity validators and multi-topic optional CS message builder', () => {
@@ -893,6 +929,11 @@ test('Contact Us identity validators and multi-topic optional CS message builder
   assert.equal(validateCustomerEmail(''), null);
   assert.equal(validateCustomerEmail('pelanggan@geprekaja.id'), null);
   assert.ok(validateCustomerEmail('bukan-email')?.includes('tidak valid'));
+
+  assert.ok(validateRequiredCustomerEmail('')?.includes('wajib'));
+  assert.ok(validateRequiredCustomerEmail('   ')?.includes('wajib'));
+  assert.ok(validateRequiredCustomerEmail('bukan-email')?.includes('tidak valid'));
+  assert.equal(validateRequiredCustomerEmail('pelanggan@geprekaja.id'), null);
 
   const payload = {
     customerName: 'Rina Sari',

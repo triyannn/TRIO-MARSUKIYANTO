@@ -30,6 +30,10 @@ export const DISH_PHOTO_PATHS: Record<string, string> = {
   'bundling-ayam-utuh': '/src/assets/images/bundling_ayam_utuh_estetik_plated_1798123384186.jpg',
   'kentang-goreng': '/src/assets/images/menu_kentang_goreng_plated_1798122434842.jpg',
   'mix-platter': '/src/assets/images/menu_mix_platter_plated_1798122434188.jpg',
+  'alacarte-sayap': '/src/assets/images/alacarte_sayap_krispi_1798452406074.jpg',
+  'alacarte-paha-bawah': '/src/assets/images/alacarte_paha_bawah_1798452409689.jpg',
+  'alacarte-paha-atas': '/src/assets/images/alacarte_paha_atas_1798452410511.jpg',
+  'alacarte-dada': '/src/assets/images/alacarte_dada_krispi_1798452406165.jpg',
 };
 
 export function getDishPhotoPath(dishId: string): string | undefined {

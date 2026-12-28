@@ -22,6 +22,7 @@ import {
   validateCustomerName,
   validateCustomerPhone,
   validateDeliveryAddress,
+  validateRequiredCustomerEmail,
 } from '../utils/feedbackLogic';
 import {
   buildWhatsAppOrderUrl,
@@ -75,6 +76,7 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
   const [step, setStep] = useState<'form' | 'gateway' | 'voucher'>('form');
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
+  const [customerEmail, setCustomerEmail] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [outletId, setOutletId] = useState(selectedOutletId);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('qris');
@@ -85,6 +87,7 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
   const [orderRef, setOrderRef] = useState(() => generatePaymentRef());
   const [nameError, setNameError] = useState('');
   const [phoneError, setPhoneError] = useState('');
+  const [emailError, setEmailError] = useState('');
   const [addressError, setAddressError] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [createdVoucher, setCreatedVoucher] = useState<VoucherRecord | null>(
@@ -155,6 +158,15 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
     if (errorMsg) setErrorMsg('');
   };
 
+  const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value;
+    setCustomerEmail(raw);
+    if (emailError) {
+      setEmailError(validateRequiredCustomerEmail(raw) ?? '');
+    }
+    if (errorMsg) setErrorMsg('');
+  };
+
   const handleAddressChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const raw = e.target.value;
     setDeliveryAddress(raw);
@@ -173,6 +185,7 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
 
     const nErr = validateCustomerName(customerName);
     const pErr = validateCustomerPhone(customerPhone);
+    const eErr = validateRequiredCustomerEmail(customerEmail);
     const aErr =
       fulfillment === 'delivery'
         ? validateDeliveryAddress(deliveryAddress)
@@ -180,9 +193,10 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
 
     setNameError(nErr ?? '');
     setPhoneError(pErr ?? '');
+    setEmailError(eErr ?? '');
     setAddressError(aErr ?? '');
 
-    if (nErr || pErr || aErr) {
+    if (nErr || pErr || eErr || aErr) {
       setErrorMsg(
         'Mohon periksa kembali kolom yang ditandai merah sebelum melanjutkan pembayaran.'
       );
@@ -205,6 +219,7 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
       createdAt: new Date().toISOString(),
       customerName: customerName.trim(),
       customerPhone: customerPhone.trim(),
+      customerEmail: customerEmail.trim(),
       deliveryAddress:
         fulfillment === 'delivery' ? deliveryAddress.trim() : undefined,
       outletId: activeOutlet.id,
@@ -250,6 +265,7 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
     setStep('form');
     setNameError('');
     setPhoneError('');
+    setEmailError('');
     setAddressError('');
     setErrorMsg('');
     setVerifying(false);
@@ -434,6 +450,48 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                 ) : (
                   <p id="checkout-phone-hint" className="text-[11px] text-[#5B5149] mt-1">
                     Hanya angka 0–9, diawali 0 atau 62 (9–15 digit).
+                  </p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="checkout-email"
+                  className="block text-sm font-semibold text-[#1E1915] mb-1"
+                >
+                  Alamat Email Aktif <span className="text-[#C81E1E]">*</span>
+                </label>
+                <input
+                  id="checkout-email"
+                  type="email"
+                  autoComplete="email"
+                  value={customerEmail}
+                  onChange={handleEmailChange}
+                  onBlur={() => {
+                    setEmailError(validateRequiredCustomerEmail(customerEmail) ?? '');
+                  }}
+                  aria-invalid={Boolean(emailError)}
+                  aria-describedby={emailError ? 'checkout-email-error' : 'checkout-email-hint'}
+                  placeholder="Contoh: budi@email.com"
+                  className={`w-full px-3.5 py-2.5 text-sm border rounded-xl focus:outline-none ${
+                    emailError
+                      ? 'border-red-600 focus:border-red-600 bg-red-50/40 text-red-900'
+                      : 'border-[#E8DFD1] focus:border-[#1E1915]'
+                  }`}
+                />
+                {emailError ? (
+                  <p
+                    id="checkout-email-error"
+                    role="alert"
+                    data-testid="checkout-email-error"
+                    className="text-xs font-semibold text-red-600 mt-1.5 flex items-center gap-1"
+                  >
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>{emailError}</span>
+                  </p>
+                ) : (
+                  <p id="checkout-email-hint" className="text-[11px] text-[#5B5149] mt-1">
+                    Wajib diisi dengan format email aktif untuk bukti pesanan.
                   </p>
                 )}
               </div>
@@ -802,6 +860,14 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                       {createdVoucher.customerPhone}
                     </span>
                   </div>
+                  {createdVoucher.customerEmail && (
+                    <div className="min-w-0 col-span-full pt-2 border-t border-[#F5EFE6]">
+                      <span className="text-[#5B5149] block">Email</span>
+                      <span className="font-semibold text-[#1E1915] break-all">
+                        {createdVoucher.customerEmail}
+                      </span>
+                    </div>
+                  )}
                   <div className="min-w-0 col-span-full pt-2 border-t border-[#F5EFE6]">
                     <span className="text-[#5B5149] block">Pilihan Nasi Pendamping</span>
                     <span className="font-semibold text-[#166534]">
@@ -875,6 +941,7 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                     items: createdVoucher.items,
                     total: createdVoucher.total,
                     customerName: createdVoucher.customerName,
+                    customerEmail: createdVoucher.customerEmail,
                     outletName: createdVoucher.outletName,
                     voucherCode: createdVoucher.voucherCode,
                     riceLabel: `${createdVoucher.riceOptionLabel}${createdVoucher.riceUpgradeFee > 0 ? ` (+${formatRupiah(createdVoucher.riceUpgradeFee)})` : ''}`,

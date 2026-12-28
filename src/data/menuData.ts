@@ -311,12 +311,64 @@ export const MENU_ITEMS: MenuItem[] = [
     defaultCutOptions: ['Sayap', 'Paha Bawah'],
   },
 
-  // Kategori Olahan & Add-ons (7)
+  // Kategori Ala Carte & Add-ons (13: 4 Potongan Ayam Tanpa Nasi + 9 Olahan & Add-ons)
+  {
+    id: 'alacarte-sayap',
+    name: 'Sayap Ayam Krispi (Ala Carte)',
+    category: 'olahan',
+    categoryLabel: 'Ala Carte & Add-ons',
+    price: 10000,
+    shortSpec: '1 Potong Sayap · Tanpa Nasi',
+    description:
+      'Satu potong sayap ayam goreng tepung renyah hangat tanpa nasi. Cocok sebagai lauk tambahan atau camilan dengan pilihan original krispi atau sambal ulek level 0–5.',
+    featuredTag: 'Tanpa Nasi',
+    isSpicyCustomizable: true,
+    defaultCutOptions: ['Original Krispi', 'Sambal Geprek Pisah', 'Geprek Campur'],
+  },
+  {
+    id: 'alacarte-paha-bawah',
+    name: 'Paha Bawah Krispi (Ala Carte)',
+    category: 'olahan',
+    categoryLabel: 'Ala Carte & Add-ons',
+    price: 13000,
+    shortSpec: '1 Potong Paha Bawah · Tanpa Nasi',
+    description:
+      'Satu potong paha bawah (drumstick) ayam goreng tepung krispi juicy tanpa nasi. Pas untuk tambahan lauk bersama paket favoritmu atau cocol sambal bawang.',
+    featuredTag: 'Tanpa Nasi',
+    isSpicyCustomizable: true,
+    defaultCutOptions: ['Original Krispi', 'Sambal Geprek Pisah', 'Geprek Campur'],
+  },
+  {
+    id: 'alacarte-paha-atas',
+    name: 'Paha Atas Krispi (Ala Carte)',
+    category: 'olahan',
+    categoryLabel: 'Ala Carte & Add-ons',
+    price: 15000,
+    shortSpec: '1 Potong Paha Atas · Tanpa Nasi',
+    description:
+      'Satu potong paha atas ayam goreng tepung krispi berdaging empuk dan juicy tanpa nasi. Pilihan lauk satuan favorit dengan opsi sambal ulek terpisah atau digeprek.',
+    featuredTag: 'Tanpa Nasi',
+    isSpicyCustomizable: true,
+    defaultCutOptions: ['Original Krispi', 'Sambal Geprek Pisah', 'Geprek Campur'],
+  },
+  {
+    id: 'alacarte-dada',
+    name: 'Dada Ayam Krispi (Ala Carte)',
+    category: 'olahan',
+    categoryLabel: 'Ala Carte & Add-ons',
+    price: 16000,
+    shortSpec: '1 Potong Dada · Tanpa Nasi',
+    description:
+      'Satu potong dada ayam goreng tepung krispi tebal berdaging padat tanpa nasi. Cocok bagi penggemar porsi daging lebih puas tanpa tambahan nasi.',
+    featuredTag: 'Tanpa Nasi',
+    isSpicyCustomizable: true,
+    defaultCutOptions: ['Original Krispi', 'Sambal Geprek Pisah', 'Geprek Campur'],
+  },
   {
     id: 'ayam-karage',
     name: 'Ayam Karage Krispi',
     category: 'olahan',
-    categoryLabel: 'Olahan & Add-ons',
+    categoryLabel: 'Ala Carte & Add-ons',
     price: 16000,
     shortSpec: '8 Potong Fillet Paha Tanpa Tulang',
     description:
@@ -329,7 +381,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'chicken-katsu-geprek',
     name: 'Chicken Katsu Geprek',
     category: 'olahan',
-    categoryLabel: 'Olahan & Add-ons',
+    categoryLabel: 'Ala Carte & Add-ons',
     price: 24000,
     shortSpec: 'Fillet Dada Balut Tepung Roti Panko',
     description:
@@ -341,7 +393,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'dimsum-ayam',
     name: 'Dimsum Ayam Kukus',
     category: 'olahan',
-    categoryLabel: 'Olahan & Add-ons',
+    categoryLabel: 'Ala Carte & Add-ons',
     price: 15000,
     shortSpec: '4 Pcs Dimsum + Chili Oil / Saus',
     description:
@@ -353,7 +405,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'ayam-keju-bites',
     name: 'Ayam Keju Bites',
     category: 'olahan',
-    categoryLabel: 'Olahan & Add-ons',
+    categoryLabel: 'Ala Carte & Add-ons',
     price: 17000,
     shortSpec: 'Popcorn Ayam + Taburan Keju',
     description:
@@ -365,7 +417,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'kulit-tahu-krispi',
     name: 'Kulit & Tahu Krispi',
     category: 'olahan',
-    categoryLabel: 'Olahan & Add-ons',
+    categoryLabel: 'Ala Carte & Add-ons',
     price: 12000,
     shortSpec: 'Kulit Ayam Renyah + Tahu Pong',
     description:
@@ -377,7 +429,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'telur-dadar-geprek',
     name: 'Telur Dadar Geprek',
     category: 'olahan',
-    categoryLabel: 'Olahan & Add-ons',
+    categoryLabel: 'Ala Carte & Add-ons',
     price: 13000,
     shortSpec: 'Telur Dadar Keriting Renyah',
     description:
@@ -389,7 +441,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'mie-goreng-geprek',
     name: 'Mie Goreng Geprek',
     category: 'olahan',
-    categoryLabel: 'Olahan & Add-ons',
+    categoryLabel: 'Ala Carte & Add-ons',
     price: 18000,
     shortSpec: 'Mie Goreng Spesial + Ayam Suwir Krispi',
     description:
@@ -401,7 +453,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'kentang-goreng',
     name: 'Kentang Goreng Krispi',
     category: 'olahan',
-    categoryLabel: 'Olahan & Add-ons',
+    categoryLabel: 'Ala Carte & Add-ons',
     price: 14000,
     shortSpec: 'French Fries Renyah + Saus Sambal & Keju',
     description:
@@ -414,7 +466,7 @@ export const MENU_ITEMS: MenuItem[] = [
     id: 'mix-platter',
     name: 'Mix Platter Sharing',
     category: 'olahan',
-    categoryLabel: 'Olahan & Add-ons',
+    categoryLabel: 'Ala Carte & Add-ons',
     price: 28000,
     shortSpec: 'Kentang + Karage + Dimsum + Kulit & Tahu Krispi',
     description:
