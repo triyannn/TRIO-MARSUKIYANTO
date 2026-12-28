@@ -13,11 +13,31 @@ import { getDishSvgMarkup } from './dishSvgArt';
 export interface GitHubExportFile {
   path: string;
   content: string;
-  language?: 'html' | 'css' | 'js' | 'json' | 'yaml' | 'md' | 'txt' | 'svg';
+  language?: 'html' | 'css' | 'js' | 'ts' | 'json' | 'yaml' | 'md' | 'txt' | 'svg';
 }
 
+const FAVICON_PUBLIC_PATH = '/favicon.ico';
 const MASCOT_PUBLIC_PATH =
   '/assets/aistudio/Logo_Ayam_Ceria_Geprek_Aja_1cb8013f.png';
+
+export const GITHUB_MENU_VIDEOS: Array<{ publicPath: string; fileName: string }> = [
+  {
+    publicPath: '/assets/videos/geprek-aja-iklan-profil.mp4',
+    fileName: 'geprek-aja-iklan-profil.mp4',
+  },
+  {
+    publicPath: '/assets/videos/room-tour-geprek-aja.mp4',
+    fileName: 'room-tour-geprek-aja.mp4',
+  },
+  {
+    publicPath: '/assets/aistudio/gemini_generated_video_06863728_84d746f5.mp4',
+    fileName: 'gemini_generated_video_06863728_84d746f5.mp4',
+  },
+  {
+    publicPath: '/assets/aistudio/gemini_generated_video_6ef446c1_0310892f.mp4',
+    fileName: 'gemini_generated_video_6ef446c1_0310892f.mp4',
+  },
+];
 
 async function fetchAssetBytes(assetPath: string): Promise<Uint8Array | null> {
   if (typeof window === 'undefined' || typeof fetch === 'undefined') {
@@ -41,10 +61,11 @@ function buildSharedHead(title: string, description: string, basePrefix = ''): s
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>${title}</title>
   <meta name="description" content="${description}" />
+  <link rel="icon" type="image/x-icon" href="${basePrefix}assets/icon/favicon.ico" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="${basePrefix}assets/css/geprek-style.css" />
+  <link rel="stylesheet" href="${basePrefix}assets/style/css/geprek-style.css" />
 </head>
 <body class="ga-body" data-base="${basePrefix}">`;
 }
@@ -64,7 +85,7 @@ function buildSharedHeader(
     <div class="ga-accent-bar"></div>
     <div class="ga-container ga-header-inner">
       <a class="ga-brand" href="${homeHref}">
-        <img src="${basePrefix}assets/img/logo-ayam-geprek-aja.png" alt="Logo Ayam Ceria Geprek Aja" class="ga-brand-logo" />
+        <img src="${basePrefix}assets/logo/logo-ayam-geprek-aja.png" alt="Logo Ayam Ceria Geprek Aja" class="ga-brand-logo" />
         <span>Geprek <strong>Aja</strong></span>
       </a>
       <nav class="ga-nav" aria-label="Navigasi Halaman Utama">
@@ -169,7 +190,7 @@ function buildSharedCartAndFooter(basePrefix = ''): string {
     </div>
   </footer>
 
-  <script src="${basePrefix}assets/js/geprek-order.js"></script>
+  <script src="${basePrefix}assets/style/js/geprek-order.js"></script>
 </body>
 </html>`;
 }
@@ -546,7 +567,7 @@ h1 { font-size: clamp(2rem, 4vw, 3.25rem); line-height: 1.08; }
   var VOUCHER_STORAGE = 'geprek_aja_vouchers_v1';
   var CART_STORAGE = 'geprek_aja_cart_v2';
   var basePrefix = document.body.getAttribute('data-base') || '';
-  var assetBase = basePrefix + 'assets/img/';
+  var assetBase = basePrefix + 'assets/menu/';
   var voucherPageUrl = basePrefix + 'pages/voucher.html';
 
   var CODE39 = {
@@ -1050,7 +1071,7 @@ ${buildSharedHeader('beranda', '')}
           </div>
         </div>
         <div class="ga-mascot-card">
-          <img src="assets/img/logo-ayam-geprek-aja.png" alt="Maskot Ayam Ceria Geprek Aja" class="ga-mascot-float" />
+          <img src="assets/logo/logo-ayam-geprek-aja.png" alt="Maskot Ayam Ceria Geprek Aja" class="ga-mascot-float" />
           <p class="ga-mascot-title">Hallo, Sobat Geprek!</p>
           <p id="ga-mascot-bubble" class="ga-mascot-msg">Hallo! Ada ayam geprek renyah &amp; sambal ulek segar hari ini!</p>
           <button type="button" id="ga-greet-btn" class="ga-btn-orange">Sapa Ayam Lagi &rarr;</button>
@@ -1082,6 +1103,21 @@ ${buildSharedHeader('beranda', '')}
         <a href="pages/menu.html" class="ga-btn-primary">Lihat Semua ${MENU_ITEMS.length} Menu &rarr;</a>
       </div>
       <div id="ga-featured-grid" class="ga-grid"></div>
+    </section>
+
+    <section class="ga-section ga-container" style="border-top:1px solid #E8DFD1;">
+      <div class="ga-section-head">
+        <div>
+          <p class="ga-kicker">Video Profil &amp; Suasana Outlet</p>
+          <h2>Tonton Iklan Resmi Geprek Aja</h2>
+        </div>
+        <a href="assets/menu/room-tour-geprek-aja.mp4" class="ga-btn-outline" target="_blank" rel="noopener noreferrer">Video Room Tour</a>
+      </div>
+      <div style="border-radius:16px;overflow:hidden;border:1px solid #E8DFD1;background:#1E1915;">
+        <video controls preload="metadata" style="width:100%;display:block;max-height:520px;background:#1E1915;">
+          <source src="assets/menu/geprek-aja-iklan-profil.mp4" type="video/mp4" />
+        </video>
+      </div>
     </section>
   </main>
 ${buildSharedCartAndFooter('')}`;
@@ -1164,15 +1200,72 @@ ${buildSharedCartAndFooter('../')}`;
   const packageJson = JSON.stringify(
     {
       name: 'geprek-aja-wonogiri-multipage',
-      version: '2.2.0',
+      version: '2.3.0',
       private: true,
       description:
-        'Website multi-halaman resmi Geprek Aja Wonogiri (struktur assets/, packages/, pages/, root index.html & README.md) © 2027.',
+        'Website multi-halaman resmi Geprek Aja Wonogiri (struktur assets/, pages/, package/, root index.html & README.md) © 2027.',
       scripts: {
         start: 'npx serve .',
         preview: 'npx serve . -l 3000',
       },
       license: 'MIT',
+    },
+    null,
+    2
+  );
+
+  const viteConfigTs = `import { defineConfig } from 'vite';
+
+export default defineConfig({
+  root: '..',
+  publicDir: '../assets',
+  build: {
+    outDir: '../dist',
+    emptyOutDir: true,
+    target: 'es2020',
+  },
+  server: {
+    port: 3000,
+  },
+});
+`;
+
+  const vercelJson = JSON.stringify(
+    {
+      $schema: 'https://openapi.vercel.sh/vercel.json',
+      cleanUrls: false,
+      headers: [
+        {
+          source: '/(.*)',
+          headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }],
+        },
+        {
+          source: '/assets/(.*)',
+          headers: [
+            {
+              key: 'Cache-Control',
+              value: 'public, max-age=31536000, immutable',
+            },
+          ],
+        },
+      ],
+    },
+    null,
+    2
+  );
+
+  const tsconfigJson = JSON.stringify(
+    {
+      compilerOptions: {
+        target: 'ES2022',
+        module: 'ESNext',
+        moduleResolution: 'bundler',
+        strict: true,
+        skipLibCheck: true,
+        allowJs: true,
+        noEmit: true,
+      },
+      include: ['../assets/style/js/**/*.js'],
     },
     null,
     2
@@ -1184,29 +1277,45 @@ Domain Publikasi: \`https://geprek-aja-wonogiri.vercel.app/\`
 
 ## Struktur Direktori GitHub
 \`\`\`text
-├── index.html                  # Halaman Beranda utama
-├── README.md                   # Dokumentasi proyek
-├── assets/
-│   ├── css/geprek-style.css    # Stylesheet utama
-│   ├── js/geprek-order.js      # Logika keranjang, QRIS & voucher barcode
-│   └── img/                    # Logo maskot, foto & ilustrasi menu
-├── packages/
-│   ├── package.json            # Konfigurasi paket npm
+├── assets/                     # semua aset web
+│   ├── icon/                   # favicon
+│   │   └── favicon.ico
+│   ├── logo/                   # logo Geprek Aja
+│   │   └── logo-ayam-geprek-aja.png
+│   ├── menu/                   # foto & video
+│   │   ├── menu-*.svg
+│   │   ├── menu-*.jpg
+│   │   ├── geprek-aja-iklan-profil.mp4
+│   │   ├── room-tour-geprek-aja.mp4
+│   │   ├── gemini_generated_video_06863728_84d746f5.mp4
+│   │   └── gemini_generated_video_6ef446c1_0310892f.mp4
+│   └── style/
+│       ├── css/                # tampilan
+│       │   └── geprek-style.css
+│       └── js/                 # fungsi web
+│           └── geprek-order.js
+├── pages/                      # landing page
+│   ├── menu.html               # Halaman Menu & Paket Lengkap
+│   ├── mitra.html              # Halaman Open Mitra (0838-2184-6574)
+│   └── voucher.html            # Halaman Voucher Barcode Code-39 Kasir
+├── package/                    # JSON & config
+│   ├── package.json
+│   ├── vite.config.ts
+│   ├── vercel.json
+│   ├── tsconfig.json
 │   ├── menu-data.json          # Data katalog menu
 │   ├── spice-levels.json       # Data level pedas 0–5
 │   ├── addons.json             # Data tambahan topping & add-ons
 │   └── outlets.json            # Data 3 cabang Wonogiri
-└── pages/
-    ├── menu.html               # Halaman Menu & Paket Lengkap
-    ├── mitra.html              # Halaman Open Mitra (0838-2184-6574)
-    └── voucher.html            # Halaman Voucher Barcode Code-39 Kasir
+├── index.html                  # Halaman Beranda utama
+└── README.md                   # Dokumentasi proyek
 \`\`\`
 
 ## Push ke GitHub
 \`\`\`bash
 git init
 git add .
-git commit -m "Update struktur assets, packages, dan pages Geprek Aja 2027"
+git commit -m "Update struktur assets, pages, dan package Geprek Aja 2027"
 git branch -M main
 git remote add origin https://github.com/triyannn/TRIO-MARSUKIYANTO.git
 git push -u origin main
@@ -1216,13 +1325,16 @@ git push -u origin main
   const ghFiles: GitHubExportFile[] = [
     { path: 'geprek-aja-github/index.html', content: indexHtml, language: 'html' },
     { path: 'geprek-aja-github/README.md', content: readmeMd, language: 'md' },
-    { path: 'geprek-aja-github/assets/css/geprek-style.css', content: geprekStyleCss, language: 'css' },
-    { path: 'geprek-aja-github/assets/js/geprek-order.js', content: geprekOrderJs, language: 'js' },
-    { path: 'geprek-aja-github/packages/package.json', content: packageJson, language: 'json' },
-    { path: 'geprek-aja-github/packages/menu-data.json', content: menuJson, language: 'json' },
-    { path: 'geprek-aja-github/packages/spice-levels.json', content: spiceJson, language: 'json' },
-    { path: 'geprek-aja-github/packages/addons.json', content: addOnsJson, language: 'json' },
-    { path: 'geprek-aja-github/packages/outlets.json', content: outletsJson, language: 'json' },
+    { path: 'geprek-aja-github/assets/style/css/geprek-style.css', content: geprekStyleCss, language: 'css' },
+    { path: 'geprek-aja-github/assets/style/js/geprek-order.js', content: geprekOrderJs, language: 'js' },
+    { path: 'geprek-aja-github/package/package.json', content: packageJson, language: 'json' },
+    { path: 'geprek-aja-github/package/vite.config.ts', content: viteConfigTs, language: 'ts' },
+    { path: 'geprek-aja-github/package/vercel.json', content: vercelJson, language: 'json' },
+    { path: 'geprek-aja-github/package/tsconfig.json', content: tsconfigJson, language: 'json' },
+    { path: 'geprek-aja-github/package/menu-data.json', content: menuJson, language: 'json' },
+    { path: 'geprek-aja-github/package/spice-levels.json', content: spiceJson, language: 'json' },
+    { path: 'geprek-aja-github/package/addons.json', content: addOnsJson, language: 'json' },
+    { path: 'geprek-aja-github/package/outlets.json', content: outletsJson, language: 'json' },
     { path: 'geprek-aja-github/pages/menu.html', content: menuHtml, language: 'html' },
     { path: 'geprek-aja-github/pages/mitra.html', content: mitraHtml, language: 'html' },
     { path: 'geprek-aja-github/pages/voucher.html', content: voucherHtml, language: 'html' },
@@ -1230,7 +1342,7 @@ git push -u origin main
 
   for (const item of MENU_ITEMS) {
     ghFiles.push({
-      path: `geprek-aja-github/assets/img/menu-${item.id}.svg`,
+      path: `geprek-aja-github/assets/menu/menu-${item.id}.svg`,
       content: getDishSvgMarkup(item.id),
       language: 'svg',
     });
@@ -1245,19 +1357,29 @@ export async function generateGitHubSourceZipBlob(): Promise<Blob> {
   for (const file of ghFiles) {
     zip.file(file.path, file.content);
   }
+  const faviconBytes = await fetchAssetBytes(FAVICON_PUBLIC_PATH);
+  if (faviconBytes) {
+    zip.file('geprek-aja-github/assets/icon/favicon.ico', faviconBytes);
+  }
   const mascotBytes = await fetchAssetBytes(MASCOT_PUBLIC_PATH);
   if (mascotBytes) {
-    zip.file('geprek-aja-github/assets/img/logo-ayam-geprek-aja.png', mascotBytes);
+    zip.file('geprek-aja-github/assets/logo/logo-ayam-geprek-aja.png', mascotBytes);
   }
-  await Promise.all(
-    MENU_ITEMS.map(async (item) => {
+  await Promise.all([
+    ...MENU_ITEMS.map(async (item) => {
       const photoPath = DISH_PHOTO_PATHS[item.id];
       if (!photoPath) return;
       const bytes = await fetchAssetBytes(photoPath);
       if (bytes) {
-        zip.file(`geprek-aja-github/assets/img/menu-${item.id}.jpg`, bytes);
+        zip.file(`geprek-aja-github/assets/menu/menu-${item.id}.jpg`, bytes);
       }
-    })
-  );
+    }),
+    ...GITHUB_MENU_VIDEOS.map(async (video) => {
+      const bytes = await fetchAssetBytes(video.publicPath);
+      if (bytes) {
+        zip.file(`geprek-aja-github/assets/menu/${video.fileName}`, bytes);
+      }
+    }),
+  ]);
   return zip.generateAsync({ type: 'blob' });
 }

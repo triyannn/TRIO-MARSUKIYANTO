@@ -3,7 +3,10 @@ import path from 'node:path';
 import JSZip from 'jszip';
 import { MENU_ITEMS } from '../src/data/menuData';
 import { DISH_PHOTO_PATHS } from '../src/data/dishPhotos';
-import { buildGitHubStaticFiles } from '../src/utils/githubExport';
+import {
+  buildGitHubStaticFiles,
+  GITHUB_MENU_VIDEOS,
+} from '../src/utils/githubExport';
 
 async function main() {
   const rootDir = process.cwd();
@@ -16,6 +19,7 @@ async function main() {
     fs.unlinkSync(oldWpZipPath);
   }
 
+  const faviconPath = path.join(rootDir, 'favicon.ico');
   const mascotPath = path.join(
     rootDir,
     'public',
@@ -23,28 +27,48 @@ async function main() {
     'aistudio',
     'Logo_Ayam_Ceria_Geprek_Aja_1cb8013f.png'
   );
-  const mascotBytes = fs.existsSync(mascotPath)
-    ? fs.readFileSync(mascotPath)
-    : null;
 
   const ghZip = new JSZip();
   const ghFiles = buildGitHubStaticFiles();
   for (const file of ghFiles) {
     ghZip.file(file.path, file.content);
   }
-  if (mascotBytes) {
-    ghZip.file('geprek-aja-github/assets/img/logo-ayam-geprek-aja.png', mascotBytes);
+
+  if (fs.existsSync(faviconPath)) {
+    ghZip.file('geprek-aja-github/assets/icon/favicon.ico', fs.readFileSync(faviconPath));
+  }
+  if (fs.existsSync(mascotPath)) {
+    ghZip.file(
+      'geprek-aja-github/assets/logo/logo-ayam-geprek-aja.png',
+      fs.readFileSync(mascotPath)
+    );
   }
 
-  // Copy all 13 photorealistic dish JPGs into the exported GitHub package
+  // Copy all 30 photorealistic dish JPGs into assets/menu/
   let photoCount = 0;
   for (const item of MENU_ITEMS) {
     const relPhoto = DISH_PHOTO_PATHS[item.id];
     if (!relPhoto) continue;
     const absPhoto = path.join(rootDir, relPhoto.replace(/^\/+/, ''));
     if (fs.existsSync(absPhoto)) {
-      ghZip.file(`geprek-aja-github/assets/img/menu-${item.id}.jpg`, fs.readFileSync(absPhoto));
+      ghZip.file(
+        `geprek-aja-github/assets/menu/menu-${item.id}.jpg`,
+        fs.readFileSync(absPhoto)
+      );
       photoCount += 1;
+    }
+  }
+
+  // Copy all 4 compressed MP4 videos into assets/menu/
+  let videoCount = 0;
+  for (const video of GITHUB_MENU_VIDEOS) {
+    const absVideo = path.join(rootDir, 'public', video.publicPath.replace(/^\/+/, ''));
+    if (fs.existsSync(absVideo)) {
+      ghZip.file(
+        `geprek-aja-github/assets/menu/${video.fileName}`,
+        fs.readFileSync(absVideo)
+      );
+      videoCount += 1;
     }
   }
 
@@ -56,7 +80,9 @@ async function main() {
   const ghZipPath = path.join(outDir, 'geprek-aja-github-multipage.zip');
   fs.writeFileSync(ghZipPath, ghBuf);
 
-  console.log(`Generated GitHub ZIP (${photoCount} dish JPGs bundled):\n- ${ghZipPath} (${ghBuf.length} bytes)`);
+  console.log(
+    `Generated GitHub ZIP (${photoCount} dish JPGs, ${videoCount} videos bundled):\n- ${ghZipPath} (${ghBuf.length} bytes)`
+  );
 }
 
 main().catch((err) => {

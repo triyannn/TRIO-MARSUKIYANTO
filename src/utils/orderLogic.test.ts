@@ -261,19 +261,22 @@ test('buildWhatsAppOrderUrl encodes order details cleanly for 083821846574', () 
   assert.match(decoded, /Nasi Putih Pulen Hangat/);
 });
 
-test('buildGitHubStaticFiles produces assets/, packages/, pages/ structure with root index.html & README.md and no lokasi.html', async () => {
+test('buildGitHubStaticFiles produces exact assets/{icon,logo,menu,style/{css,js}}, pages/, package/ structure with root index.html & README.md', async () => {
   const ghFiles = buildGitHubStaticFiles();
   const ghPaths = ghFiles.map((f) => f.path);
   for (const requiredGh of [
     'geprek-aja-github/index.html',
     'geprek-aja-github/README.md',
-    'geprek-aja-github/assets/css/geprek-style.css',
-    'geprek-aja-github/assets/js/geprek-order.js',
-    'geprek-aja-github/packages/package.json',
-    'geprek-aja-github/packages/menu-data.json',
-    'geprek-aja-github/packages/spice-levels.json',
-    'geprek-aja-github/packages/addons.json',
-    'geprek-aja-github/packages/outlets.json',
+    'geprek-aja-github/assets/style/css/geprek-style.css',
+    'geprek-aja-github/assets/style/js/geprek-order.js',
+    'geprek-aja-github/package/package.json',
+    'geprek-aja-github/package/vite.config.ts',
+    'geprek-aja-github/package/vercel.json',
+    'geprek-aja-github/package/tsconfig.json',
+    'geprek-aja-github/package/menu-data.json',
+    'geprek-aja-github/package/spice-levels.json',
+    'geprek-aja-github/package/addons.json',
+    'geprek-aja-github/package/outlets.json',
     'geprek-aja-github/pages/menu.html',
     'geprek-aja-github/pages/mitra.html',
     'geprek-aja-github/pages/voucher.html',
@@ -281,6 +284,10 @@ test('buildGitHubStaticFiles produces assets/, packages/, pages/ structure with 
     assert.ok(ghPaths.includes(requiredGh), `Missing GH file: ${requiredGh}`);
   }
   assert.equal(ghPaths.some((p) => p.includes('lokasi.html')), false);
+  assert.equal(ghPaths.some((p) => p.includes('/packages/')), false);
+  assert.equal(ghPaths.some((p) => p.includes('/assets/css/')), false);
+  assert.equal(ghPaths.some((p) => p.includes('/assets/js/')), false);
+  assert.equal(ghPaths.some((p) => p.includes('/assets/img/')), false);
 
   for (const file of ghFiles) {
     assert.equal(
@@ -291,6 +298,11 @@ test('buildGitHubStaticFiles produces assets/, packages/, pages/ structure with 
   }
 
   const indexHtml = ghFiles.find((f) => f.path === 'geprek-aja-github/index.html');
+  assert.ok(indexHtml && indexHtml.content.includes('href="assets/icon/favicon.ico"'));
+  assert.ok(indexHtml && indexHtml.content.includes('href="assets/style/css/geprek-style.css"'));
+  assert.ok(indexHtml && indexHtml.content.includes('src="assets/logo/logo-ayam-geprek-aja.png"'));
+  assert.ok(indexHtml && indexHtml.content.includes('src="assets/style/js/geprek-order.js"'));
+  assert.ok(indexHtml && indexHtml.content.includes('assets/menu/geprek-aja-iklan-profil.mp4'));
   assert.ok(indexHtml && indexHtml.content.includes('href="pages/menu.html"'));
   assert.ok(indexHtml && indexHtml.content.includes('href="pages/mitra.html"'));
   assert.ok(indexHtml && indexHtml.content.includes('href="pages/voucher.html"'));
@@ -298,19 +310,20 @@ test('buildGitHubStaticFiles produces assets/, packages/, pages/ structure with 
   assert.ok(indexHtml && indexHtml.content.includes('Bricolage+Grotesque'));
   assert.ok(indexHtml && indexHtml.content.includes('2027'));
 
-  const cssFile = ghFiles.find((f) => f.path === 'geprek-aja-github/assets/css/geprek-style.css');
+  const cssFile = ghFiles.find((f) => f.path === 'geprek-aja-github/assets/style/css/geprek-style.css');
   assert.ok(cssFile && cssFile.content.includes('--ga-bg: #FAF7F2'));
   assert.ok(cssFile && cssFile.content.includes("'Bricolage Grotesque'"));
 
-  const jsFile = ghFiles.find((f) => f.path === 'geprek-aja-github/assets/js/geprek-order.js');
+  const jsFile = ghFiles.find((f) => f.path === 'geprek-aja-github/assets/style/js/geprek-order.js');
   assert.ok(jsFile && jsFile.content.includes('encodeBarcodeSvg'));
+  assert.ok(jsFile && jsFile.content.includes("basePrefix + 'assets/menu/'"));
   assert.ok(jsFile && jsFile.content.includes('0838-2184-6574'));
 
-  // Verify every menu item has its own SVG file and strictly unique SVG artwork
+  // Verify every menu item has its own SVG file under assets/menu/ and strictly unique artwork
   const uniqueSvgs = new Set<string>();
   for (const item of MENU_ITEMS) {
     assert.ok(
-      ghPaths.includes(`geprek-aja-github/assets/img/menu-${item.id}.svg`),
+      ghPaths.includes(`geprek-aja-github/assets/menu/menu-${item.id}.svg`),
       `Missing dish SVG for ${item.id}`
     );
     const svg = getDishSvgMarkup(item.id);
@@ -742,7 +755,7 @@ test('reservationLogic validates table bookings and builds WhatsApp URL cleanly'
   assert.match(decoded, /6 orang/);
 });
 
-test('manualBookBuilder builds a 20-page book with Front/Back covers, dedicated Author page before Daftar Isi, full 27-menu + rice photo gallery, 11 annotated guide shots, and reference table', () => {
+test('manualBookBuilder builds a 15-page book without old category page 6, keeping Front/Back covers, dedicated Author page before Daftar Isi, full 30-menu + rice photo gallery without descending text, 11 annotated guide shots, and reference table', () => {
   assert.equal(MANUAL_BOOK_AUTHOR.name, 'TRIO MARSUKIYANTO');
   assert.equal(MANUAL_BOOK_AUTHOR.nim, '062502035');
   assert.equal(MANUAL_BOOK_AUTHOR.university, 'UNIVERSITAS SUGENG HARTONO');
@@ -751,10 +764,10 @@ test('manualBookBuilder builds a 20-page book with Front/Back covers, dedicated 
     'DIGITAL BUSINESS FAKULTAS HUKUM BISNIS DAN TEKNOLOGI'
   );
   assert.equal(MANUAL_BOOK_AUTHOR.copyright, 'Copyright Universitas Sugeng Hartono @ 2027');
-  assert.equal(MANUAL_BOOK_CHAPTERS.length, 20);
+  assert.equal(MANUAL_BOOK_CHAPTERS.length, 15);
   assert.equal(MANUAL_BOOK_CHAPTERS[1].title, 'Identitas Penulis & Program Studi');
   assert.equal(MANUAL_BOOK_CHAPTERS[2].title, 'Daftar Isi Buku Panduan');
-  assert.equal(MANUAL_BOOK_CHAPTERS[6].title, 'Galeri Visual 27 Menu Lengkap & Pilihan Nasi');
+  assert.equal(MANUAL_BOOK_CHAPTERS[5].title, 'Galeri Visual 30 Menu Lengkap & Pilihan Nasi');
 
   const menuGalleryPhotos = MENU_ITEMS.map((item) => ({
     id: item.id,
@@ -825,10 +838,13 @@ test('manualBookBuilder builds a 20-page book with Front/Back covers, dedicated 
   assert.match(html, /Plan Pembayaran \(Payment Plan/);
   assert.match(html, /Jenis Sistem \(System Type/);
   assert.match(html, /Goal Project \(Tujuan Project/);
-  assert.match(html, /Rentang Harga/);
-  assert.match(html, /Foto Produk/);
-  assert.match(html, /CAT_AYAM/);
-  assert.match(html, /CAT_NASIBOX/);
+  assert.doesNotMatch(html, /Katalog Kategori/);
+  assert.doesNotMatch(html, /CAT_AYAM/);
+  assert.doesNotMatch(html, /CAT_NASIBOX/);
+  assert.match(html, /15 Halaman/);
+  assert.match(html, /HAL 01–06/);
+  assert.match(html, /HAL 07–13/);
+  assert.match(html, /HAL 14–15/);
   assert.match(html, /NASI_PUTIH/);
   assert.match(html, /NASI_DAUN_JERUK/);
   assert.match(html, /PHOTO_geprek-mozza/);
@@ -837,10 +853,15 @@ test('manualBookBuilder builds a 20-page book with Front/Back covers, dedicated 
   assert.match(html, /Rp15\.000/);
   assert.match(html, /Rp5\.000/);
   assert.match(html, /Keterangan Gambar/);
+  assert.match(html, /is-horizontal/);
+  assert.match(html, /30 Menu Lengkap/);
+  assert.doesNotMatch(html, /range-desc-items/);
+  assert.doesNotMatch(html, /Keterangan Katalog Lengkap/);
+  assert.doesNotMatch(html, /class="mp-cat"/);
   assert.match(html, /marker-end="url\(#red-arrow-tip\)"/);
   assert.match(html, /BUKU PANDUAN WEBSITE GEPREK AJA/);
   const pageMatches = html.match(/class="book-page/g) ?? [];
-  assert.equal(pageMatches.length, 20);
+  assert.equal(pageMatches.length, 15);
   const annotatedShots = html.match(/class="shot-frame"/g) ?? [];
   assert.equal(annotatedShots.length, 11);
   const galleryCards = html.match(/class="mp-card/g) ?? [];

@@ -32,7 +32,7 @@ const SVG_HEADER =
 
 /**
  * Menghasilkan ilustrasi SVG kuliner realistis yang unik dan berbeda untuk setiap menu.
- * Dipakai langsung oleh UI React serta diekspor ke file assets/img/menu-*.svg untuk repositori GitHub multi-halaman.
+ * Dipakai langsung oleh UI React serta diekspor ke file assets/menu/menu-*.svg untuk repositori GitHub multi-halaman.
  */
 export function getDishSvgMarkup(dishId: string): string {
   switch (dishId) {
