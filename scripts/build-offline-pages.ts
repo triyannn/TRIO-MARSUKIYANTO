@@ -64,7 +64,7 @@ function encodeOptimizedImage(
 
 function main() {
   const rootDir = process.cwd();
-  const outRoot = path.join(rootDir, 'offline-html');
+  const outRoot = path.join(rootDir, 'dokumentasi', 'offline-html');
   fs.mkdirSync(outRoot, { recursive: true });
 
   const images: OfflineImageMap = {};
@@ -164,7 +164,7 @@ function main() {
     fs.mkdirSync(path.dirname(targetPath), { recursive: true });
     fs.writeFileSync(targetPath, page.html, 'utf8');
     const sizeKb = Math.round(Buffer.byteLength(page.html, 'utf8') / 1024);
-    console.log(`Wrote offline-html/${page.relativePath} (${sizeKb} KB)`);
+    console.log(`Wrote dokumentasi/offline-html/${page.relativePath} (${sizeKb} KB)`);
   }
 
   const guideTxt = `GEPREK AJA WONOGIRI — FILE OFFLINE PER HALAMAN (SELF-CONTAINED)

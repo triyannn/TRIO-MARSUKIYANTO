@@ -1376,7 +1376,7 @@ async function main() {
   zip.file('word/media/geprek-logo.png', logoGeprek);
   zip.file('word/media/ush-logo.png', logoUsh);
 
-  const outDir = path.resolve(process.cwd(), 'dokumen-word');
+  const outDir = path.resolve(process.cwd(), 'dokumentasi', 'dokumen-word');
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, 'Project-Description-Geprek-Aja-Trio-Marsukiyanto.docx');
   const buf = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });

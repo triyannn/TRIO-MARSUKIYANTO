@@ -23,17 +23,17 @@ Website resmi pemesanan online dan informasi layanan **Geprek Aja Wonogiri** —
 ## Struktur Proyek
 
 ```text
-├── assets/
-│   ├── icon/                          # Favicon & ikon aplikasi
-│   ├── logo/                          # Logo & maskot Geprek Aja
-│   ├── menu/                          # Foto produk, galeri & video promosi/room tour
-│   └── style/
-│       ├── css/                       # Tampilan & stylesheet
-│       └── js/                        # Logika & fungsi web
-├── pages/                             # Halaman utama (Beranda, Menu, Promo, Reservasi, Contact Us)
+├── dokumentasi/                       # Seluruh dokumentasi & arsip proyek
+│   ├── dokumen-word/                  # Deskripsi proyek (.docx)
+│   ├── gmp-cache/                     # Arsip referensi Maps
+│   ├── manual-book-pdf/               # Manual Book Website Geprek Aja (15 halaman)
+│   └── offline-html/                  # Versi HTML mandiri (offline)
+├── public/                            # Aset publik (ikon, logo, video, unduhan)
+├── scripts/                           # Skrip build dokumen & ZIP ekspor
+├── server/                            # Layanan backend API
+├── src/                               # Kode sumber React + TypeScript
 ├── package.json                       # Dependensi & skrip build (di root untuk Vite & Vercel)
 ├── vite.config.ts, vercel.json, tsconfig.json
-├── Manual-Book-Website-Geprek-Aja.pdf # Manual book di root sejajar index.html
 ├── index.html
 └── README.md
 ```
