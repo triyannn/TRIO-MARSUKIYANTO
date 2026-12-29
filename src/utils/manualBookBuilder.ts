@@ -228,7 +228,7 @@ function formatRpCompact(amount: number): string {
 function renderBookHeader(): string {
   return `
   <header class="book-top-header">
-    <div class="bth-title">MANUAL BOOK WEBSITE KULINER GEPREK AJA</div>
+    <div class="bth-title">MANUAL BOOK WEBSITE GEPREK AJA</div>
     <div class="bth-rule" aria-hidden="true"></div>
   </header>`;
 }
@@ -237,9 +237,9 @@ function renderBookFooter(pageLabel: string): string {
   return `
   <div class="corner-quarter" aria-hidden="true"></div>
   <footer class="book-bottom-bar">
-    <span class="bbb-side">Geprek Aja · © 2027</span>
+    <span class="bbb-brand">MANUAL BOOK WEBSITE GEPREK AJA</span>
     <span class="bbb-page">${escapeHtml(pageLabel)}</span>
-    <span class="bbb-side">Universitas Sugeng Hartono</span>
+    <span class="bbb-copy">${escapeHtml(MANUAL_BOOK_AUTHOR.copyright)}</span>
   </footer>`;
 }
 
@@ -904,26 +904,44 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     z-index: 3;
     margin-top: auto;
     height: 14mm;
-    padding: 0 14mm;
-    background: linear-gradient(90deg, #8E1414 0%, #B91C1C 55%, #991B1B 100%);
+    padding: 0 11mm;
+    background: linear-gradient(90deg, #2B0B0B 0%, #6B1414 52%, #2B0B0B 100%);
+    border-top: 0.9pt solid rgba(251, 191, 36, 0.55);
     color: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 8.5pt;
-    font-weight: 700;
+    gap: 3mm;
     flex-shrink: 0;
   }
-  .bbb-side { opacity: 0.94; font-weight: 600; font-size: 8.2pt; letter-spacing: 0.02em; }
+  .bbb-brand {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 7pt;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #FDE68A;
+    white-space: nowrap;
+  }
+  .bbb-copy {
+    font-size: 6.7pt;
+    font-weight: 600;
+    color: #FFFFFF;
+    opacity: 0.96;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+  }
   .bbb-page {
     font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 10.6pt;
+    font-size: 8.8pt;
     font-weight: 800;
     background: rgba(255, 255, 255, 0.14);
-    border: 0.7pt solid rgba(255, 255, 255, 0.25);
-    padding: 0.8mm 3.4mm;
+    border: 0.7pt solid rgba(253, 230, 138, 0.45);
+    color: #FFFFFF;
+    padding: 0.6mm 2.8mm;
     border-radius: 99px;
     letter-spacing: 0.04em;
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .page-content {
@@ -1063,18 +1081,31 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     left: 0;
     bottom: 0;
     width: 100%;
-    height: 9mm;
-    background: linear-gradient(90deg, #7F1D1D 0%, #B91C1C 58%, #9A3412 100%);
+    height: 14mm;
+    background: linear-gradient(90deg, #2B0B0B 0%, #6B1414 52%, #2B0B0B 100%);
+    border-top: 0.9pt solid rgba(251, 191, 36, 0.55);
     z-index: 4;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 14mm;
+    padding: 0 11mm;
+    gap: 4mm;
+  }
+  .cf-corner-ribbon .rb-brand {
+    font-family: 'Bricolage Grotesque', sans-serif;
+    font-size: 8pt;
+    font-weight: 800;
+    letter-spacing: 0.07em;
     color: #FDE68A;
-    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+  }
+  .cf-corner-ribbon .rb-copy {
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 7.4pt;
-    font-weight: 700;
-    letter-spacing: 0.06em;
+    font-weight: 600;
+    color: #FFFFFF;
+    opacity: 0.96;
+    white-space: nowrap;
   }
   .cf-head-row {
     position: relative;
@@ -2313,24 +2344,26 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   .cb-bottom-band {
     position: relative;
     z-index: 2;
-    height: 16mm;
-    padding: 0 14mm;
-    background: rgba(15, 8, 6, 0.72);
-    border-top: 0.8pt solid rgba(251, 191, 36, 0.45);
+    height: 14mm;
+    padding: 0 11mm;
+    background: linear-gradient(90deg, #2B0B0B 0%, #6B1414 52%, #2B0B0B 100%);
+    border-top: 0.9pt solid rgba(251, 191, 36, 0.55);
     color: #FFFFFF;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 4mm;
     flex-shrink: 0;
   }
   .cb-band-main {
     font-family: 'Bricolage Grotesque', sans-serif;
-    font-size: 9.2pt;
+    font-size: 8pt;
     font-weight: 800;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.07em;
     color: #FDE68A;
+    white-space: nowrap;
   }
-  .cb-band-copy { font-size: 8.1pt; font-weight: 600; color: #FFFFFF; opacity: 0.94; }
+  .cb-band-copy { font-size: 7.4pt; font-weight: 600; color: #FFFFFF; opacity: 0.96; white-space: nowrap; }
 
   @media screen {
     body { padding: 16px 0; }
@@ -2418,8 +2451,8 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
   </div>
 
   <div class="cf-corner-ribbon">
-    <span>${escapeHtml(host.toUpperCase())}</span>
-    <span>© 2027 GEPREK AJA WONOGIRI</span>
+    <span class="rb-brand">MANUAL BOOK WEBSITE GEPREK AJA</span>
+    <span class="rb-copy">${escapeHtml(MANUAL_BOOK_AUTHOR.copyright)}</span>
   </div>
 </section>
 
@@ -2812,30 +2845,82 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
       </table>
     </div>
 
-    <div class="clean-card" style="padding:4.6mm 5mm;">
-      <h3 class="sub-head" style="margin-bottom:3.2mm;"><span class="tag-num">2</span> Alur Validasi Checkout &amp; Penyelesaian Pesanan</h3>
-      <div class="pay-flow-grid">
-        <div class="pay-step-card">
-          <div class="pay-step-num">Langkah 01</div>
-          <h4>Periksa Isi Keranjang</h4>
-          <p>Pelanggan memilih metode pengambilan (Ambil Sendiri, Makan di Sini, atau Antar Kurir) serta menyesuaikan jumlah porsi dan minuman pendamping.</p>
-        </div>
-        <div class="pay-step-card is-amber">
-          <div class="pay-step-num">Langkah 02</div>
-          <h4>Isi Identitas &amp; Email Aktif</h4>
-          <p>Kolom Nama wajib huruf tanpa angka, Nomor WhatsApp berisi 9–15 digit, dan Alamat Email wajib sesuai format aktif agar bukti pesanan valid.</p>
-        </div>
-        <div class="pay-step-card is-navy">
-          <div class="pay-step-num">Langkah 03</div>
-          <h4>Pilih Metode &amp; Cabang</h4>
-          <p>Tentukan outlet dapur penyiapan (Wonogiri Kota, Selogiri, atau Baturetno) serta pilih QRIS, E-Wallet, Virtual Account, atau Tunai di Kasir.</p>
-        </div>
-        <div class="pay-step-card is-green">
-          <div class="pay-step-num">Langkah 04</div>
-          <h4>Terbit Kode &amp; Konfirmasi WA</h4>
-          <p>Layar menampilkan kode referensi transaksi berikut tombol salin, simpan gambar QRIS, serta pintasan kirim bukti langsung ke admin cabang.</p>
-        </div>
-      </div>
+    <div class="clean-card" style="padding:3.8mm 4.6mm 3.4mm;">
+      <h3 class="sub-head" style="margin-bottom:2.2mm;"><span class="tag-num">2</span> Flowchart Alur Validasi Checkout &amp; Penyelesaian Pesanan</h3>
+      <svg viewBox="0 0 700 470" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;" role="img" aria-label="Flowchart vertikal alur validasi checkout dari mulai sampai selesai">
+        <defs>
+          <marker id="fcArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569" />
+          </marker>
+          <marker id="fcArrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#B91C1C" />
+          </marker>
+          <marker id="fcArrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#166534" />
+          </marker>
+        </defs>
+
+        <!-- MULAI -->
+        <rect x="175" y="8" width="260" height="36" rx="18" fill="#B91C1C" />
+        <text x="305" y="30" text-anchor="middle" fill="#FFFFFF" font-family="Bricolage Grotesque, sans-serif" font-size="13" font-weight="800" letter-spacing="0.4">MULAI · BUKA KERANJANG</text>
+
+        <line x1="305" y1="44" x2="305" y2="66" stroke="#475569" stroke-width="2" marker-end="url(#fcArr)" />
+
+        <!-- LANGKAH 01 -->
+        <rect x="85" y="68" width="440" height="52" rx="8" fill="#FFF7F5" stroke="#B91C1C" stroke-width="1.6" />
+        <rect x="85" y="68" width="7" height="52" rx="3" fill="#B91C1C" />
+        <text x="106" y="88" fill="#B91C1C" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">LANGKAH 01 · PERIKSA ISI KERANJANG</text>
+        <text x="106" y="106" fill="#3B312A" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5">Pilih Ambil Sendiri, Makan di Sini, atau Antar Kurir; atur porsi &amp; minuman.</text>
+
+        <line x1="305" y1="120" x2="305" y2="142" stroke="#475569" stroke-width="2" marker-end="url(#fcArr)" />
+
+        <!-- LANGKAH 02 -->
+        <rect x="85" y="144" width="440" height="52" rx="8" fill="#FFFBEB" stroke="#D97706" stroke-width="1.6" />
+        <rect x="85" y="144" width="7" height="52" rx="3" fill="#D97706" />
+        <text x="106" y="164" fill="#B45309" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">LANGKAH 02 · ISI IDENTITAS &amp; EMAIL AKTIF</text>
+        <text x="106" y="182" fill="#3B312A" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5">Nama (huruf tanpa angka), No. WhatsApp (9–15 digit), &amp; Email aktif valid.</text>
+
+        <line x1="305" y1="196" x2="305" y2="218" stroke="#475569" stroke-width="2" marker-end="url(#fcArr)" />
+
+        <!-- KEPUTUSAN (DIAMOND) -->
+        <polygon points="305,220 432,256 305,292 178,256" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
+        <text x="305" y="253" text-anchor="middle" fill="#92400E" font-family="Bricolage Grotesque, sans-serif" font-size="12" font-weight="800">Data, WA &amp; Email</text>
+        <text x="305" y="268" text-anchor="middle" fill="#92400E" font-family="Bricolage Grotesque, sans-serif" font-size="12" font-weight="800">Sudah Valid?</text>
+
+        <!-- BRANCH TIDAK (KANAN -> LOOP BALIK KE LANGKAH 02) -->
+        <line x1="432" y1="256" x2="546" y2="256" stroke="#B91C1C" stroke-width="2" marker-end="url(#fcArrRed)" />
+        <rect x="466" y="236" width="44" height="17" rx="4" fill="#FEE2E2" stroke="#FCA5A5" stroke-width="1" />
+        <text x="488" y="248" text-anchor="middle" fill="#B91C1C" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">TIDAK</text>
+
+        <rect x="548" y="231" width="136" height="50" rx="8" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.6" />
+        <text x="616" y="252" text-anchor="middle" fill="#991B1B" font-family="Bricolage Grotesque, sans-serif" font-size="10.8" font-weight="800">Perbaiki Input</text>
+        <text x="616" y="267" text-anchor="middle" fill="#7F1D1D" font-family="Plus Jakarta Sans, sans-serif" font-size="9.2">Tampil peringatan merah</text>
+
+        <path d="M 616 231 L 616 170 L 528 170" fill="none" stroke="#B91C1C" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#fcArrRed)" />
+
+        <!-- BRANCH YA (BAWAH) -->
+        <line x1="305" y1="292" x2="305" y2="318" stroke="#166534" stroke-width="2.2" marker-end="url(#fcArrGreen)" />
+        <rect x="315" y="295" width="32" height="16" rx="4" fill="#DCFCE7" stroke="#86EFAC" stroke-width="1" />
+        <text x="331" y="306.5" text-anchor="middle" fill="#166534" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700">YA</text>
+
+        <!-- LANGKAH 03 -->
+        <rect x="85" y="320" width="440" height="48" rx="8" fill="#F8FAFC" stroke="#1E3A5F" stroke-width="1.6" />
+        <rect x="85" y="320" width="7" height="48" rx="3" fill="#1E3A5F" />
+        <text x="106" y="339" fill="#1E3A5F" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">LANGKAH 03 · PILIH METODE BAYAR &amp; CABANG</text>
+        <text x="106" y="356" fill="#3B312A" font-family="Plus Jakarta Sans, sans-serif" font-size="10.4">Wonogiri Kota / Selogiri / Baturetno · QRIS, E-Wallet, VA, atau Tunai Kasir.</text>
+
+        <line x1="305" y1="368" x2="305" y2="388" stroke="#475569" stroke-width="2" marker-end="url(#fcArr)" />
+
+        <!-- LANGKAH 04 -->
+        <rect x="85" y="390" width="440" height="48" rx="8" fill="#F0FDF4" stroke="#166534" stroke-width="1.6" />
+        <rect x="85" y="390" width="7" height="48" rx="3" fill="#166534" />
+        <text x="106" y="409" fill="#166534" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700">LANGKAH 04 · TERBIT KODE, QRIS &amp; KIRIM WA</text>
+        <text x="106" y="426" fill="#3B312A" font-family="Plus Jakarta Sans, sans-serif" font-size="10.4">Kode TRX/GPA terbit, simpan gambar QR, &amp; kirim bukti ke admin cabang.</text>
+
+        <line x1="305" y1="438" x2="305" y2="443" stroke="#166534" stroke-width="2" />
+        <rect x="190" y="441" width="230" height="26" rx="13" fill="#166534" />
+        <text x="305" y="458" text-anchor="middle" fill="#FFFFFF" font-family="Bricolage Grotesque, sans-serif" font-size="11.2" font-weight="800" letter-spacing="0.4">SELESAI · PESANAN DIPROSES DAPUR</text>
+      </svg>
     </div>
   </main>
   ${renderBookFooter('7')}

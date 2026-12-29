@@ -25,6 +25,7 @@ import {
   CUSTOMER_PHONE_INVALID_REGEX,
   detectFilledCsTopics,
   generateCsTicketCode,
+  isEmailInputComplete,
   SERVICE_COMPLAINT_GROUPS,
   validateCustomerEmail,
   validateCustomerName,
@@ -93,6 +94,7 @@ export const ContactUsSection: React.FC = () => {
   // Per-field live validation errors (red)
   const [nameError, setNameError] = useState('');
   const [emailError, setEmailError] = useState('');
+  const [emailTouched, setEmailTouched] = useState(false);
   const [phoneError, setPhoneError] = useState('');
   const [formError, setFormError] = useState('');
 
@@ -188,9 +190,14 @@ export const ContactUsSection: React.FC = () => {
     setCustomerEmail(raw);
     if (!raw.trim()) {
       setEmailError('');
-    } else {
+      setEmailTouched(false);
+    } else if (isEmailInputComplete(raw)) {
+      setEmailTouched(true);
       const err = validateCustomerEmail(raw);
       setEmailError(err ?? '');
+    } else if (emailTouched) {
+      setEmailError('');
+      setEmailTouched(false);
     }
   };
 
@@ -203,6 +210,7 @@ export const ContactUsSection: React.FC = () => {
 
     setNameError(nErr ?? '');
     setPhoneError(pErr ?? '');
+    if (customerEmail.trim()) setEmailTouched(true);
     setEmailError(eErr ?? '');
 
     if (nErr || pErr || eErr) {
@@ -423,15 +431,23 @@ export const ContactUsSection: React.FC = () => {
                     type="email"
                     value={customerEmail}
                     onChange={handleEmailChange}
+                    onBlur={() => {
+                      if (customerEmail.trim()) {
+                        setEmailTouched(true);
+                        setEmailError(validateCustomerEmail(customerEmail) ?? '');
+                      }
+                    }}
                     aria-invalid={Boolean(emailError)}
-                    placeholder="Contoh: rina@email.com"
+                    placeholder="Contoh: rina@gmail.com"
                     className={`w-full px-3.5 py-2.5 text-sm bg-white border rounded-xl focus:outline-none ${
                       emailError
-                        ? 'border-red-600 focus:border-red-600 text-red-900'
-                        : 'border-[#E8DFD1] focus:border-[#1E1915]'
+                        ? 'border-red-600 focus:border-red-600 text-red-900 bg-red-50/40'
+                        : emailTouched && customerEmail.trim() && !emailError
+                          ? 'border-[#166534] focus:border-[#166534] bg-[#ECFDF5]/40 text-[#14532D]'
+                          : 'border-[#E8DFD1] focus:border-[#1E1915]'
                     }`}
                   />
-                  {emailError && (
+                  {emailError ? (
                     <p
                       role="alert"
                       data-testid="cs-email-error"
@@ -439,10 +455,19 @@ export const ContactUsSection: React.FC = () => {
                     >
                       {emailError}
                     </p>
+                  ) : emailTouched && customerEmail.trim() ? (
+                    <p
+                      data-testid="cs-email-valid"
+                      className="text-xs font-semibold text-[#166534] mt-1.5 flex items-center gap-1"
+                    >
+                      <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>Domain email valid dan terdeteksi lengkap.</span>
+                    </p>
+                  ) : (
+                    <p className="text-[11px] text-[#5B5149] mt-1">
+                      Opsional; bila diisi harus lengkap (mis. @gmail.com). Yahoo tidak didukung.
+                    </p>
                   )}
-                  <p className="text-[11px] text-[#5B5149] mt-1">
-                    Salinan konfirmasi tiket CS (opsional).
-                  </p>
                 </div>
 
                 <div>

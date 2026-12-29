@@ -326,7 +326,178 @@ export const CUSTOMER_NAME_INVALID_REGEX = /\d/;
 export const CUSTOMER_NAME_HAS_LETTER_REGEX = /[A-Za-zÀ-ÿ]/;
 export const CUSTOMER_PHONE_INVALID_REGEX = /[^0-9]/;
 export const CUSTOMER_PHONE_ALL_SAME_REGEX = /^(\d)\1+$/;
-export const CUSTOMER_EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const CUSTOMER_EMAIL_REGEX = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/;
+
+// Domain keluarga Yahoo yang tidak diizinkan
+const BLOCKED_YAHOO_DOMAIN_REGEX = /(^|\.)(yahoo|ymail|rocketmail|myyahoo)(\.[a-z]{2,})+$/i;
+
+// Daftar typo domain populer -> saran domain benar
+export const EMAIL_DOMAIN_TYPO_MAP: Record<string, string> = {
+  'gmal.com': 'gmail.com',
+  'gmial.com': 'gmail.com',
+  'gamil.com': 'gmail.com',
+  'gnail.com': 'gmail.com',
+  'gmaill.com': 'gmail.com',
+  'gmali.com': 'gmail.com',
+  'gmai.com': 'gmail.com',
+  'ggmail.com': 'gmail.com',
+  'gmail.co': 'gmail.com',
+  'gmail.con': 'gmail.com',
+  'gmail.cm': 'gmail.com',
+  'gmail.om': 'gmail.com',
+  'gmail.c': 'gmail.com',
+  'gmail.id': 'gmail.com',
+  'gmail.co.id': 'gmail.com',
+  'gmail.cim': 'gmail.com',
+  'gmail.vom': 'gmail.com',
+  'gmail.xom': 'gmail.com',
+  'outlok.com': 'outlook.com',
+  'outlook.con': 'outlook.com',
+  'outlook.co': 'outlook.com',
+  'hotmial.com': 'hotmail.com',
+  'hotmail.con': 'hotmail.com',
+  'hotmail.co': 'hotmail.com',
+  'iclud.com': 'icloud.com',
+  'icloud.con': 'icloud.com',
+  'icloud.co': 'icloud.com',
+};
+
+// Daftar TLD & domain tingkat dua resmi yang valid
+const ALLOWED_EMAIL_TLDS = new Set([
+  'com',
+  'net',
+  'org',
+  'edu',
+  'gov',
+  'info',
+  'biz',
+  'me',
+  'io',
+  'dev',
+  'app',
+  'ai',
+  'id',
+  'co.id',
+  'ac.id',
+  'sch.id',
+  'go.id',
+  'or.id',
+  'web.id',
+  'my.id',
+  'biz.id',
+  'co.uk',
+  'org.uk',
+  'ac.uk',
+  'com.sg',
+  'com.my',
+  'com.au',
+  'co.jp',
+  'sg',
+  'my',
+  'au',
+  'jp',
+  'de',
+  'fr',
+  'nl',
+  'xyz',
+  'store',
+  'shop',
+  'site',
+  'online',
+  'tech',
+  'email',
+]);
+
+/**
+ * Menentukan apakah pengguna sudah mengetik alamat email yang tampak lengkap
+ * (mis. memiliki "@", domain, titik, dan akhiran TLD minimal 3 huruf seperti ".com"
+ * atau TLD lengkap yang dikenali seperti ".id", ".co.id", ".ac.id") agar validasi
+ * tidak memunculkan error merah saat pengguna masih mengetik (mis. "budi@gmail.co").
+ */
+export function isEmailInputComplete(email: string): boolean {
+  const trimmed = email.trim().toLowerCase();
+  if (!trimmed || !trimmed.includes('@')) return false;
+  const parts = trimmed.split('@');
+  if (parts.length !== 2) return false;
+  const [local, domain] = parts;
+  if (!local || !domain || !domain.includes('.') || domain.endsWith('.')) return false;
+  const labels = domain.split('.');
+  const lastLabel = labels[labels.length - 1] ?? '';
+  if (!/^[a-z]{2,}$/.test(lastLabel)) return false;
+  // Jika pengguna sedang mengetik TLD 2 huruf (mis. ".co" sebelum menjadi ".com"),
+  // hanya anggap selesai bila akhiran domain tepat dikenal lengkap (mis. ".id", ".co.id", ".me").
+  if (lastLabel.length === 2) {
+    const lastTwo = labels.length >= 2 ? `${labels[labels.length - 2]}.${lastLabel}` : lastLabel;
+    if (lastLabel === 'co' && lastTwo !== 'co.id' && lastTwo !== 'co.uk' && lastTwo !== 'co.jp') {
+      return false;
+    }
+    return ALLOWED_EMAIL_TLDS.has(lastTwo) || ALLOWED_EMAIL_TLDS.has(lastLabel);
+  }
+  return lastLabel.length >= 3;
+}
+
+function validateFullEmailDomain(trimmed: string): string | null {
+  if (!CUSTOMER_EMAIL_REGEX.test(trimmed)) {
+    return 'Format email tidak valid (contoh: nama@gmail.com).';
+  }
+
+  const [localRaw, domainRaw] = trimmed.split('@');
+  const local = localRaw ?? '';
+  const domain = (domainRaw ?? '').toLowerCase();
+
+  // Validasi bagian lokal (sebelum @)
+  if (
+    !local ||
+    local.startsWith('.') ||
+    local.endsWith('.') ||
+    local.includes('..')
+  ) {
+    return 'Format nama email tidak valid (periksa titik sebelum @).';
+  }
+
+  // Validasi struktur label domain
+  if (
+    !domain ||
+    domain.startsWith('.') ||
+    domain.endsWith('.') ||
+    domain.includes('..') ||
+    domain.split('.').some((lbl) => !lbl || lbl.startsWith('-') || lbl.endsWith('-'))
+  ) {
+    return 'Domain email tidak valid (contoh: nama@gmail.com).';
+  }
+
+  // Blokir seluruh domain Yahoo & turunannya
+  if (BLOCKED_YAHOO_DOMAIN_REGEX.test(domain)) {
+    return 'Domain Yahoo tidak didukung. Gunakan email aktif lain (contoh: @gmail.com, @outlook.com, atau @icloud.com).';
+  }
+
+  // Deteksi typo umum domain Gmail / Outlook / Hotmail / iCloud
+  const suggested = EMAIL_DOMAIN_TYPO_MAP[domain];
+  if (suggested) {
+    return `Domain "${domain}" tidak valid. Apakah maksud Anda ${local}@${suggested}?`;
+  }
+
+  // Deteksi domain gmail palsu atau tidak lengkap (selain gmail.com / googlemail.com)
+  if (/^gmail\./i.test(domain) && domain !== 'gmail.com') {
+    return `Domain Gmail harus lengkap "@gmail.com" (bukan "@${domain}").`;
+  }
+
+  // Validasi khusus akun Gmail (minimal 3 karakter sebelum @)
+  if ((domain === 'gmail.com' || domain === 'googlemail.com') && local.length < 3) {
+    return 'Nama akun Gmail tidak valid (terlalu singkat).';
+  }
+
+  // Cek TLD / ekstensi domain resmi yang dikenali
+  const labels = domain.split('.');
+  const lastLabel = labels[labels.length - 1] ?? '';
+  const lastTwo =
+    labels.length >= 2 ? `${labels[labels.length - 2]}.${lastLabel}` : lastLabel;
+  if (!ALLOWED_EMAIL_TLDS.has(lastTwo) && !ALLOWED_EMAIL_TLDS.has(lastLabel)) {
+    return `Domain "@${domain}" tidak dikenali atau belum lengkap (contoh: @gmail.com, @outlook.com, @contoh.id).`;
+  }
+
+  return null;
+}
 
 export function validateCustomerName(name: string): string | null {
   const trimmed = name.trim();
@@ -371,10 +542,7 @@ export function validateCustomerEmail(email: string): string | null {
   if (!trimmed) {
     return null; // Email opsional, tapi bila diisi wajib valid
   }
-  if (!CUSTOMER_EMAIL_REGEX.test(trimmed)) {
-    return 'Format email tidak valid (contoh: nama@email.com).';
-  }
-  return null;
+  return validateFullEmailDomain(trimmed);
 }
 
 export function validateRequiredCustomerEmail(email: string): string | null {
@@ -382,10 +550,7 @@ export function validateRequiredCustomerEmail(email: string): string | null {
   if (!trimmed) {
     return 'Email wajib diisi.';
   }
-  if (!CUSTOMER_EMAIL_REGEX.test(trimmed)) {
-    return 'Format email tidak valid (contoh: nama@email.com).';
-  }
-  return null;
+  return validateFullEmailDomain(trimmed);
 }
 
 export function validateDeliveryAddress(address: string): string | null {

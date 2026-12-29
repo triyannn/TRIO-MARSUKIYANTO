@@ -19,6 +19,7 @@ import { OUTLETS, RICE_OPTIONS, type RiceOptionId } from '../data/menuData';
 import {
   CUSTOMER_NAME_INVALID_REGEX,
   CUSTOMER_PHONE_INVALID_REGEX,
+  isEmailInputComplete,
   validateCustomerName,
   validateCustomerPhone,
   validateDeliveryAddress,
@@ -88,6 +89,7 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
   const [nameError, setNameError] = useState('');
   const [phoneError, setPhoneError] = useState('');
   const [emailError, setEmailError] = useState('');
+  const [emailTouched, setEmailTouched] = useState(false);
   const [addressError, setAddressError] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
   const [createdVoucher, setCreatedVoucher] = useState<VoucherRecord | null>(
@@ -161,8 +163,17 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
   const handleEmailChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value;
     setCustomerEmail(raw);
-    if (emailError) {
+    if (!raw.trim()) {
+      setEmailError('');
+      setEmailTouched(false);
+    } else if (isEmailInputComplete(raw)) {
+      // Baru cek validasi setelah email/gmail terisi lengkap beserta domainnya
+      setEmailTouched(true);
       setEmailError(validateRequiredCustomerEmail(raw) ?? '');
+    } else if (emailTouched) {
+      // Jika pengguna menghapus/mengedit ulang menjadi belum lengkap, tunggu hingga selesai lagi
+      setEmailError('');
+      setEmailTouched(false);
     }
     if (errorMsg) setErrorMsg('');
   };
@@ -193,6 +204,7 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
 
     setNameError(nErr ?? '');
     setPhoneError(pErr ?? '');
+    setEmailTouched(true);
     setEmailError(eErr ?? '');
     setAddressError(aErr ?? '');
 
@@ -266,6 +278,7 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
     setNameError('');
     setPhoneError('');
     setEmailError('');
+    setEmailTouched(false);
     setAddressError('');
     setErrorMsg('');
     setVerifying(false);
@@ -468,15 +481,20 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                   value={customerEmail}
                   onChange={handleEmailChange}
                   onBlur={() => {
-                    setEmailError(validateRequiredCustomerEmail(customerEmail) ?? '');
+                    if (customerEmail.trim()) {
+                      setEmailTouched(true);
+                      setEmailError(validateRequiredCustomerEmail(customerEmail) ?? '');
+                    }
                   }}
                   aria-invalid={Boolean(emailError)}
                   aria-describedby={emailError ? 'checkout-email-error' : 'checkout-email-hint'}
-                  placeholder="Contoh: budi@email.com"
+                  placeholder="Contoh: budi@gmail.com"
                   className={`w-full px-3.5 py-2.5 text-sm border rounded-xl focus:outline-none ${
                     emailError
                       ? 'border-red-600 focus:border-red-600 bg-red-50/40 text-red-900'
-                      : 'border-[#E8DFD1] focus:border-[#1E1915]'
+                      : emailTouched && customerEmail.trim() && !emailError
+                        ? 'border-[#166534] focus:border-[#166534] bg-[#ECFDF5]/40 text-[#14532D]'
+                        : 'border-[#E8DFD1] focus:border-[#1E1915]'
                   }`}
                 />
                 {emailError ? (
@@ -489,9 +507,18 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>{emailError}</span>
                   </p>
+                ) : emailTouched && customerEmail.trim() ? (
+                  <p
+                    id="checkout-email-hint"
+                    data-testid="checkout-email-valid"
+                    className="text-xs font-semibold text-[#166534] mt-1.5 flex items-center gap-1"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Domain email valid dan terdeteksi lengkap.</span>
+                  </p>
                 ) : (
                   <p id="checkout-email-hint" className="text-[11px] text-[#5B5149] mt-1">
-                    Wajib diisi dengan format email aktif untuk bukti pesanan.
+                    Isi email lengkap beserta domain aktif (mis. @gmail.com). Domain Yahoo tidak didukung.
                   </p>
                 )}
               </div>

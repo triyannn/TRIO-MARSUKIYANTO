@@ -28,6 +28,7 @@ import {
   COMPLAINT_RESOLUTION_OPTIONS,
   detectFilledCsTopics,
   generateCsTicketCode,
+  isEmailInputComplete,
   MAX_COMPLAINT_PHOTOS,
   SERVICE_COMPLAINT_GROUPS,
   SERVICE_ISSUE_OPTIONS,
@@ -948,12 +949,38 @@ test('Contact Us identity validators and multi-topic optional CS message builder
 
   assert.equal(validateCustomerEmail(''), null);
   assert.equal(validateCustomerEmail('pelanggan@geprekaja.id'), null);
+  assert.equal(validateCustomerEmail('budi.santoso@gmail.com'), null);
+  assert.equal(validateCustomerEmail('mahasiswa@student.ac.id'), null);
   assert.ok(validateCustomerEmail('bukan-email')?.includes('tidak valid'));
+  assert.ok(validateCustomerEmail('budi@yahoo.com')?.toLowerCase().includes('yahoo'));
+  assert.ok(validateCustomerEmail('budi@yahoo.co.id')?.toLowerCase().includes('yahoo'));
+  assert.ok(validateCustomerEmail('budi@ymail.com')?.toLowerCase().includes('yahoo'));
+  assert.ok(validateCustomerEmail('budi@rocketmail.com')?.toLowerCase().includes('yahoo'));
+  assert.ok(validateCustomerEmail('budi@gmial.com')?.includes('gmail.com'));
+  assert.ok(validateCustomerEmail('budi@gmail.con')?.includes('gmail.com'));
+  assert.ok(validateCustomerEmail('budi@gmail.co')?.includes('gmail.com'));
+  assert.ok(validateCustomerEmail('budi@gmail.id')?.includes('gmail.com'));
+  assert.ok(validateCustomerEmail('budi@domain.zzz')?.includes('tidak dikenali'));
+
+  assert.equal(isEmailInputComplete('budi'), false);
+  assert.equal(isEmailInputComplete('budi@'), false);
+  assert.equal(isEmailInputComplete('budi@gmail'), false);
+  assert.equal(isEmailInputComplete('budi@gmail.'), false);
+  assert.equal(isEmailInputComplete('budi@gmail.c'), false);
+  assert.equal(isEmailInputComplete('budi@gmail.co'), false);
+  assert.equal(isEmailInputComplete('budi@gmail.com'), true);
+  assert.equal(isEmailInputComplete('budi@yahoo.com'), true);
+  assert.equal(isEmailInputComplete('budi@geprekaja.id'), true);
+  assert.equal(isEmailInputComplete('mhs@kampus.ac.id'), true);
 
   assert.ok(validateRequiredCustomerEmail('')?.includes('wajib'));
   assert.ok(validateRequiredCustomerEmail('   ')?.includes('wajib'));
   assert.ok(validateRequiredCustomerEmail('bukan-email')?.includes('tidak valid'));
+  assert.ok(validateRequiredCustomerEmail('budi@yahoo.com')?.toLowerCase().includes('yahoo'));
+  assert.ok(validateRequiredCustomerEmail('budi@gmal.com')?.includes('gmail.com'));
+  assert.ok(validateRequiredCustomerEmail('ab@gmail.com')?.includes('terlalu singkat'));
   assert.equal(validateRequiredCustomerEmail('pelanggan@geprekaja.id'), null);
+  assert.equal(validateRequiredCustomerEmail('budi.santoso@gmail.com'), null);
 
   const payload = {
     customerName: 'Rina Sari',
