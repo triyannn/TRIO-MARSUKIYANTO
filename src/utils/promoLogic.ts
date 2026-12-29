@@ -212,7 +212,7 @@ export const NASI_BOX_PACKAGING_GALLERY: NasiBoxPackagingShowcase[] = [
     title: 'Box Kraft Cetak Geprek Aja & Alat Makan Higienis',
     description:
       'Kemasan eksklusif berlogo Geprek Aja berlabel 100% Halal & Food Grade lengkap dengan alat makan kayu rapi dan cup sambal terpisah.',
-    imagePath: '/assets/aistudio/Gemini_Generated_Image_450a165914aed7ca_bdc3fcaa.jpeg',
+    imagePath: '/src/assets/images/packaging_wadah_geprekaja_1795956417147.jpg',
   },
   {
     id: 'menu-geprek-box',

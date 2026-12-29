@@ -131,15 +131,6 @@
   }
 }
 
-@keyframes promoMarquee {
-  0% {
-    transform: translate3d(0%, 0, 0);
-  }
-  100% {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
 .animate-mascot-float {
   animation: mascotFloat 4s ease-in-out infinite;
   will-change: transform;
@@ -175,17 +166,6 @@
   will-change: transform, opacity;
 }
 
-.animate-promo-marquee {
-  display: flex;
-  width: max-content;
-  animation: promoMarquee 28s linear infinite;
-  will-change: transform;
-}
-
-.animate-promo-marquee:hover {
-  animation-play-state: paused;
-}
-
 .animate-promo-shimmer {
   animation: promoShimmer 4.6s ease-in-out infinite;
   will-change: transform;
@@ -212,7 +192,6 @@
   .animate-float-element-alt,
   .animate-steam-rise,
   .animate-spark-twinkle,
-  .animate-promo-marquee,
   .animate-promo-shimmer,
   .animate-spin-slow {
     animation: none;

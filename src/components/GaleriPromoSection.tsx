@@ -10,7 +10,6 @@ import {
   Users,
 } from 'lucide-react';
 import type { MenuItem } from '../data/menuData';
-import { GALERI_SHOWCASE_VIDEO } from '../data/videoData';
 import { formatRupiah, type CartItem } from '../utils/orderLogic';
 import {
   buildEventBundleWhatsAppUrl,
@@ -18,24 +17,21 @@ import {
   eventBundleToCartItem,
   GALERI_HIGHLIGHTS,
   NASI_BOX_PACKAGING_GALLERY,
-  NASI_BOX_PACKAGES,
   PROMO_BUNDLES,
   promoBundleToCartItem,
   type NasiBoxPackage,
 } from '../utils/promoLogic';
-import { VideoShowcaseSection } from './VideoShowcaseSection';
 import standingMascotImg from '../assets/images/mascot_standing_transparent.png';
 
 interface GaleriPromoSectionProps {
   onAddBundle: (item: CartItem) => void;
-  onSelectDish: (item: MenuItem) => void;
+  onSelectDish?: (item: MenuItem) => void;
   onGoToMenu: () => void;
   onGoToGroupOrderForm?: (pkgId?: NasiBoxPackage['id']) => void;
 }
 
 export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
   onAddBundle,
-  onSelectDish,
   onGoToMenu,
   onGoToGroupOrderForm,
 }) => {
@@ -117,50 +113,8 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
             ))}
           </div>
 
-          <VideoShowcaseSection
-            embedded
-            sectionId="video-galeri-sajian"
-            videoAsset={GALERI_SHOWCASE_VIDEO}
-            onSelectDish={onSelectDish}
-            onGoToMenu={onGoToMenu}
-          />
         </div>
       </section>
-
-      {/* Slim Animated Promo Ticker */}
-      <div
-        aria-label="Sorotan promo dan layanan Geprek Aja"
-        className="w-full overflow-hidden bg-[#1E1915] text-[#FAF7F2] border-y border-[#3B312A] py-2.5"
-      >
-        <div className="animate-promo-marquee flex items-center gap-8 text-xs font-semibold tracking-wide whitespace-nowrap">
-          {[
-            'Promo Hemat Bundling s/d Rp 5.000',
-            'Level Pedas 0–5 Sambal Cobek Ulek Dadakan',
-            'Nasi Box 50+ Kotak Diskon 5%',
-            'Nasi Box 100+ Kotak Diskon 10%',
-            '100% Bahan Halal & Higienis',
-            '3 Cabang Wonogiri · Buka 10:00–22:00 WIB',
-          ]
-            .concat([
-              'Promo Hemat Bundling s/d Rp 5.000',
-              'Level Pedas 0–5 Sambal Cobek Ulek Dadakan',
-              'Nasi Box 50+ Kotak Diskon 5%',
-              'Nasi Box 100+ Kotak Diskon 10%',
-              '100% Bahan Halal & Higienis',
-              '3 Cabang Wonogiri · Buka 10:00–22:00 WIB',
-            ])
-            .map((label, idx) => (
-              <span key={`${label}-${idx}`} className="inline-flex items-center gap-8">
-                <span className={idx % 2 === 0 ? 'text-[#FDBA74]' : 'text-white'}>
-                  {label}
-                </span>
-                <span aria-hidden="true" className="text-[#C81E1E]">
-                  &#10022;
-                </span>
-              </span>
-            ))}
-        </div>
-      </div>
 
       {/* Section 2: Promo Paket Hemat Siap Pesan */}
       <section
@@ -431,53 +385,6 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
                 })}
               </div>
             </div>
-
-            <div className="space-y-3 pt-2 border-t border-[#E8DFD1]">
-              <p className="text-xs font-semibold text-[#5B5149]">
-                Butuh jumlah custom 10–500 kotak? Pilih paket di bawah untuk membuka formulir pemesanan rombongan di halaman Menu:
-              </p>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                {NASI_BOX_PACKAGES.map((pkg) => (
-                  <button
-                    key={pkg.id}
-                    type="button"
-                    onClick={() =>
-                      onGoToGroupOrderForm
-                        ? onGoToGroupOrderForm(pkg.id)
-                        : onGoToMenu()
-                    }
-                    className="w-full text-left p-4 rounded-xl border bg-white/85 border-[#E8DFD1] hover:border-[#C81E1E] transition-colors cursor-pointer"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-sm font-bold text-[#1E1915]">
-                        {pkg.name}
-                      </span>
-                      <span className="font-mono text-sm font-bold text-[#C81E1E] tabular-nums">
-                        {formatRupiah(pkg.basePrice)}/box
-                      </span>
-                    </div>
-                    <p className="text-xs text-[#5B5149] mt-1">{pkg.contents}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs text-[#5B5149] pt-3 border-t border-[#E8DFD1]">
-              {[
-                'Diskon otomatis 5% (50+ box) & 10% (100+ box)',
-                'Level pedas sambal bisa dipisah per kotak',
-                'Dimasak segar tepat di jam penjemputan/antar',
-                'Mendukung pembayaran QRIS & transfer cabang',
-              ].map((benefit) => (
-                <li key={benefit} className="flex items-start gap-2">
-                  <CheckCircle2
-                    className="w-4 h-4 text-[#166534] shrink-0 mt-0.5"
-                    aria-hidden="true"
-                  />
-                  <span>{benefit}</span>
-                </li>
-              ))}
-            </ul>
           </div>
 
           <div

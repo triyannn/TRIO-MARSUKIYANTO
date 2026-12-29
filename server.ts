@@ -12,7 +12,34 @@ import {
   validateIncomingComplaintRequest,
 } from './server/complaintService.ts';
 
-const PORT = Number(process.env.PORT) || 3000;
+function resolvePort(): number {
+  const portFlagIndex = process.argv.indexOf('--port');
+  if (portFlagIndex !== -1 && process.argv[portFlagIndex + 1]) {
+    const cliPort = Number(process.argv[portFlagIndex + 1]);
+    if (Number.isFinite(cliPort) && cliPort > 0) return cliPort;
+  }
+  const envPort = Number(process.env.PORT);
+  const nginxPort = Number(process.env.NGINX_PORT);
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    Number.isFinite(nginxPort) &&
+    envPort === nginxPort
+  ) {
+    return Number(process.env.DEFAULT_APP_PORT) || 3000;
+  }
+  return Number.isFinite(envPort) && envPort > 0 ? envPort : 3000;
+}
+
+function resolveHost(): string {
+  const hostFlagIndex = process.argv.indexOf('--host');
+  if (hostFlagIndex !== -1 && process.argv[hostFlagIndex + 1]) {
+    return process.argv[hostFlagIndex + 1];
+  }
+  return process.env.HOST || '0.0.0.0';
+}
+
+const PORT = resolvePort();
+const HOST = resolveHost();
 const store = new ComplaintStore();
 
 async function startServer(): Promise<void> {
@@ -98,9 +125,12 @@ async function startServer(): Promise<void> {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Geprek Aja server listening on http://0.0.0.0:${PORT}`);
+  app.listen(PORT, HOST, () => {
+    console.log(`Geprek Aja server listening on http://${HOST}:${PORT}`);
   });
 }
 
-void startServer();
+startServer().catch((err: unknown) => {
+  console.error('Failed to start Geprek Aja server:', err);
+  process.exit(1);
+});

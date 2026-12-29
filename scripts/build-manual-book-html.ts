@@ -20,7 +20,9 @@ function toDataUri(relPath: string): string {
       ? 'image/png'
       : ext === '.webp'
         ? 'image/webp'
-        : 'image/jpeg';
+        : ext === '.svg'
+          ? 'image/svg+xml'
+          : 'image/jpeg';
   const buf = fs.readFileSync(abs);
   return `data:${mime};base64,${buf.toString('base64')}`;
 }
@@ -51,8 +53,10 @@ function main() {
     logoDataUri: toDataUri('public/assets/aistudio/Logo_Ayam_Geprek_Aja_Ceria_0003a42c.png'),
     ushLogoDataUri: toDataUri('public/assets/aistudio/images_b66f4171.png'),
     mascotWavingDataUri: toDataUri('src/assets/images/geprek_mascot_waving_1795680129000.jpg'),
+    standingMascotDataUri: toDataUri('src/assets/images/mascot_standing_transparent.png'),
+    shotHeaderDataUri: toDataUri('.playwright-cli/book-shots/00-header.png'),
     shotBerandaDataUri: toDataUri('.playwright-cli/book-shots/01-beranda.png'),
-    shotBerandaVideoDataUri: toDataUri('.playwright-cli/book-shots/02-beranda-video.png'),
+    shotBerandaVideoDataUri: toDataUri('.playwright-cli/book-shots/01-beranda.png'),
     shotMenuDataUri: toDataUri('.playwright-cli/book-shots/03-menu.png'),
     shotQuickOrderDataUri: toDataUri('.playwright-cli/book-shots/04-group-order.png'),
     shotCheckoutEmailDataUri: toDataUri('.playwright-cli/book-shots/05-checkout-email.png'),
@@ -60,9 +64,10 @@ function main() {
     shotPromoVideoDataUri: toDataUri('.playwright-cli/book-shots/07-promo.png'),
     shotNasiBoxGalleryDataUri: toDataUri('.playwright-cli/book-shots/07-promo.png'),
     shotNasiBoxFormDataUri: toDataUri('.playwright-cli/book-shots/07-promo.png'),
-    shotReservasiRoomTourDataUri: toDataUri('.playwright-cli/book-shots/08-reservasi-roomtour.png'),
+    shotReservasiRoomTourDataUri: toDataUri('.playwright-cli/book-shots/09-reservasi-form.png'),
     shotReservasiFormDataUri: toDataUri('.playwright-cli/book-shots/09-reservasi-form.png'),
     shotContactDataUri: toDataUri('.playwright-cli/book-shots/10-contact.png'),
+    shotFooterDataUri: toDataUri('.playwright-cli/book-shots/11-footer.png'),
     coverTabletDataUri: toDataUri('.playwright-cli/book-shots/cover-tablet.png'),
     coverMobileDataUri: toDataUri('.playwright-cli/book-shots/cover-mobile.png'),
     catAyamDataUri: toDataUri('src/assets/images/menu_geprek_mozza_1795491821457.jpg'),

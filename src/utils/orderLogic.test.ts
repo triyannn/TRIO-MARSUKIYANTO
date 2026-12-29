@@ -799,8 +799,13 @@ test('reservationLogic validates table bookings and builds WhatsApp URL cleanly'
   assert.match(decoded, /6 orang/);
 });
 
-test('manualBookBuilder builds a 20-page book with https://geprek-aja.vercel.app/, category showcase photos, no all-menu grid, 1 view per guide page, vertical descending legends, zero bottom summary boxes, and no Proposal Bisnis or Geprek Bensu', () => {
+test('manualBookBuilder builds a 20-page book with https://geprek-aja.vercel.app/, both authors, 2027 copyright, segmentation tables, no Jenis Sistem/Arsitektur, dedicated Header & Footer pages, category showcase photos, vertical legends, and zero bottom summary boxes', () => {
   assert.equal(MANUAL_BOOK_AUTHOR.name, 'TRIO MARSUKIYANTO');
+  assert.equal(MANUAL_BOOK_AUTHOR.coAuthor, "Fauzia Dhiyaa' Farros, S.Kom., M.Kom.");
+  assert.equal(
+    MANUAL_BOOK_AUTHOR.authorsFull,
+    "Trio Marsukiyanto, Fauzia Dhiyaa' Farros, S.Kom., M.Kom."
+  );
   assert.equal(MANUAL_BOOK_AUTHOR.nim, '062502035');
   assert.equal(MANUAL_BOOK_AUTHOR.university, 'UNIVERSITAS SUGENG HARTONO');
   assert.equal(
@@ -808,13 +813,18 @@ test('manualBookBuilder builds a 20-page book with https://geprek-aja.vercel.app
     'DIGITAL BUSINESS FAKULTAS HUKUM BISNIS DAN TEKNOLOGI'
   );
   assert.equal(MANUAL_BOOK_AUTHOR.vercelUrl, 'https://geprek-aja.vercel.app/');
-  assert.equal(MANUAL_BOOK_AUTHOR.copyright, 'Copyright Universitas Sugeng Hartono @ 2027');
+  assert.match(MANUAL_BOOK_AUTHOR.copyright, /2027/);
+  assert.match(MANUAL_BOOK_AUTHOR.copyright, /Trio Marsukiyanto/);
+  assert.match(MANUAL_BOOK_AUTHOR.copyright, /Fauzia Dhiyaa' Farros, S\.Kom\., M\.Kom\./);
   assert.equal(MANUAL_BOOK_CHAPTERS.length, 20);
   assert.equal(MANUAL_BOOK_CHAPTERS[1].title, 'Identitas Penulis & Program Studi');
   assert.equal(MANUAL_BOOK_CHAPTERS[2].title, 'Daftar Isi Buku Panduan');
-  assert.match(MANUAL_BOOK_CHAPTERS[3].title, /Segmentasi/i);
+  assert.match(MANUAL_BOOK_CHAPTERS[3].title, /Tabel Segmentasi/i);
   assert.match(MANUAL_BOOK_CHAPTERS[4].title, /Kategori Menu & Rentang Harga/);
   assert.match(MANUAL_BOOK_CHAPTERS[5].title, /Kategori Menu & Rentang Harga/);
+  assert.doesNotMatch(MANUAL_BOOK_CHAPTERS[6].title, /Jenis Sistem|Arsitektur/i);
+  assert.match(MANUAL_BOOK_CHAPTERS[8].title, /Header/i);
+  assert.match(MANUAL_BOOK_CHAPTERS[17].title, /Footer/i);
   assert.doesNotMatch(MANUAL_BOOK_CHAPTERS[18].title, /Geprek Bensu/i);
 
   const menuGalleryPhotos = MENU_ITEMS.map((item) => ({
@@ -829,8 +839,10 @@ test('manualBookBuilder builds a 20-page book with https://geprek-aja.vercel.app
     logoDataUri: 'data:image/png;base64,LOGO_GEPREK_AJA',
     ushLogoDataUri: 'data:image/png;base64,LOGO_USH',
     mascotWavingDataUri: 'data:image/jpeg;base64,MASCOT_WAVING',
+    standingMascotDataUri: 'data:image/png;base64,MASCOT_STANDING',
+    shotHeaderDataUri: 'data:image/png;base64,SHOT_HEADER',
     shotBerandaDataUri: 'data:image/png;base64,SHOT_BERANDA',
-    shotBerandaVideoDataUri: 'data:image/png;base64,SHOT_BERANDA_VIDEO',
+    shotBerandaVideoDataUri: 'data:image/png;base64,SHOT_BERANDA',
     shotMenuDataUri: 'data:image/png;base64,SHOT_MENU',
     shotQuickOrderDataUri: 'data:image/png;base64,SHOT_QUICK_ORDER',
     shotCheckoutEmailDataUri: 'data:image/png;base64,SHOT_CHECKOUT_EMAIL',
@@ -838,9 +850,10 @@ test('manualBookBuilder builds a 20-page book with https://geprek-aja.vercel.app
     shotPromoVideoDataUri: 'data:image/png;base64,SHOT_PROMO',
     shotNasiBoxGalleryDataUri: 'data:image/png;base64,SHOT_PROMO',
     shotNasiBoxFormDataUri: 'data:image/png;base64,SHOT_PROMO',
-    shotReservasiRoomTourDataUri: 'data:image/png;base64,SHOT_RESERVASI_ROOMTOUR',
+    shotReservasiRoomTourDataUri: 'data:image/png;base64,SHOT_RESERVASI_FORM',
     shotReservasiFormDataUri: 'data:image/png;base64,SHOT_RESERVASI_FORM',
     shotContactDataUri: 'data:image/png;base64,SHOT_CONTACT',
+    shotFooterDataUri: 'data:image/png;base64,SHOT_FOOTER',
     coverTabletDataUri: 'data:image/png;base64,COVER_TABLET',
     coverMobileDataUri: 'data:image/png;base64,COVER_MOBILE',
     catAyamDataUri: 'data:image/jpeg;base64,CAT_AYAM',
@@ -862,13 +875,14 @@ test('manualBookBuilder builds a 20-page book with https://geprek-aja.vercel.app
   });
 
   assert.match(html, /MANUAL<br \/>BOOK/);
-  assert.match(html, /GEPREK AJA/);
+  assert.match(html, /Geprek Aja/);
   assert.match(html, /IDENTITAS PENULIS/);
   assert.ok(html.indexOf('IDENTITAS PENULIS') < html.indexOf('<h1>DAFTAR ISI</h1>'));
   assert.match(html, /TRIO MARSUKIYANTO/);
+  assert.match(html, /Fauzia Dhiyaa&#39; Farros|Fauzia Dhiyaa' Farros/);
   assert.match(html, /062502035/);
   assert.match(html, /UNIVERSITAS SUGENG HARTONO/);
-  assert.match(html, /Copyright Universitas Sugeng Hartono @ 2027/);
+  assert.match(html, /Copyright © 2027/);
   assert.match(html, /https:\/\/geprek-aja\.vercel\.app\//);
   assert.doesNotMatch(html, /geprek-aja-wonogiri\.vercel\.app/i);
   assert.doesNotMatch(html, /trio-marsukiyanto\.vercel\.app/i);
@@ -881,6 +895,13 @@ test('manualBookBuilder builds a 20-page book with https://geprek-aja.vercel.app
   assert.doesNotMatch(html, /class="menu-photo-grid"/);
   assert.doesNotMatch(html, /class="tips-strip"/);
   assert.doesNotMatch(html, /is-horizontal/);
+  assert.doesNotMatch(html, /Jenis Sistem &amp; Arsitektur Teknis/);
+  assert.doesNotMatch(html, /Diagram Arsitektur SPA/);
+  assert.match(html, /class="seg-tbl"/);
+  assert.match(html, /Menu Rekomendasi/);
+  assert.match(html, /SHOT_HEADER/);
+  assert.match(html, /SHOT_FOOTER/);
+  assert.match(html, /MASCOT_STANDING/);
   assert.match(html, /SHOW_GEPREK/);
   assert.match(html, /SHOW_SAYAP/);
   assert.match(html, /SHOW_KARAGE/);
@@ -888,10 +909,9 @@ test('manualBookBuilder builds a 20-page book with https://geprek-aja.vercel.app
   assert.match(html, /SHOW_MINUMAN/);
   assert.match(html, /SHOW_NASIBOX/);
   assert.match(html, /MASCOT_WAVING/);
-  assert.match(html, /Segmentasi Berdasarkan Umur/);
-  assert.match(html, /Segmentasi Berdasarkan Pekerjaan/);
+  assert.match(html, /Tabel Segmentasi Berdasarkan Umur/);
+  assert.match(html, /Tabel Segmentasi Berdasarkan Pekerjaan/);
   assert.match(html, /Plan Pembayaran \(Payment Plan/);
-  assert.match(html, /Jenis Sistem &amp; Arsitektur Teknis/);
   assert.match(html, /Goal Project —/);
   assert.match(html, /Visi Geprek Aja/i);
   assert.match(html, /Maskot Ayam Ceria/);

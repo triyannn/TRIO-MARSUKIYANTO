@@ -8,7 +8,6 @@ import {
   MessageCircle,
   ShoppingBag,
   SlidersHorizontal,
-  Tag,
 } from 'lucide-react';
 import {
   MENU_ITEMS,
@@ -36,7 +35,7 @@ import { DishIllustration } from './components/DishIllustration';
 import { HomeLocationPlugin } from './components/HomeLocationPlugin';
 import { FloatingPromoDock } from './components/FloatingPromoDock';
 import { VideoShowcaseSection } from './components/VideoShowcaseSection';
-import { PROMO_BUNDLES, promoBundleToCartItem, type NasiBoxPackage } from './utils/promoLogic';
+import { type NasiBoxPackage } from './utils/promoLogic';
 
 const loadCustomizeModal = () => import('./components/CustomizeModal');
 const loadCartDrawer = () => import('./components/CartDrawer');
@@ -208,17 +207,10 @@ export default function App() {
     }
   };
 
-  const isWholeChickenBannerVisible = filter === 'all' || filter === 'paket';
-
   const filteredMenu = useMemo(
     () =>
-      MENU_ITEMS.filter((item) => {
-        if (isWholeChickenBannerVisible && item.id === 'bundling-ayam-utuh') {
-          return false;
-        }
-        return filter === 'all' || item.category === filter;
-      }),
-    [filter, isWholeChickenBannerVisible]
+      MENU_ITEMS.filter((item) => filter === 'all' || item.category === filter),
+    [filter]
   );
 
   const featuredMenuPreview = useMemo(
@@ -729,141 +721,6 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Promo Hemat Hari Ini on Menu Page */}
-                  {isWholeChickenBannerVisible && (
-                    <section
-                      aria-labelledby="menu-promo-hemat-heading"
-                      className="bg-gradient-to-br from-[#FFF7ED] via-white to-[#FEF2F2] border border-[#FED7AA] rounded-2xl p-4 sm:p-6 space-y-4"
-                    >
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                          <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C81E1E]">
-                            <Tag className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Menu Promo Hemat Hari Ini</span>
-                          </p>
-                          <h2
-                            id="menu-promo-hemat-heading"
-                            className="font-display text-lg sm:text-xl font-extrabold text-[#1E1915] mt-0.5"
-                          >
-                            Paket Bundling Hemat{' '}
-                            <span className="font-editorial italic text-[#EA580C]">
-                              Langsung Pesan
-                            </span>
-                          </h2>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => navigateToPromoSection('top')}
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#C81E1E] hover:underline self-start sm:self-auto cursor-pointer whitespace-nowrap"
-                        >
-                          <span>Lihat Galeri &amp; Nasi Box</span>
-                          <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
-
-                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-                        {PROMO_BUNDLES.map((bundle) => (
-                          <div
-                            key={bundle.id}
-                            className="h-full bg-white border border-[#E8DFD1] hover:border-[#EA580C] hover:-translate-y-0.5 rounded-xl p-4 flex flex-col justify-between gap-3 transition-[transform,border-color] duration-200 ease-out"
-                          >
-                            <div className="space-y-1 flex-1">
-                              <p className="text-[11px] font-bold text-[#EA580C]">
-                                {bundle.kicker}
-                              </p>
-                              <h3 className="font-display text-base font-extrabold text-[#1E1915]">
-                                {bundle.title}
-                              </h3>
-                              <p className="text-xs text-[#5B5149] leading-relaxed">
-                                {bundle.includesSummary}
-                              </p>
-                            </div>
-
-                            <div className="pt-2.5 border-t border-[#F5EFE6] flex items-center justify-between gap-2">
-                              <div>
-                                <span className="block font-mono text-[11px] text-[#786B5E] line-through tabular-nums">
-                                  {formatRupiah(bundle.normalPrice)}
-                                </span>
-                                <span className="font-mono text-sm font-bold text-[#C81E1E] tabular-nums">
-                                  {formatRupiah(bundle.promoPrice)}
-                                </span>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  handleAddToCart(promoBundleToCartItem(bundle))
-                                }
-                                className="inline-flex items-center gap-1.5 bg-[#C81E1E] hover:bg-[#991B1B] text-white text-xs font-semibold px-3 py-2 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                              >
-                                <ShoppingBag className="w-3.5 h-3.5" aria-hidden="true" />
-                                <span>Ambil Promo</span>
-                              </button>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-
-                      {(() => {
-                        const wholeChickenItem = MENU_ITEMS.find(
-                          (m) => m.id === 'bundling-ayam-utuh'
-                        );
-                        if (!wholeChickenItem) return null;
-                        const wholeChickenPhoto = getDishPhotoPath(
-                          wholeChickenItem.id
-                        );
-                        return (
-                          <div className="bg-white border border-[#EA580C]/45 rounded-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 shadow-[0_8px_22px_rgba(234,88,12,0.08)]">
-                            <div className="md:col-span-5 aspect-[4/3] md:aspect-auto w-full overflow-hidden border-b md:border-b-0 md:border-r border-[#E8DFD1] bg-[#FAF7F2]">
-                              {wholeChickenPhoto && (
-                                <img
-                                  src={wholeChickenPhoto}
-                                  alt={wholeChickenItem.name}
-                                  width={720}
-                                  height={540}
-                                  loading="lazy"
-                                  decoding="async"
-                                  referrerPolicy="no-referrer"
-                                  className="w-full h-full object-cover"
-                                />
-                              )}
-                            </div>
-                            <div className="md:col-span-7 p-4 sm:p-5 flex flex-col justify-between gap-3">
-                              <div className="space-y-1.5">
-                                <p className="text-[11px] font-bold text-[#C81E1E]">
-                                  Favorit Rombongan · Hemat Rp 23.000 (~Rp 23.000/org)
-                                </p>
-                                <h3 className="font-display text-lg sm:text-xl font-extrabold text-[#1E1915]">
-                                  {wholeChickenItem.name}
-                                </h3>
-                                <p className="text-xs sm:text-sm text-[#5B5149] leading-relaxed">
-                                  {wholeChickenItem.description}
-                                </p>
-                              </div>
-                              <div className="pt-3 border-t border-[#F5EFE6] flex flex-wrap items-center justify-between gap-3">
-                                <div>
-                                  <span className="block font-mono text-xs text-[#786B5E] line-through tabular-nums">
-                                    Rp 138.000
-                                  </span>
-                                  <span className="font-mono text-lg font-extrabold text-[#C81E1E] tabular-nums">
-                                    {formatRupiah(wholeChickenItem.price)}
-                                  </span>
-                                </div>
-                                <button
-                                  type="button"
-                                  onClick={() => setCustomizingItem(wholeChickenItem)}
-                                  className="inline-flex items-center gap-2 bg-[#C81E1E] hover:bg-[#991B1B] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                                >
-                                  <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-                                  <span>Pilih Level &amp; Minuman</span>
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })()}
-                    </section>
-                  )}
-
                   {/* Uniform 3-Column Product Grid with Unique Visual per Dish */}
                   <div
                     className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
@@ -1083,9 +940,14 @@ export default function App() {
             <div className="pt-4 border-t border-[#F5EFE6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-3.5">
                 <HalalBadge />
-                <p className="text-[#786B5E] whitespace-nowrap">
-                  &copy; 2027 Geprek Aja Wonogiri. Hak cipta dilindungi.
-                </p>
+                <div className="text-[#786B5E] leading-snug">
+                  <p className="whitespace-nowrap">
+                    &copy; 2027 Geprek Aja Wonogiri. Hak cipta dilindungi.
+                  </p>
+                  <p className="text-[11px] text-[#5B5149] font-medium mt-0.5">
+                    Trio Marsukiyanto, Fauzia Dhiyaa&apos; Farros, S.Kom., M.Kom.
+                  </p>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">

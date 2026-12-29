@@ -23,12 +23,12 @@ Website resmi pemesanan online dan informasi layanan **Geprek Aja Wonogiri** —
 ## Struktur Proyek
 
 ```text
+├── public/                            # Aset publik (ikon, logo, video, unduhan)
 ├── dokumentasi/                       # Seluruh dokumentasi & arsip proyek
 │   ├── dokumen-word/                  # Deskripsi proyek (.docx)
 │   ├── gmp-cache/                     # Arsip referensi Maps
-│   ├── manual-book-pdf/               # Manual Book Website Geprek Aja (15 halaman)
+│   ├── manual-book-pdf/               # Manual Book Website Geprek Aja (20 halaman)
 │   └── offline-html/                  # Versi HTML mandiri (offline)
-├── public/                            # Aset publik (ikon, logo, video, unduhan)
 ├── scripts/                           # Skrip build dokumen & ZIP ekspor
 ├── server/                            # Layanan backend API
 ├── src/                               # Kode sumber React + TypeScript
