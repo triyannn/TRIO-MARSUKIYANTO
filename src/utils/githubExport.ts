@@ -176,7 +176,7 @@ function buildSharedCartAndFooter(basePrefix = ''): string {
   <footer class="ga-footer">
     <div class="ga-container ga-footer-inner">
       <div>
-        <strong>Geprek Aja</strong> · Kabupaten Wonogiri · © 2027 Geprek Aja
+        <strong>Geprek Aja</strong> · Kabupaten Wonogiri · Copyright © 2027 · Trio Marsukiyanto, Fauzia Dhiyaa' Farros, S.Kom., M.Kom.
       </div>
       <div class="ga-footer-links">
         <a href="${homeHref}">Beranda</a>
@@ -1273,7 +1273,9 @@ export default defineConfig({
 
   const readmeMd = `# Geprek Aja Wonogiri — Source Code Web Multi-Halaman (2027)
 
-Domain Publikasi: \`https://geprek-aja-wonogiri.vercel.app/\`
+Domain Publikasi: \`https://geprek-aja.vercel.app/\`
+
+Penulis: Trio Marsukiyanto, Fauzia Dhiyaa' Farros, S.Kom., M.Kom.
 
 ## Struktur Direktori GitHub
 \`\`\`text
@@ -1282,9 +1284,9 @@ Domain Publikasi: \`https://geprek-aja-wonogiri.vercel.app/\`
 │   │   └── favicon.ico
 │   ├── logo/                   # logo Geprek Aja
 │   │   └── logo-ayam-geprek-aja.png
-│   ├── menu/                   # foto & video
-│   │   ├── menu-*.svg
+│   ├── menu/                   # foto & video (${MENU_ITEMS.length} menu + 4 video)
 │   │   ├── menu-*.jpg
+│   │   ├── menu-*.svg
 │   │   ├── geprek-aja-iklan-profil.mp4
 │   │   ├── room-tour-geprek-aja.mp4
 │   │   ├── gemini_generated_video_06863728_84d746f5.mp4
@@ -1303,7 +1305,7 @@ Domain Publikasi: \`https://geprek-aja-wonogiri.vercel.app/\`
 │   ├── vite.config.ts
 │   ├── vercel.json
 │   ├── tsconfig.json
-│   ├── menu-data.json          # Data katalog menu
+│   ├── menu-data.json          # Data katalog ${MENU_ITEMS.length} menu
 │   ├── spice-levels.json       # Data level pedas 0–5
 │   ├── addons.json             # Data tambahan topping & add-ons
 │   └── outlets.json            # Data 3 cabang Wonogiri
@@ -1320,25 +1322,13 @@ git branch -M main
 git remote add origin https://github.com/triyannn/TRIO-MARSUKIYANTO.git
 git push -u origin main
 \`\`\`
+
+---
+
+Copyright © 2027 · Trio Marsukiyanto, Fauzia Dhiyaa' Farros, S.Kom., M.Kom.
 `;
 
-  const ghFiles: GitHubExportFile[] = [
-    { path: 'geprek-aja-github/index.html', content: indexHtml, language: 'html' },
-    { path: 'geprek-aja-github/README.md', content: readmeMd, language: 'md' },
-    { path: 'geprek-aja-github/assets/style/css/geprek-style.css', content: geprekStyleCss, language: 'css' },
-    { path: 'geprek-aja-github/assets/style/js/geprek-order.js', content: geprekOrderJs, language: 'js' },
-    { path: 'geprek-aja-github/package/package.json', content: packageJson, language: 'json' },
-    { path: 'geprek-aja-github/package/vite.config.ts', content: viteConfigTs, language: 'ts' },
-    { path: 'geprek-aja-github/package/vercel.json', content: vercelJson, language: 'json' },
-    { path: 'geprek-aja-github/package/tsconfig.json', content: tsconfigJson, language: 'json' },
-    { path: 'geprek-aja-github/package/menu-data.json', content: menuJson, language: 'json' },
-    { path: 'geprek-aja-github/package/spice-levels.json', content: spiceJson, language: 'json' },
-    { path: 'geprek-aja-github/package/addons.json', content: addOnsJson, language: 'json' },
-    { path: 'geprek-aja-github/package/outlets.json', content: outletsJson, language: 'json' },
-    { path: 'geprek-aja-github/pages/menu.html', content: menuHtml, language: 'html' },
-    { path: 'geprek-aja-github/pages/mitra.html', content: mitraHtml, language: 'html' },
-    { path: 'geprek-aja-github/pages/voucher.html', content: voucherHtml, language: 'html' },
-  ];
+  const ghFiles: GitHubExportFile[] = [];
 
   for (const item of MENU_ITEMS) {
     ghFiles.push({
@@ -1348,38 +1338,80 @@ git push -u origin main
     });
   }
 
+  ghFiles.push(
+    { path: 'geprek-aja-github/assets/style/css/geprek-style.css', content: geprekStyleCss, language: 'css' },
+    { path: 'geprek-aja-github/assets/style/js/geprek-order.js', content: geprekOrderJs, language: 'js' },
+    { path: 'geprek-aja-github/pages/menu.html', content: menuHtml, language: 'html' },
+    { path: 'geprek-aja-github/pages/mitra.html', content: mitraHtml, language: 'html' },
+    { path: 'geprek-aja-github/pages/voucher.html', content: voucherHtml, language: 'html' },
+    { path: 'geprek-aja-github/package/package.json', content: packageJson, language: 'json' },
+    { path: 'geprek-aja-github/package/vite.config.ts', content: viteConfigTs, language: 'ts' },
+    { path: 'geprek-aja-github/package/vercel.json', content: vercelJson, language: 'json' },
+    { path: 'geprek-aja-github/package/tsconfig.json', content: tsconfigJson, language: 'json' },
+    { path: 'geprek-aja-github/package/menu-data.json', content: menuJson, language: 'json' },
+    { path: 'geprek-aja-github/package/spice-levels.json', content: spiceJson, language: 'json' },
+    { path: 'geprek-aja-github/package/addons.json', content: addOnsJson, language: 'json' },
+    { path: 'geprek-aja-github/package/outlets.json', content: outletsJson, language: 'json' },
+    { path: 'geprek-aja-github/index.html', content: indexHtml, language: 'html' },
+    { path: 'geprek-aja-github/README.md', content: readmeMd, language: 'md' }
+  );
+
   return ghFiles;
 }
 
 export async function generateGitHubSourceZipBlob(): Promise<Blob> {
   const zip = new JSZip();
   const ghFiles = buildGitHubStaticFiles();
-  for (const file of ghFiles) {
-    zip.file(file.path, file.content);
-  }
-  const faviconBytes = await fetchAssetBytes(FAVICON_PUBLIC_PATH);
+
+  const [faviconBytes, mascotBytes, photoResults, videoResults] = await Promise.all([
+    fetchAssetBytes(FAVICON_PUBLIC_PATH),
+    fetchAssetBytes(MASCOT_PUBLIC_PATH),
+    Promise.all(
+      MENU_ITEMS.map(async (item) => {
+        const photoPath = DISH_PHOTO_PATHS[item.id];
+        if (!photoPath) return null;
+        const bytes = await fetchAssetBytes(photoPath);
+        return bytes ? { path: `geprek-aja-github/assets/menu/menu-${item.id}.jpg`, bytes } : null;
+      })
+    ),
+    Promise.all(
+      GITHUB_MENU_VIDEOS.map(async (video) => {
+        const bytes = await fetchAssetBytes(video.publicPath);
+        return bytes ? { path: `geprek-aja-github/assets/menu/${video.fileName}`, bytes } : null;
+      })
+    ),
+  ]);
+
+  // 1. assets/icon/
   if (faviconBytes) {
     zip.file('geprek-aja-github/assets/icon/favicon.ico', faviconBytes);
   }
-  const mascotBytes = await fetchAssetBytes(MASCOT_PUBLIC_PATH);
+  // 2. assets/logo/
   if (mascotBytes) {
     zip.file('geprek-aja-github/assets/logo/logo-ayam-geprek-aja.png', mascotBytes);
   }
-  await Promise.all([
-    ...MENU_ITEMS.map(async (item) => {
-      const photoPath = DISH_PHOTO_PATHS[item.id];
-      if (!photoPath) return;
-      const bytes = await fetchAssetBytes(photoPath);
-      if (bytes) {
-        zip.file(`geprek-aja-github/assets/menu/menu-${item.id}.jpg`, bytes);
-      }
-    }),
-    ...GITHUB_MENU_VIDEOS.map(async (video) => {
-      const bytes = await fetchAssetBytes(video.publicPath);
-      if (bytes) {
-        zip.file(`geprek-aja-github/assets/menu/${video.fileName}`, bytes);
-      }
-    }),
-  ]);
+  // 3. assets/menu/ (foto JPG, ilustrasi SVG, lalu video MP4)
+  for (const entry of photoResults) {
+    if (entry) {
+      zip.file(entry.path, entry.bytes);
+    }
+  }
+  for (const file of ghFiles) {
+    if (file.path.startsWith('geprek-aja-github/assets/menu/')) {
+      zip.file(file.path, file.content);
+    }
+  }
+  for (const entry of videoResults) {
+    if (entry) {
+      zip.file(entry.path, entry.bytes);
+    }
+  }
+  // 4. assets/style/{css,js}/ -> pages/ -> package/ -> index.html -> README.md
+  for (const file of ghFiles) {
+    if (!file.path.startsWith('geprek-aja-github/assets/menu/')) {
+      zip.file(file.path, file.content);
+    }
+  }
+
   return zip.generateAsync({ type: 'blob' });
 }

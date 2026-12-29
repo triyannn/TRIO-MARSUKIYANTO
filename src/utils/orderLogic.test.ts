@@ -349,6 +349,33 @@ test('buildGitHubStaticFiles produces exact assets/{icon,logo,menu,style/{css,js
   }
   assert.equal(uniqueSvgs.size, MENU_ITEMS.length);
 
+  // Assert exact folder & file ordering matching reference screenshot
+  const orderedMilestones = [
+    `geprek-aja-github/assets/menu/menu-${MENU_ITEMS[0].id}.svg`,
+    'geprek-aja-github/assets/style/css/geprek-style.css',
+    'geprek-aja-github/assets/style/js/geprek-order.js',
+    'geprek-aja-github/pages/menu.html',
+    'geprek-aja-github/pages/mitra.html',
+    'geprek-aja-github/pages/voucher.html',
+    'geprek-aja-github/package/package.json',
+    'geprek-aja-github/package/vite.config.ts',
+    'geprek-aja-github/package/vercel.json',
+    'geprek-aja-github/package/tsconfig.json',
+    'geprek-aja-github/package/menu-data.json',
+    'geprek-aja-github/package/spice-levels.json',
+    'geprek-aja-github/package/addons.json',
+    'geprek-aja-github/package/outlets.json',
+    'geprek-aja-github/index.html',
+    'geprek-aja-github/README.md',
+  ];
+  const milestoneIndices = orderedMilestones.map((p) => ghPaths.indexOf(p));
+  for (let i = 1; i < milestoneIndices.length; i += 1) {
+    assert.ok(
+      milestoneIndices[i - 1] < milestoneIndices[i],
+      `Expected ${orderedMilestones[i - 1]} before ${orderedMilestones[i]}`
+    );
+  }
+
   const zipBlob = await generateGitHubSourceZipBlob();
   assert.ok(zipBlob.size > 15000);
 });

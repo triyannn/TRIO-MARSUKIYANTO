@@ -19,7 +19,7 @@ async function main() {
     fs.unlinkSync(oldWpZipPath);
   }
 
-  const faviconPath = path.join(rootDir, 'favicon.ico');
+  const faviconPath = path.join(rootDir, 'public', 'favicon.ico');
   const mascotPath = path.join(
     rootDir,
     'public',
@@ -30,13 +30,13 @@ async function main() {
 
   const ghZip = new JSZip();
   const ghFiles = buildGitHubStaticFiles();
-  for (const file of ghFiles) {
-    ghZip.file(file.path, file.content);
-  }
 
+  // 1. assets/icon/
   if (fs.existsSync(faviconPath)) {
     ghZip.file('geprek-aja-github/assets/icon/favicon.ico', fs.readFileSync(faviconPath));
   }
+
+  // 2. assets/logo/
   if (fs.existsSync(mascotPath)) {
     ghZip.file(
       'geprek-aja-github/assets/logo/logo-ayam-geprek-aja.png',
@@ -44,7 +44,7 @@ async function main() {
     );
   }
 
-  // Copy all 30 photorealistic dish JPGs into assets/menu/
+  // 3. assets/menu/ — Copy all photorealistic dish JPGs
   let photoCount = 0;
   for (const item of MENU_ITEMS) {
     const relPhoto = DISH_PHOTO_PATHS[item.id];
@@ -56,6 +56,15 @@ async function main() {
         fs.readFileSync(absPhoto)
       );
       photoCount += 1;
+    }
+  }
+
+  // Copy all dish SVGs
+  let svgCount = 0;
+  for (const file of ghFiles) {
+    if (file.path.startsWith('geprek-aja-github/assets/menu/')) {
+      ghZip.file(file.path, file.content);
+      svgCount += 1;
     }
   }
 
@@ -72,6 +81,13 @@ async function main() {
     }
   }
 
+  // 4. assets/style/{css,js}/ -> pages/ -> package/ -> index.html -> README.md
+  for (const file of ghFiles) {
+    if (!file.path.startsWith('geprek-aja-github/assets/menu/')) {
+      ghZip.file(file.path, file.content);
+    }
+  }
+
   const ghBuf = await ghZip.generateAsync({
     type: 'nodebuffer',
     compression: 'DEFLATE',
@@ -81,7 +97,7 @@ async function main() {
   fs.writeFileSync(ghZipPath, ghBuf);
 
   console.log(
-    `Generated GitHub ZIP (${photoCount} dish JPGs, ${videoCount} videos bundled):\n- ${ghZipPath} (${ghBuf.length} bytes)`
+    `Generated GitHub ZIP (${photoCount} dish JPGs, ${svgCount} dish SVGs, ${videoCount} videos bundled):\n- ${ghZipPath} (${ghBuf.length} bytes)`
   );
 }
 
