@@ -105,7 +105,7 @@ export const CustomerTrustSection: React.FC<CustomerTrustSectionProps> = ({
               return (
                 <div
                   key={item.title}
-                  className="bg-white border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl p-5 space-y-2.5 shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.07)] transition-all"
+                  className="bg-white border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl p-5 space-y-2.5 shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.07)] transition-[transform,border-color,box-shadow] duration-200 ease-out"
                 >
                   <div className={`w-10 h-10 rounded-xl border ${item.bg} inline-flex items-center justify-center`}>
                     <Icon className={`w-5 h-5 ${item.color}`} aria-hidden="true" />
@@ -127,7 +127,7 @@ export const CustomerTrustSection: React.FC<CustomerTrustSectionProps> = ({
           {TESTIMONIALS.map((t) => (
             <figure
               key={t.name}
-              className="bg-white border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-[0_4px_16px_rgba(30,25,21,0.03)] transition-all"
+              className="bg-white border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl p-5 flex flex-col justify-between gap-4 shadow-[0_4px_16px_rgba(30,25,21,0.03)] transition-[transform,border-color] duration-200 ease-out"
             >
               <div className="space-y-2.5">
                 <div className="flex items-center gap-0.5 text-[#EA580C]" aria-label="Rating 5 dari 5 bintang">

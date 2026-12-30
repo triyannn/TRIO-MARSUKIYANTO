@@ -43,12 +43,13 @@ export const FloatingPromoDock: React.FC<FloatingPromoDockProps> = ({
   }, [visible, collapsed]);
 
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || collapsed) return;
     const timer = window.setInterval(() => {
+      if (document.hidden) return;
       setCalloutIdx((prev) => (prev + 1) % MASCOT_CALLOUTS.length);
     }, 5200);
     return () => window.clearInterval(timer);
-  }, [visible]);
+  }, [visible, collapsed]);
 
   const handleMascotTap = () => {
     setHopCount((prev) => prev + 1);

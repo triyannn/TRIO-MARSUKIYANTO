@@ -205,7 +205,7 @@ export const RoomTourShowcase: React.FC<RoomTourShowcaseProps> = ({
           onClick={() =>
             onSelectBookingArea('Area Keluarga + Kursi Anak (High Chair)')
           }
-          className="inline-flex items-center justify-center gap-2 bg-[#1E1915] hover:bg-[#C81E1E] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-all self-start sm:self-auto whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 bg-[#1E1915] hover:bg-[#C81E1E] active:scale-[0.98] text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl transition-[transform,background-color] duration-150 ease-out self-start sm:self-auto whitespace-nowrap shrink-0 cursor-pointer"
         >
           <span>Booking Meja Sekarang</span>
           <ArrowRight className="w-4 h-4" aria-hidden="true" />

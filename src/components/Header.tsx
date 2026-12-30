@@ -25,7 +25,7 @@ const NAV_ITEMS: Array<{
   { id: 'contact', label: 'Contact Us', accentClass: 'text-[#C81E1E]', barColor: 'bg-[#C81E1E]' },
 ];
 
-export const Header: React.FC<HeaderProps> = ({
+export const Header: React.FC<HeaderProps> = React.memo(({
   activePage,
   cartCount,
   onNavigate,
@@ -175,4 +175,6 @@ export const Header: React.FC<HeaderProps> = ({
       )}
     </header>
   );
-};
+});
+
+Header.displayName = 'Header';

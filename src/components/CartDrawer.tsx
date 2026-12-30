@@ -132,7 +132,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className="h-28 w-auto object-contain select-none drop-shadow-[0_6px_12px_rgba(30,25,21,0.12)] animate-mascot-stand"
+                  className="h-28 w-auto object-contain select-none animate-mascot-stand"
                 />
                 <div
                   aria-hidden="true"

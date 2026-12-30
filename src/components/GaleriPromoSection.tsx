@@ -401,7 +401,7 @@ export const GaleriPromoSection: React.FC<GaleriPromoSectionProps> = ({
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className="h-24 w-auto object-contain select-none drop-shadow-[0_6px_10px_rgba(30,25,21,0.12)] animate-mascot-stand"
+                  className="h-24 w-auto object-contain select-none animate-mascot-stand"
                 />
                 <div
                   aria-hidden="true"

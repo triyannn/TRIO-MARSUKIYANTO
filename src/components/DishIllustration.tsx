@@ -11,56 +11,53 @@ interface DishIllustrationProps {
   priority?: boolean;
 }
 
-export const DishIllustration: React.FC<DishIllustrationProps> = ({
-  dishId,
-  alt,
-  className = '',
-  priority = false,
-}) => {
-  const [photoFailed, setPhotoFailed] = useState(false);
-  const [fallbackSvg, setFallbackSvg] = useState<string | null>(null);
-  const photoPath = getDishPhotoPath(dishId);
+export const DishIllustration: React.FC<DishIllustrationProps> = React.memo(
+  ({ dishId, alt, className = '', priority = false }) => {
+    const [failedDishId, setFailedDishId] = useState<string | null>(null);
+    const [fallback, setFallback] = useState<{ dishId: string; src: string } | null>(null);
+    const photoPath = getDishPhotoPath(dishId);
+    const photoFailed = failedDishId === dishId;
 
-  useEffect(() => {
-    setPhotoFailed(false);
-    setFallbackSvg(null);
-  }, [dishId]);
+    useEffect(() => {
+      if (photoPath && !photoFailed) return;
+      let active = true;
+      import('../utils/dishSvgArt')
+        .then((mod) => {
+          if (active) {
+            setFallback({
+              dishId,
+              src: `data:image/svg+xml;utf8,${encodeURIComponent(mod.getDishSvgMarkup(dishId))}`,
+            });
+          }
+        })
+        .catch(() => {});
+      return () => {
+        active = false;
+      };
+    }, [dishId, photoFailed, photoPath]);
 
-  useEffect(() => {
-    if (photoPath && !photoFailed) return;
-    let active = true;
-    import('../utils/dishSvgArt')
-      .then((mod) => {
-        if (active) {
-          setFallbackSvg(
-            `data:image/svg+xml;utf8,${encodeURIComponent(mod.getDishSvgMarkup(dishId))}`
-          );
-        }
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [dishId, photoFailed, photoPath]);
+    const fallbackSrc = fallback?.dishId === dishId ? fallback.src : null;
+    const resolvedSrc = !photoFailed && photoPath ? photoPath : fallbackSrc ?? PLACEHOLDER_SVG;
 
-  const resolvedSrc = !photoFailed && photoPath ? photoPath : fallbackSvg ?? PLACEHOLDER_SVG;
+    return (
+      <img
+        src={resolvedSrc}
+        alt={alt}
+        width={720}
+        height={540}
+        loading={priority ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchPriority={priority ? 'high' : 'auto'}
+        referrerPolicy="no-referrer"
+        onError={() => {
+          if (!photoFailed) {
+            setFailedDishId(dishId);
+          }
+        }}
+        className={`w-full h-full object-cover select-none block ${className}`}
+      />
+    );
+  }
+);
 
-  return (
-    <img
-      src={resolvedSrc}
-      alt={alt}
-      width={720}
-      height={540}
-      loading={priority ? 'eager' : 'lazy'}
-      decoding="async"
-      fetchPriority={priority ? 'high' : 'auto'}
-      referrerPolicy="no-referrer"
-      onError={() => {
-        if (!photoFailed) {
-          setPhotoFailed(true);
-        }
-      }}
-      className={`w-full h-full object-cover select-none block ${className}`}
-    />
-  );
-};
+DishIllustration.displayName = 'DishIllustration';

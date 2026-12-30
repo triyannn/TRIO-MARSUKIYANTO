@@ -235,7 +235,7 @@ export const ReservasiSection: React.FC<ReservasiSectionProps> = ({
                   loading="lazy"
                   decoding="async"
                   referrerPolicy="no-referrer"
-                  className="h-20 w-auto object-contain select-none drop-shadow-[0_6px_10px_rgba(30,25,21,0.12)] animate-mascot-stand shrink-0"
+                  className="h-20 w-auto object-contain select-none animate-mascot-stand shrink-0"
                 />
                 <div className="space-y-1 text-xs sm:text-sm min-w-0 flex-1">
                   <p className="inline-flex items-center gap-1.5 font-bold text-[#166534]">

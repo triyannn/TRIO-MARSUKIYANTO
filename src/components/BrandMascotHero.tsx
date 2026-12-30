@@ -118,14 +118,14 @@ export const BrandMascotHero: React.FC = () => {
             aria-hidden="true"
             className="pointer-events-none absolute left-1 sm:left-2 top-3 animate-float-element"
           >
-            <MiniChiliSvg className="w-7 h-7 sm:w-8 sm:h-8 drop-shadow-sm" />
+            <MiniChiliSvg className="w-7 h-7 sm:w-8 sm:h-8" />
           </div>
 
           <div
             aria-hidden="true"
             className="pointer-events-none absolute right-2 sm:right-3 top-6 animate-float-element-alt"
           >
-            <MiniChiliSvg className="w-6 h-6 -scale-x-100 drop-shadow-sm" />
+            <MiniChiliSvg className="w-6 h-6 -scale-x-100" />
           </div>
 
           <div
@@ -184,7 +184,7 @@ export const BrandMascotHero: React.FC = () => {
                 decoding="async"
                 fetchPriority="high"
                 referrerPolicy="no-referrer"
-                className="h-40 sm:h-48 w-auto object-contain mx-auto select-none drop-shadow-[0_10px_16px_rgba(30,25,21,0.14)]"
+                className="h-40 sm:h-48 w-auto object-contain mx-auto select-none"
               />
             </motion.div>
           </motion.button>

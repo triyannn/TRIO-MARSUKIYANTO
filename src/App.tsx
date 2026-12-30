@@ -7,7 +7,6 @@ import {
   Headset,
   MessageCircle,
   ShoppingBag,
-  SlidersHorizontal,
 } from 'lucide-react';
 import {
   MENU_ITEMS,
@@ -18,9 +17,7 @@ import {
   type MenuItem,
   type RiceOptionId,
 } from './data/menuData';
-import { getDishPhotoPath } from './data/dishPhotos';
 import {
-  formatRupiah,
   type CartItem,
   type FulfillmentType,
   type VoucherRecord,
@@ -31,7 +28,7 @@ import { OfficialProfileSection } from './components/OfficialProfileSection';
 import { HalalBadge } from './components/HalalBadge';
 import { FacilitiesSection } from './components/FacilitiesSection';
 import { CustomerTrustSection } from './components/CustomerTrustSection';
-import { DishIllustration } from './components/DishIllustration';
+import { MenuCard } from './components/MenuCard';
 import { HomeLocationPlugin } from './components/HomeLocationPlugin';
 import { FloatingPromoDock } from './components/FloatingPromoDock';
 import { VideoShowcaseSection } from './components/VideoShowcaseSection';
@@ -157,7 +154,7 @@ export default function App() {
     else if (page === 'contact') void loadContactUsSection();
   }, []);
 
-  const navigateTo = (page: AppPage, optionalFilter?: FilterTab) => {
+  const navigateTo = useCallback((page: AppPage, optionalFilter?: FilterTab) => {
     if (optionalFilter) {
       setFilter(optionalFilter);
     }
@@ -169,9 +166,9 @@ export default function App() {
       }
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
-  };
+  }, []);
 
-  const navigateToGroupOrderForm = (pkgId?: NasiBoxPackage['id']) => {
+  const navigateToGroupOrderForm = useCallback((pkgId?: NasiBoxPackage['id']) => {
     if (pkgId) {
       setSelectedGroupPkgId(pkgId);
     }
@@ -189,9 +186,9 @@ export default function App() {
         }
       }, 120);
     }
-  };
+  }, []);
 
-  const navigateToPromoSection = (target: 'top' | 'nasibox') => {
+  const navigateToPromoSection = useCallback((target: 'top' | 'nasibox') => {
     if (target === 'nasibox') {
       navigateToGroupOrderForm();
       return;
@@ -205,7 +202,12 @@ export default function App() {
       }
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     }
-  };
+  }, [navigateToGroupOrderForm]);
+
+  const handleOpenCart = useCallback(() => setCartOpen(true), []);
+  const handleSelectCustomize = useCallback((item: MenuItem) => {
+    setCustomizingItem(item);
+  }, []);
 
   const filteredMenu = useMemo(
     () =>
@@ -229,7 +231,7 @@ export default function App() {
   const activeSpiceInfo =
     SPICE_LEVELS.find((lvl) => lvl.level === previewSpiceLevel) ?? SPICE_LEVELS[2];
 
-  const handleAddToCart = (newItem: CartItem) => {
+  const handleAddToCart = useCallback((newItem: CartItem) => {
     setCart((prev) => {
       const existing = prev.find((i) => i.cartKey === newItem.cartKey);
       if (existing) {
@@ -242,9 +244,9 @@ export default function App() {
       return [...prev, newItem];
     });
     setCartOpen(true);
-  };
+  }, []);
 
-  const handleUpdateQty = (cartKey: string, delta: number) => {
+  const handleUpdateQty = useCallback((cartKey: string, delta: number) => {
     setCart((prev) => {
       const next = prev
         .map((item) =>
@@ -256,17 +258,17 @@ export default function App() {
       if (next.length === 0) setRiceOption('nasi-putih');
       return next;
     });
-  };
+  }, []);
 
-  const handleRemoveItem = (cartKey: string) => {
+  const handleRemoveItem = useCallback((cartKey: string) => {
     setCart((prev) => {
       const next = prev.filter((item) => item.cartKey !== cartKey);
       if (next.length === 0) setRiceOption('nasi-putih');
       return next;
     });
-  };
+  }, []);
 
-  const handleVoucherCreated = (orderRecord: VoucherRecord) => {
+  const handleVoucherCreated = useCallback((orderRecord: VoucherRecord) => {
     try {
       const raw = localStorage.getItem(ORDERS_STORAGE_KEY);
       const existing = raw ? (JSON.parse(raw) as VoucherRecord[]) : [];
@@ -277,63 +279,7 @@ export default function App() {
     }
     setCart([]);
     setRiceOption('nasi-putih');
-  };
-
-  const renderMenuCard = (item: MenuItem, idx = 0) => (
-    <article
-      key={item.id}
-      className="group bg-white border border-[#E8DFD1] hover:border-[#D97706] hover:-translate-y-0.5 rounded-2xl overflow-hidden flex flex-col justify-between shadow-[0_4px_16px_rgba(30,25,21,0.03)] hover:shadow-[0_12px_28px_rgba(30,25,21,0.08)] transition-[transform,border-color,box-shadow] duration-200 ease-out"
-    >
-      <div>
-        <div className="aspect-[4/3] w-full border-b border-[#E8DFD1] bg-[#F5EFE6] relative overflow-hidden">
-          <DishIllustration
-            dishId={item.id}
-            alt={item.name}
-            priority={idx < 3}
-            className="transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-          />
-        </div>
-
-        <div className="p-4 sm:p-5 space-y-2">
-          <div className="flex items-center justify-between gap-2 text-xs text-[#5B5149]">
-            <span className="min-w-0">
-              {item.categoryLabel} · {item.shortSpec}
-            </span>
-            {item.featuredTag && (
-              <span className="font-semibold text-[#EA580C] shrink-0">
-                {item.featuredTag}
-              </span>
-            )}
-          </div>
-
-          <h3 className="font-display text-lg font-extrabold text-[#1E1915] tracking-tight">
-            {item.name}
-          </h3>
-
-          <p className="text-sm text-[#5B5149] leading-relaxed">
-            {item.description}
-          </p>
-        </div>
-      </div>
-
-      <div className="px-4 sm:px-5 pb-4 sm:pb-5 pt-3 border-t border-[#F5EFE6] flex flex-wrap items-center justify-between gap-2.5">
-        <span className="font-mono text-base font-bold text-[#1E1915] tabular-nums">
-          {formatRupiah(item.price)}
-        </span>
-
-        <button
-          type="button"
-          onClick={() => setCustomizingItem(item)}
-          className="inline-flex items-center gap-1.5 bg-[#1E1915] hover:bg-[#C81E1E] active:scale-[0.97] text-white text-xs font-semibold px-3.5 sm:px-4 py-2.5 rounded-xl transition-[transform,background-color] duration-150 ease-out whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>
-            {item.isSpicyCustomizable ? 'Pilih Level & Pesan' : 'Pilih & Tambah'}
-          </span>
-        </button>
-      </div>
-    </article>
-  );
+  }, []);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -357,21 +303,19 @@ export default function App() {
         <Header
           activePage={activePage}
           cartCount={totalCartCount}
-          onNavigate={(page) => navigateTo(page)}
+          onNavigate={navigateTo}
           onPrefetchPage={prefetchPage}
-          onOpenCart={() => setCartOpen(true)}
+          onOpenCart={handleOpenCart}
         />
 
         <main className="flex-1 pb-16 md:pb-0">
-          <AnimatePresence mode="wait" initial={false}>
           {/* PAGE 1: BERANDA */}
           {activePage === 'beranda' && (
             <motion.div
               key="page-beranda"
-              initial={{ opacity: 0, y: 5 }}
+              initial={{ opacity: 0.01, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
             >
               <section id="beranda" className="py-10 sm:py-14 bg-white border-b border-[#E8DFD1]">
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
@@ -556,7 +500,14 @@ export default function App() {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                      {featuredMenuPreview.map((item, idx) => renderMenuCard(item, idx))}
+                      {featuredMenuPreview.map((item, idx) => (
+                        <MenuCard
+                          key={item.id}
+                          item={item}
+                          priority={idx < 3}
+                          onCustomize={handleSelectCustomize}
+                        />
+                      ))}
                     </div>
                   </div>
                 </section>
@@ -591,10 +542,9 @@ export default function App() {
                 key="page-menu"
                 id="menu"
                 aria-labelledby="menu-heading"
-                initial={{ opacity: 0, y: 5 }}
+                initial={{ opacity: 0.01, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
                 className="py-10 sm:py-14"
               >
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
@@ -726,7 +676,15 @@ export default function App() {
                     className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
                     data-testid="menu-grid"
                   >
-                    {filteredMenu.map((item, idx) => renderMenuCard(item, idx))}
+                    {filteredMenu.map((item, idx) => (
+                      <MenuCard
+                        key={item.id}
+                        item={item}
+                        priority={idx < 3}
+                        deferRender={idx >= 6}
+                        onCustomize={handleSelectCustomize}
+                      />
+                    ))}
                   </div>
 
                   {/* Group Order / Nasi Box Form moved from Galeri & Promo to Katalog (#/menu) */}
@@ -806,17 +764,16 @@ export default function App() {
             {activePage === 'promo' && (
               <motion.div
                 key="page-promo"
-                initial={{ opacity: 0, y: 5 }}
+                initial={{ opacity: 0.01, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
               >
                 <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-sm text-[#5B5149]">Memuat galeri &amp; promo...</div>}>
                   <GaleriPromoSection
                     onAddBundle={handleAddToCart}
-                    onSelectDish={(item) => setCustomizingItem(item)}
+                    onSelectDish={handleSelectCustomize}
                     onGoToMenu={() => navigateTo('menu', 'all')}
-                    onGoToGroupOrderForm={(pkgId) => navigateToGroupOrderForm(pkgId)}
+                    onGoToGroupOrderForm={navigateToGroupOrderForm}
                   />
                 </Suspense>
               </motion.div>
@@ -826,10 +783,9 @@ export default function App() {
             {activePage === 'reservasi' && (
               <motion.div
                 key="page-reservasi"
-                initial={{ opacity: 0, y: 5 }}
+                initial={{ opacity: 0.01, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
               >
                 <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-sm text-[#5B5149]">Memuat halaman reservasi...</div>}>
                   <ReservasiSection
@@ -845,17 +801,15 @@ export default function App() {
             {activePage === 'contact' && (
               <motion.div
                 key="page-contact"
-                initial={{ opacity: 0, y: 5 }}
+                initial={{ opacity: 0.01, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.14, ease: [0.22, 1, 0.36, 1] }}
               >
                 <Suspense fallback={<div className="max-w-6xl mx-auto px-4 sm:px-6 py-16 text-sm text-[#5B5149]">Memuat layanan pelanggan...</div>}>
                   <ContactUsSection />
                 </Suspense>
               </motion.div>
             )}
-          </AnimatePresence>
         </main>
 
         <footer className="bg-white border-t border-[#E8DFD1] py-8">

@@ -9,7 +9,6 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -133,13 +132,11 @@
 
 .animate-mascot-float {
   animation: mascotFloat 4s ease-in-out infinite;
-  will-change: transform;
 }
 
 .animate-mascot-stand {
   transform-origin: bottom center;
   animation: mascotStandSway 3.6s ease-in-out infinite;
-  will-change: transform;
 }
 
 .animate-mascot-shadow {
@@ -148,27 +145,22 @@
 
 .animate-float-element {
   animation: floatElement 3.8s ease-in-out infinite;
-  will-change: transform;
 }
 
 .animate-float-element-alt {
   animation: floatElementAlt 4.4s ease-in-out infinite;
-  will-change: transform;
 }
 
 .animate-steam-rise {
   animation: steamRise 2.8s ease-out infinite;
-  will-change: transform, opacity;
 }
 
 .animate-spark-twinkle {
   animation: sparkTwinkle 2.6s ease-in-out infinite;
-  will-change: transform, opacity;
 }
 
 .animate-promo-shimmer {
   animation: promoShimmer 4.6s ease-in-out infinite;
-  will-change: transform;
 }
 
 .animate-spin-slow {
@@ -178,6 +170,12 @@
 .cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: auto 560px;
+  contain: layout style;
+}
+
+.cv-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 340px;
   contain: layout style;
 }
 
