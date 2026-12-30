@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import JSZip from 'jszip';
-import { MENU_ITEMS } from '../src/data/menuData';
-import { DISH_PHOTO_PATHS } from '../src/data/dishPhotos';
+import { MENU_ITEMS } from '../../src/data/menuData';
+import { DISH_PHOTO_PATHS } from '../../src/data/dishPhotos';
 import {
   buildGitHubStaticFiles,
   GITHUB_MENU_VIDEOS,
-} from '../src/utils/githubExport';
+} from '../../src/utils/githubExport';
 
 async function main() {
   const rootDir = process.cwd();

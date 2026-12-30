@@ -23,13 +23,14 @@ Website resmi pemesanan online dan informasi layanan **Geprek Aja Wonogiri** —
 ## Struktur Proyek
 
 ```text
-├── public/                            # Aset publik (ikon, logo, video, unduhan)
-├── dokumentasi/                       # Seluruh dokumentasi & arsip proyek
-│   ├── dokumen-word/                  # Deskripsi proyek (.docx)
-│   ├── gmp-cache/                     # Arsip referensi Maps
-│   ├── manual-book-pdf/               # Manual Book Website Geprek Aja (20 halaman)
-│   └── offline-html/                  # Versi HTML mandiri (offline)
-├── scripts/                           # Skrip build dokumen & ZIP ekspor
+├── assets/                            # Dokumentasi & skrip build proyek (urutan pertama)
+│   ├── dokumentasi/                   # Seluruh dokumentasi & arsip proyek
+│   │   ├── dokumen-word/              # Deskripsi proyek (.docx)
+│   │   ├── gmp-cache/                 # Arsip referensi Maps
+│   │   ├── manual-book-pdf/           # Manual Book Website Geprek Aja (20 halaman)
+│   │   └── offline-html/              # Versi HTML mandiri (offline)
+│   └── scripts/                       # Skrip build dokumen & ZIP ekspor
+├── public/                            # Aset statis publik (ikon, logo, video, unduhan)
 ├── server/                            # Layanan backend API
 ├── src/                               # Kode sumber React + TypeScript
 ├── package.json                       # Dependensi & skrip build (di root untuk Vite & Vercel)
@@ -38,7 +39,7 @@ Website resmi pemesanan online dan informasi layanan **Geprek Aja Wonogiri** —
 └── README.md
 ```
 
-> Catatan teknis: pada proyek berbasis Vite/Vercel, file `package.json`, `vite.config.ts`, `vercel.json`, dan `tsconfig.json` tetap diletakkan di root agar proses build dan deployment otomatis berjalan lancar.
+> Catatan teknis: pada proyek berbasis Vite/Vercel & Git, folder `public/`, `src/`, serta file `.gitignore`, `.env.example`, `package.json`, `vite.config.ts`, `vercel.json`, dan `tsconfig.json` tetap diletakkan di root agar Git, proses build, dan deployment otomatis berjalan lancar.
 
 ## Menjalankan Secara Lokal
 

@@ -1,12 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { MENU_ITEMS } from '../src/data/menuData';
-import { DISH_PHOTO_PATHS } from '../src/data/dishPhotos';
+import { MENU_ITEMS } from '../../src/data/menuData';
+import { DISH_PHOTO_PATHS } from '../../src/data/dishPhotos';
 import {
   buildManualBookHtml,
   type ManualBookAssets,
   type MenuGalleryPhoto,
-} from '../src/utils/manualBookBuilder';
+} from '../../src/utils/manualBookBuilder';
 
 function toDataUri(relPath: string): string {
   const cleanRel = relPath.startsWith('/') ? relPath.slice(1) : relPath;

@@ -1,9 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import JSZip from 'jszip';
-import { MENU_ITEMS, OUTLETS } from '../src/data/menuData';
-import { MANUAL_BOOK_AUTHOR } from '../src/utils/manualBookBuilder';
-import { NASI_BOX_PACKAGES } from '../src/utils/promoLogic';
+import { MENU_ITEMS, OUTLETS } from '../../src/data/menuData';
+import { MANUAL_BOOK_AUTHOR } from '../../src/utils/manualBookBuilder';
+import { NASI_BOX_PACKAGES } from '../../src/utils/promoLogic';
 
 // Page geometry: A4 (210mm x 297mm)
 const PAGE_W = 11906; // twips
@@ -1375,7 +1375,7 @@ async function main() {
   zip.file('word/media/geprek-logo.png', logoGeprek);
   zip.file('word/media/ush-logo.png', logoUsh);
 
-  const outDir = path.resolve(process.cwd(), 'dokumentasi', 'dokumen-word');
+  const outDir = path.resolve(process.cwd(), 'assets', 'dokumentasi', 'dokumen-word');
   fs.mkdirSync(outDir, { recursive: true });
   const outPath = path.join(outDir, 'Project-Description-Geprek-Aja-Trio-Marsukiyanto.docx');
   const buf = await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });

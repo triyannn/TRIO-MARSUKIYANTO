@@ -1,14 +1,14 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { MENU_ITEMS, RICE_OPTIONS } from '../src/data/menuData';
-import { DISH_PHOTO_PATHS } from '../src/data/dishPhotos';
-import { OUTLET_FACILITIES } from '../src/data/facilityData';
-import { GALERI_HIGHLIGHTS, NASI_BOX_PACKAGING_GALLERY } from '../src/utils/promoLogic';
+import { MENU_ITEMS, RICE_OPTIONS } from '../../src/data/menuData';
+import { DISH_PHOTO_PATHS } from '../../src/data/dishPhotos';
+import { OUTLET_FACILITIES } from '../../src/data/facilityData';
+import { GALERI_HIGHLIGHTS, NASI_BOX_PACKAGING_GALLERY } from '../../src/utils/promoLogic';
 import {
   buildOfflinePages,
   type OfflineImageMap,
-} from '../src/utils/offlineHtmlBuilder';
+} from '../../src/utils/offlineHtmlBuilder';
 
 const CACHE_DIR = '/tmp/geprek-offline-cache';
 
@@ -64,7 +64,7 @@ function encodeOptimizedImage(
 
 function main() {
   const rootDir = process.cwd();
-  const outRoot = path.join(rootDir, 'dokumentasi', 'offline-html');
+  const outRoot = path.join(rootDir, 'assets', 'dokumentasi', 'offline-html');
   fs.mkdirSync(outRoot, { recursive: true });
 
   const images: OfflineImageMap = {};
@@ -164,7 +164,7 @@ function main() {
     fs.mkdirSync(path.dirname(targetPath), { recursive: true });
     fs.writeFileSync(targetPath, page.html, 'utf8');
     const sizeKb = Math.round(Buffer.byteLength(page.html, 'utf8') / 1024);
-    console.log(`Wrote dokumentasi/offline-html/${page.relativePath} (${sizeKb} KB)`);
+    console.log(`Wrote assets/dokumentasi/offline-html/${page.relativePath} (${sizeKb} KB)`);
   }
 
   const guideTxt = `GEPREK AJA WONOGIRI — FILE OFFLINE PER HALAMAN (SELF-CONTAINED)
