@@ -207,6 +207,7 @@ export interface ManualBookAssets {
 interface CalloutMarker {
   num: number;
   box: { x: number; y: number; w: number; h: number };
+  extraBoxes?: Array<{ x: number; y: number; w: number; h: number }>;
   arrowFrom: { x: number; y: number };
   arrowTo: { x: number; y: number };
   title: string;
@@ -264,10 +265,15 @@ function renderAnnotatedShot(
       ${callouts
         .map(
           (c) => `
-      <rect x="${c.box.x}" y="${c.box.y}" width="${c.box.w}" height="${c.box.h}" rx="10"
+      ${[c.box, ...(c.extraBoxes ?? [])]
+        .map(
+          (b) => `
+      <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10"
             fill="rgba(220,38,38,0.05)" stroke="#FFFFFF" stroke-width="7" />
-      <rect x="${c.box.x}" y="${c.box.y}" width="${c.box.w}" height="${c.box.h}" rx="10"
-            fill="none" stroke="#DC2626" stroke-width="4" />
+      <rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="10"
+            fill="none" stroke="#DC2626" stroke-width="4" />`
+        )
+        .join('')}
       <line x1="${c.arrowFrom.x}" y1="${c.arrowFrom.y}" x2="${c.arrowTo.x}" y2="${c.arrowTo.y}"
             stroke="#FFFFFF" stroke-width="8.5" stroke-linecap="round" />
       <line x1="${c.arrowFrom.x}" y1="${c.arrowFrom.y}" x2="${c.arrowTo.x}" y2="${c.arrowTo.y}"
@@ -568,37 +574,38 @@ export function buildManualBookHtml(assets: ManualBookAssets): string {
     },
   ];
 
-  // Paket Rombongan (04-group-order.png: 1440×900)
+  // Paket Rombongan (04-group-order.png: 1440×900 — kartu penuh terpusat presisi)
   const groupOrderCallouts: CalloutMarker[] = [
     {
       num: 1,
-      box: { x: 654, y: 382, w: 590, h: 68 },
-      arrowFrom: { x: 1338, y: 416 },
-      arrowTo: { x: 1252, y: 416 },
+      box: { x: 660, y: 218, w: 545, h: 67 },
+      arrowFrom: { x: 1322, y: 251 },
+      arrowTo: { x: 1213, y: 251 },
       title: 'Pilihan Preset Paket Nasi Box',
       detail: 'Klik Box Hemat, Box Mozza, atau Box Komplit untuk memperbarui foto dan tarif otomatis.',
     },
     {
       num: 2,
-      box: { x: 190, y: 516, w: 356, h: 136 },
-      arrowFrom: { x: 98, y: 584 },
-      arrowTo: { x: 182, y: 584 },
+      box: { x: 235, y: 363, w: 317, h: 105 },
+      arrowFrom: { x: 118, y: 415 },
+      arrowTo: { x: 227, y: 415 },
       title: 'Pintasan Jumlah Kotak (10–500)',
       detail: 'Pilih 20/30/50/100 box atau ketik angka manual; potongan volume otomatis diterapkan.',
     },
     {
       num: 3,
-      box: { x: 560, y: 526, w: 690, h: 126 },
-      arrowFrom: { x: 1338, y: 589 },
-      arrowTo: { x: 1258, y: 589 },
+      box: { x: 561, y: 363, w: 643, h: 105 },
+      extraBoxes: [{ x: 235, y: 476, w: 969, h: 69 }],
+      arrowFrom: { x: 1322, y: 415 },
+      arrowTo: { x: 1212, y: 415 },
       title: 'Pilihan Paket, Minuman & Data Acara',
       detail: 'Tentukan minuman pendamping per box, cabang dapur penyiapan, nama pemesan, dan jadwal acara.',
     },
     {
       num: 4,
-      box: { x: 190, y: 760, w: 1060, h: 130 },
-      arrowFrom: { x: 98, y: 825 },
-      arrowTo: { x: 182, y: 825 },
+      box: { x: 236, y: 559, w: 967, h: 183 },
+      arrowFrom: { x: 118, y: 650 },
+      arrowTo: { x: 228, y: 650 },
       title: 'Tambahan Potongan Ayam Ala Carte',
       detail: 'Tambahkan satuan Sayap, Paha Bawah, Paha Atas, atau Dada tanpa nasi langsung untuk rombongan.',
     },

@@ -23,12 +23,13 @@ Website resmi pemesanan online dan informasi layanan **Geprek Aja Wonogiri** —
 ## Struktur Proyek
 
 ```text
-├── assets/                            # Dokumentasi & skrip build proyek (urutan pertama)
+├── assets/                            # Dokumentasi, ikon sumber & skrip build (urutan pertama)
 │   ├── dokumentasi/                   # Seluruh dokumentasi & arsip proyek
 │   │   ├── dokumen-word/              # Deskripsi proyek (.docx)
 │   │   ├── gmp-cache/                 # Arsip referensi Maps
 │   │   ├── manual-book-pdf/           # Manual Book Website Geprek Aja (20 halaman)
 │   │   └── offline-html/              # Versi HTML mandiri (offline)
+│   ├── icon/                          # Sumber ikon resolusi tinggi
 │   └── scripts/                       # Skrip build dokumen & ZIP ekspor
 ├── public/                            # Aset statis publik (ikon, logo, video, unduhan)
 ├── server/                            # Layanan backend API
@@ -39,7 +40,7 @@ Website resmi pemesanan online dan informasi layanan **Geprek Aja Wonogiri** —
 └── README.md
 ```
 
-> Catatan teknis: pada proyek berbasis Vite/Vercel & Git, folder `public/`, `src/`, serta file `.gitignore`, `.env.example`, `package.json`, `vite.config.ts`, `vercel.json`, dan `tsconfig.json` tetap diletakkan di root agar Git, proses build, dan deployment otomatis berjalan lancar.
+> Catatan teknis: pada repositori kerja utama berbasis Vite/Vercel & Git, file `.gitignore`, `.env.example`, `package.json`, `bun.lock`, `metadata.json`, `server.ts`, `vite.config.ts`, `vercel.json`, dan `tsconfig.json` wajib tetap di root agar Git, build, dan deployment otomatis tidak rusak. Sedangkan pada **paket ekspor GitHub statis** (`public/downloads/geprek-aja-github-multipage.zip`), seluruh file sudah masuk ke folder `assets/`, `pages/`, dan `package/` sehingga **di luar folder hanya `index.html` dan `README.md`**.
 
 ## Menjalankan Secara Lokal
 

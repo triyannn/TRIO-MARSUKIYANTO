@@ -340,7 +340,7 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
               {/* Compact Real-Order Summary Strip */}
               <div className="bg-[#FAF7F2] border border-[#E8DFD1] rounded-xl p-3.5 space-y-1.5 text-xs">
                 <div className="flex items-center justify-between font-semibold text-[#1E1915]">
-                  <span>Ringkasan ({itemCount} item · {selectedRiceObj.shortLabel})</span>
+                  <span>Ringkasan ({itemCount} item)</span>
                   <span className="font-mono tabular-nums">
                     {formatRupiah(total)}
                   </span>
@@ -349,33 +349,6 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                   {items.map((i) => `${i.quantity}x ${i.name}`).join(', ')}
                 </p>
               </div>
-
-              <fieldset>
-                <legend className="text-sm font-semibold text-[#1E1915] mb-2">
-                  Nasi Pendamping
-                </legend>
-                <div className="text-left p-2.5 rounded-xl border border-[#EA580C]/40 bg-[#FFF7ED] flex items-center gap-3">
-                  <img
-                    src={selectedRiceObj.imagePath}
-                    alt={selectedRiceObj.name}
-                    referrerPolicy="no-referrer"
-                    className="w-11 h-11 rounded-lg object-cover shrink-0 border border-[#E8DFD1]"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-2">
-                      <span className="text-xs font-bold text-[#1E1915]">
-                        {selectedRiceObj.name}
-                      </span>
-                      <span className="font-mono text-[11px] font-bold text-[#166534] tabular-nums shrink-0">
-                        Standar Gratis
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-[#5B5149] mt-0.5 leading-snug">
-                      {selectedRiceObj.tagline}
-                    </p>
-                  </div>
-                </div>
-              </fieldset>
 
               <div>
                 <label
@@ -895,15 +868,6 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                       </span>
                     </div>
                   )}
-                  <div className="min-w-0 col-span-full pt-2 border-t border-[#F5EFE6]">
-                    <span className="text-[#5B5149] block">Pilihan Nasi Pendamping</span>
-                    <span className="font-semibold text-[#166534]">
-                      {createdVoucher.riceOptionLabel}
-                      {createdVoucher.riceUpgradeFee > 0
-                        ? ` (+${formatRupiah(createdVoucher.riceUpgradeFee)})`
-                        : ' (Standar · Gratis)'}
-                    </span>
-                  </div>
                 </div>
 
                 <div className="bg-white border border-[#E8DFD1] rounded-xl p-3 space-y-2">
@@ -932,14 +896,6 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                       </li>
                     ))}
                   </ul>
-                  {createdVoucher.riceUpgradeFee > 0 && (
-                    <div className="pt-1.5 border-t border-[#F5EFE6] flex justify-between text-xs text-[#166534]">
-                      <span>Pilihan Nasi: {createdVoucher.riceOptionLabel}</span>
-                      <span className="font-mono font-semibold tabular-nums">
-                        +{formatRupiah(createdVoucher.riceUpgradeFee)}
-                      </span>
-                    </div>
-                  )}
                   <div className="pt-2 border-t border-[#E8DFD1] flex justify-between text-sm font-bold text-[#1E1915]">
                     <span>Total Dibayar</span>
                     <span className="font-mono tabular-nums">
@@ -971,7 +927,6 @@ export const PaymentVoucherModal: React.FC<PaymentVoucherModalProps> = ({
                     customerEmail: createdVoucher.customerEmail,
                     outletName: createdVoucher.outletName,
                     voucherCode: createdVoucher.voucherCode,
-                    riceLabel: `${createdVoucher.riceOptionLabel}${createdVoucher.riceUpgradeFee > 0 ? ` (+${formatRupiah(createdVoucher.riceUpgradeFee)})` : ''}`,
                   })}
                   target="_blank"
                   rel="noopener noreferrer"

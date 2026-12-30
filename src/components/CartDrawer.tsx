@@ -4,7 +4,6 @@ import standingMascotImg from '../assets/images/mascot_standing_transparent.png'
 import {
   MENU_ITEMS,
   PLATFORM_LINKS,
-  RICE_OPTIONS,
   type RiceOptionId,
 } from '../data/menuData';
 import {
@@ -54,10 +53,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   if (!open) return null;
 
-  const { subtotal, serviceFee, riceUpgradeFee, total, itemCount } =
+  const { subtotal, serviceFee, total, itemCount } =
     calculateCartTotals(items, fulfillment, riceOption);
-  const selectedRiceObj =
-    RICE_OPTIONS.find((r) => r.id === riceOption) ?? RICE_OPTIONS[0];
 
   const companionDrinks = MENU_ITEMS.filter((m) => m.category === 'minuman');
   const drinkIds = new Set(companionDrinks.map((d) => d.id));
@@ -87,7 +84,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     phone: PLATFORM_LINKS.whatsappMain,
     items,
     total,
-    riceLabel: `${selectedRiceObj.name}${riceUpgradeFee > 0 ? ` (+${formatRupiah(riceUpgradeFee)})` : ''}`,
   });
 
   return (
@@ -177,27 +173,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </button>
                     );
                   })}
-                </div>
-              </fieldset>
-
-              <fieldset>
-                <legend className="text-xs font-semibold text-[#5B5149] mb-2">
-                  Nasi Pendamping
-                </legend>
-                <div className="p-2.5 rounded-xl border border-[#166534]/40 bg-[#ECFDF5] flex items-center gap-2.5">
-                  <img
-                    src={selectedRiceObj.imagePath}
-                    alt={selectedRiceObj.shortLabel}
-                    className="w-10 h-10 rounded-lg object-cover shrink-0 border border-[#E8DFD1]"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <span className="block text-xs font-bold text-[#1E1915] truncate">
-                      {selectedRiceObj.name}
-                    </span>
-                    <span className="block font-mono text-[11px] text-[#166534] tabular-nums">
-                      Standar Gratis · Semua Paket
-                    </span>
-                  </div>
                 </div>
               </fieldset>
 
@@ -302,14 +277,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   {formatRupiah(subtotal)}
                 </span>
               </div>
-              {riceUpgradeFee > 0 && (
-                <div className="flex justify-between text-[#166534]">
-                  <span>Nasi Pendamping</span>
-                  <span className="font-mono tabular-nums">
-                    +{formatRupiah(riceUpgradeFee)}
-                  </span>
-                </div>
-              )}
               {serviceFee > 0 && (
                 <div className="flex justify-between text-[#5B5149]">
                   <span>Ongkos Antar Kurir</span>

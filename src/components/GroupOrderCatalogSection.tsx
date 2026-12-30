@@ -17,6 +17,30 @@ import {
   type NasiBoxDrinkOption,
   type NasiBoxPackage,
 } from '../utils/promoLogic';
+import { getTodayIsoDate } from '../utils/reservationLogic';
+
+function formatEventSchedule(dateStr: string, timeStr: string): string {
+  const parts: string[] = [];
+  if (dateStr) {
+    const parsed = new Date(`${dateStr}T00:00:00`);
+    if (!Number.isNaN(parsed.getTime())) {
+      parts.push(
+        parsed.toLocaleDateString('id-ID', {
+          weekday: 'long',
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        })
+      );
+    } else {
+      parts.push(dateStr);
+    }
+  }
+  if (timeStr) {
+    parts.push(`${timeStr} WIB`);
+  }
+  return parts.join(' · ');
+}
 
 interface GroupOrderCatalogSectionProps {
   initialPackageId?: NasiBoxPackage['id'];
@@ -30,9 +54,11 @@ export const GroupOrderCatalogSection: React.FC<GroupOrderCatalogSectionProps> =
   const [boxQty, setBoxQty] = useState<number>(30);
   const [drinkId, setDrinkId] = useState<NasiBoxDrinkOption['id']>('le-minerale');
   const [selectedOutletId, setSelectedOutletId] = useState<string>(OUTLETS[0].id);
+  const todayIso = getTodayIsoDate();
   const [customerName, setCustomerName] = useState<string>('');
   const [nameError, setNameError] = useState<string>('');
-  const [eventNote, setEventNote] = useState<string>('');
+  const [eventDate, setEventDate] = useState<string>('');
+  const [eventTime, setEventTime] = useState<string>('');
   const [alaCarteQty, setAlaCarteQty] = useState<GroupAlaCarteQuantities>({
     ...EMPTY_GROUP_ALACARTE_QUANTITIES,
   });
@@ -59,6 +85,8 @@ export const GroupOrderCatalogSection: React.FC<GroupOrderCatalogSectionProps> =
       : 0;
     setAlaCarteQty((prev) => ({ ...prev, [cutId]: safe }));
   };
+
+  const eventNote = formatEventSchedule(eventDate, eventTime);
 
   const boxWaUrl = buildNasiBoxWhatsAppUrl({
     customerName,
@@ -250,78 +278,96 @@ export const GroupOrderCatalogSection: React.FC<GroupOrderCatalogSectionProps> =
               </div>
             )}
 
-            <div>
-              <label
-                htmlFor="nasibox-outlet"
-                className="block text-xs font-semibold text-[#1E1915] mb-1.5"
-              >
-                Cabang Dapur Penyiapan
-              </label>
-              <select
-                id="nasibox-outlet"
-                value={selectedOutletId}
-                onChange={(e) => setSelectedOutletId(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl bg-white focus:outline-none focus:border-[#1E1915]"
-              >
-                {OUTLETS.map((outlet) => (
-                  <option key={outlet.id} value={outlet.id}>
-                    {outlet.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <div className="md:col-span-2 lg:col-span-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              <div>
+                <label
+                  htmlFor="nasibox-outlet"
+                  className="block text-xs font-semibold text-[#1E1915] mb-1.5"
+                >
+                  Cabang Dapur Penyiapan
+                </label>
+                <select
+                  id="nasibox-outlet"
+                  value={selectedOutletId}
+                  onChange={(e) => setSelectedOutletId(e.target.value)}
+                  className="w-full min-h-[42px] px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl bg-white focus:outline-none focus:border-[#1E1915]"
+                >
+                  {OUTLETS.map((outlet) => (
+                    <option key={outlet.id} value={outlet.id}>
+                      {outlet.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div>
-              <label
-                htmlFor="nasibox-name"
-                className="block text-xs font-semibold text-[#1E1915] mb-1.5"
-              >
-                Nama Pemesan
-              </label>
-              <input
-                id="nasibox-name"
-                type="text"
-                value={customerName}
-                onChange={(e) => {
-                  const raw = e.target.value;
-                  if (CUSTOMER_NAME_INVALID_REGEX.test(raw)) {
-                    setNameError('Nama pemesan hanya boleh huruf dan simbol (tanpa angka).');
-                    setCustomerName(raw.replace(/\d+/g, ''));
-                    return;
-                  }
-                  setNameError('');
-                  setCustomerName(raw);
-                }}
-                aria-invalid={Boolean(nameError)}
-                placeholder="Contoh: Ibu Rina"
-                className={`w-full px-3.5 py-2.5 text-sm border rounded-xl focus:outline-none ${
-                  nameError
-                    ? 'border-red-600 focus:border-red-600 bg-red-50/40 text-red-900'
-                    : 'border-[#E8DFD1] focus:border-[#1E1915]'
-                }`}
-              />
-              {nameError && (
-                <p role="alert" className="text-[11px] font-semibold text-red-600 mt-1">
-                  {nameError}
-                </p>
-              )}
-            </div>
+              <div>
+                <label
+                  htmlFor="nasibox-name"
+                  className="block text-xs font-semibold text-[#1E1915] mb-1.5"
+                >
+                  Nama Pemesan
+                </label>
+                <input
+                  id="nasibox-name"
+                  type="text"
+                  value={customerName}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    if (CUSTOMER_NAME_INVALID_REGEX.test(raw)) {
+                      setNameError('Nama pemesan hanya boleh huruf dan simbol (tanpa angka).');
+                      setCustomerName(raw.replace(/\d+/g, ''));
+                      return;
+                    }
+                    setNameError('');
+                    setCustomerName(raw);
+                  }}
+                  aria-invalid={Boolean(nameError)}
+                  placeholder="Contoh: Ibu Rina"
+                  className={`w-full min-h-[42px] px-3.5 py-2.5 text-sm border rounded-xl focus:outline-none ${
+                    nameError
+                      ? 'border-red-600 focus:border-red-600 bg-red-50/40 text-red-900'
+                      : 'border-[#E8DFD1] focus:border-[#1E1915]'
+                  }`}
+                />
+                {nameError && (
+                  <p role="alert" className="text-[11px] font-semibold text-red-600 mt-1">
+                    {nameError}
+                  </p>
+                )}
+              </div>
 
-            <div>
-              <label
-                htmlFor="nasibox-event"
-                className="block text-xs font-semibold text-[#1E1915] mb-1.5"
-              >
-                Tanggal &amp; Jam Acara
-              </label>
-              <input
-                id="nasibox-event"
-                type="text"
-                value={eventNote}
-                onChange={(e) => setEventNote(e.target.value)}
-                placeholder="Sabtu, 11.30 WIB"
-                className="w-full px-3.5 py-2.5 text-sm border border-[#E8DFD1] rounded-xl focus:outline-none focus:border-[#1E1915]"
-              />
+              <div>
+                <label
+                  htmlFor="nasibox-date"
+                  className="block text-xs font-semibold text-[#1E1915] mb-1.5"
+                >
+                  Tanggal Acara
+                </label>
+                <input
+                  id="nasibox-date"
+                  type="date"
+                  min={todayIso}
+                  value={eventDate}
+                  onChange={(e) => setEventDate(e.target.value)}
+                  className="w-full min-h-[42px] px-3.5 py-2.5 text-sm font-mono border border-[#E8DFD1] rounded-xl bg-white focus:outline-none focus:border-[#1E1915]"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="nasibox-time"
+                  className="block text-xs font-semibold text-[#1E1915] mb-1.5"
+                >
+                  Jam Acara (WIB)
+                </label>
+                <input
+                  id="nasibox-time"
+                  type="time"
+                  value={eventTime}
+                  onChange={(e) => setEventTime(e.target.value)}
+                  className="w-full min-h-[42px] px-3.5 py-2.5 text-sm font-mono border border-[#E8DFD1] rounded-xl bg-white focus:outline-none focus:border-[#1E1915]"
+                />
+              </div>
             </div>
           </div>
 
